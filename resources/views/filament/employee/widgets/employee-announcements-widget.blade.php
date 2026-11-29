@@ -5,7 +5,7 @@
                 <x-heroicon-o-megaphone class="h-5 w-5 text-primary-500" />
                 <h3 class="font-bold text-sm text-zinc-900 dark:text-white">Bulletins & Notices</h3>
             </div>
-            <a href="{{ url('/portal/company-announcements') }}" class="text-xs font-semibold text-primary-600 hover:text-primary-700 dark:text-primary-400">
+            <a href="{{ url('/portal/company-announcements') }}" wire:navigate class="text-xs font-semibold text-primary-600 hover:text-primary-700 dark:text-primary-400">
                 View All &rarr;
             </a>
         </div>

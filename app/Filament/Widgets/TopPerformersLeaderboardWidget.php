@@ -7,6 +7,7 @@ use App\Models\EvaluationPeriod;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget as BaseWidget;
+use Illuminate\Support\Facades\Cache;
 
 class TopPerformersLeaderboardWidget extends BaseWidget
 {
@@ -20,14 +21,18 @@ class TopPerformersLeaderboardWidget extends BaseWidget
 
     public function table(Table $table): Table
     {
-        $latestPeriod = EvaluationPeriod::query()->latest('start_date')->first();
+        $latestPeriodId = Cache::remember(
+            'hris.widget.latest_eval_period_id',
+            120,
+            fn () => EvaluationPeriod::query()->latest('start_date')->value('id')
+        );
 
         return $table
             ->heading('Group Top Performers Leaderboard')
             ->description('Top ranked employees across all operating companies based on the 5-factor weighted index.')
             ->query(
                 EmployeePerformanceRanking::withoutGlobalScopes()
-                    ->when($latestPeriod, fn ($q) => $q->where('evaluation_period_id', $latestPeriod->id))
+                    ->when($latestPeriodId, fn ($q) => $q->where('evaluation_period_id', $latestPeriodId))
                     ->with(['employee', 'entity', 'department'])
                     ->orderBy('rank_overall')
                     ->limit(5)

@@ -3,9 +3,14 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 
 class Setting extends Model
 {
+    public const CACHE_KEY = 'hris.settings.all';
+
+    public const TYPED_CACHE_KEY = 'hris.settings.typed';
+
     protected $fillable = [
         'key',
         'value',
@@ -14,17 +19,28 @@ class Setting extends Model
 
     public static function get(string $key, mixed $default = null): mixed
     {
-        $setting = static::query()->where('key', $key)->first();
+        /** @var array<string, array{value: string|null, type: string}> $entries */
+        $entries = Cache::remember(
+            static::TYPED_CACHE_KEY,
+            3600,
+            fn (): array => static::query()
+                ->get(['key', 'value', 'type'])
+                ->keyBy('key')
+                ->map(fn (Setting $s): array => ['value' => $s->value, 'type' => $s->type])
+                ->all()
+        );
 
-        if (! $setting) {
+        if (! array_key_exists($key, $entries)) {
             return $default;
         }
 
-        return match ($setting->type) {
-            'int', 'integer' => (int) $setting->value,
-            'float', 'decimal' => (float) $setting->value,
-            'bool', 'boolean' => filter_var($setting->value, FILTER_VALIDATE_BOOLEAN),
-            default => $setting->value,
+        $entry = $entries[$key];
+
+        return match ($entry['type']) {
+            'int', 'integer' => (int) $entry['value'],
+            'float', 'decimal' => (float) $entry['value'],
+            'bool', 'boolean' => filter_var($entry['value'], FILTER_VALIDATE_BOOLEAN),
+            default => $entry['value'],
         };
     }
 
@@ -34,6 +50,9 @@ class Setting extends Model
             ['key' => $key],
             ['value' => is_bool($value) ? ($value ? '1' : '0') : (string) $value, 'type' => $type]
         );
+
+        Cache::forget(static::CACHE_KEY);
+        Cache::forget(static::TYPED_CACHE_KEY);
     }
 
     /**
@@ -41,6 +60,11 @@ class Setting extends Model
      */
     public static function allKeyed(): array
     {
-        return static::query()->pluck('value', 'key')->all();
+        /** @var array<string, string|null> */
+        return Cache::remember(
+            static::CACHE_KEY,
+            3600,
+            fn (): array => static::query()->pluck('value', 'key')->all()
+        );
     }
 }

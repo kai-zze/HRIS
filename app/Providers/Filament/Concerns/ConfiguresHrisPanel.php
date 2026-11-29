@@ -4,6 +4,7 @@ namespace App\Providers\Filament\Concerns;
 
 use App\Http\Middleware\Authenticate;
 use App\Http\Middleware\AutoLoginSuperAdmin;
+use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
@@ -32,8 +33,8 @@ trait ConfiguresHrisPanel
             ->login()
             ->sidebarCollapsibleOnDesktop()
             ->maxContentWidth(Width::Full)
-            ->font('Public Sans')
-            ->monoFont('JetBrains Mono')
+            ->font('Inter', provider: LocalFontProvider::class)
+            ->monoFont('JetBrains Mono', provider: LocalFontProvider::class)
             ->colors([
                 'primary' => [
                     50 => '#FFF8ED',

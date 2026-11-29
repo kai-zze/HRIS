@@ -43,6 +43,7 @@ class EntityOverviewTableWidget extends TableWidget
 
                 return $query;
             })
+            ->paginated(false)
             ->columns([
                 TextColumn::make('code')
                     ->label('Code')

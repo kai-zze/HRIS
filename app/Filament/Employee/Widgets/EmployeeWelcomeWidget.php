@@ -4,6 +4,7 @@ namespace App\Filament\Employee\Widgets;
 
 use App\Models\Employee;
 use Filament\Widgets\Widget;
+use Livewire\Attributes\Computed;
 
 class EmployeeWelcomeWidget extends Widget
 {
@@ -15,10 +16,9 @@ class EmployeeWelcomeWidget extends Widget
 
     protected string $view = 'filament.employee.widgets.employee-welcome-widget';
 
-    public function getEmployeeProperty(): ?Employee
+    #[Computed]
+    public function employee(): ?Employee
     {
-        $user = auth()->user();
-
-        return $user?->employee ?? Employee::withoutGlobalScopes()->where('email', $user?->email)->first();
+        return auth()->user()?->employeeProfile();
     }
 }

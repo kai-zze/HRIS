@@ -26,15 +26,15 @@
 
                 {{-- Quick Self-Service Action Shortcuts --}}
                 <div class="flex flex-wrap items-center gap-2">
-                    <a href="{{ url('/portal/my-leave-requests/create') }}" class="inline-flex items-center gap-1.5 rounded-lg bg-primary-500 px-3 py-2 text-xs font-semibold text-white shadow-sm hover:bg-primary-600 focus:outline-none dark:bg-primary-600 dark:hover:bg-primary-500">
+                    <a href="{{ url('/portal/my-leave-requests/create') }}" wire:navigate class="inline-flex items-center gap-1.5 rounded-lg bg-primary-500 px-3 py-2 text-xs font-semibold text-white shadow-sm hover:bg-primary-600 focus:outline-none dark:bg-primary-600 dark:hover:bg-primary-500">
                         <x-heroicon-m-calendar-days class="h-4 w-4" />
                         File Leave
                     </a>
-                    <a href="{{ url('/portal/my-overtime-requests/create') }}" class="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs font-semibold text-zinc-700 shadow-sm hover:bg-zinc-50 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700">
+                    <a href="{{ url('/portal/my-overtime-requests/create') }}" wire:navigate class="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs font-semibold text-zinc-700 shadow-sm hover:bg-zinc-50 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700">
                         <x-heroicon-m-clock class="h-4 w-4 text-zinc-500" />
                         File Overtime
                     </a>
-                    <a href="{{ url('/portal/my-daily-time-records') }}" class="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs font-semibold text-zinc-700 shadow-sm hover:bg-zinc-50 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700">
+                    <a href="{{ url('/portal/my-daily-time-records') }}" wire:navigate class="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs font-semibold text-zinc-700 shadow-sm hover:bg-zinc-50 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700">
                         <x-heroicon-m-finger-print class="h-4 w-4 text-zinc-500" />
                         My DTR
                     </a>

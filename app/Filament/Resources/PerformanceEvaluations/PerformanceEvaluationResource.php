@@ -12,6 +12,7 @@ use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use UnitEnum;
 
 class PerformanceEvaluationResource extends Resource
@@ -25,6 +26,12 @@ class PerformanceEvaluationResource extends Resource
     protected static string|UnitEnum|null $navigationGroup = 'Performance & Growth';
 
     protected static ?int $navigationSort = 4;
+
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()
+            ->with(['employee.position', 'evaluationPeriod', 'evaluator']);
+    }
 
     public static function form(Schema $schema): Schema
     {

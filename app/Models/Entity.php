@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
@@ -179,5 +180,49 @@ class Entity extends Model implements HasMedia
         }
 
         return str_repeat('•', max(4, $len - 4)).mb_substr($clean, -4);
+    }
+
+    protected static function booted(): void
+    {
+        $flush = static function (): void {
+            Cache::forget('hris.active_entities_array');
+            Cache::forget('hris.widget.headcount_chart');
+        };
+
+        static::saved($flush);
+        static::deleted($flush);
+        static::restored($flush);
+    }
+
+    /**
+     * Return cached active entities as plain arrays (safe without class unserialization).
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public static function cachedActiveRows(): array
+    {
+        /** @var array<int, array<string, mixed>> */
+        return Cache::remember(
+            'hris.active_entities_array',
+            300,
+            fn (): array => static::query()
+                ->where('is_active', true)
+                ->orderBy('id')
+                ->get(['id', 'code', 'short_name', 'name', 'logo_path'])
+                ->toArray()
+        );
+    }
+
+    /**
+     * @return array<int|string, string>
+     */
+    public static function cachedOptions(): array
+    {
+        $options = [];
+        foreach (static::cachedActiveRows() as $row) {
+            $options[$row['id']] = (string) ($row['short_name'] ?: $row['name']);
+        }
+
+        return $options;
     }
 }

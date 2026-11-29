@@ -8,6 +8,7 @@ use App\Models\EmployeePerformanceRanking;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use UnitEnum;
 
 class EmployeePerformanceRankingResource extends Resource
@@ -23,6 +24,12 @@ class EmployeePerformanceRankingResource extends Resource
     protected static ?string $navigationLabel = 'Top Performers Leaderboard';
 
     protected static ?int $navigationSort = 2;
+
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()
+            ->with(['employee', 'entity', 'department', 'evaluationPeriod']);
+    }
 
     public static function table(Table $table): Table
     {

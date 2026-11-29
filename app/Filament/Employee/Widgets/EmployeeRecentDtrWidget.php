@@ -4,7 +4,6 @@ namespace App\Filament\Employee\Widgets;
 
 use App\Enums\AttendanceStatus;
 use App\Models\DailyTimeRecord;
-use App\Models\Employee;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget as BaseWidget;
@@ -22,8 +21,7 @@ class EmployeeRecentDtrWidget extends BaseWidget
 
     public function table(Table $table): Table
     {
-        $user = auth()->user();
-        $employee = $user?->employee ?? Employee::withoutGlobalScopes()->where('email', $user?->email)->first();
+        $employee = auth()->user()?->employeeProfile();
 
         return $table
             ->heading('Recent Time & Attendance Logs')

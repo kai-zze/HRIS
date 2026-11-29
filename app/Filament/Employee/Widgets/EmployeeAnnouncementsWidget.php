@@ -3,9 +3,9 @@
 namespace App\Filament\Employee\Widgets;
 
 use App\Models\Announcement;
-use App\Models\Employee;
 use Filament\Widgets\Widget;
 use Illuminate\Database\Eloquent\Collection;
+use Livewire\Attributes\Computed;
 
 class EmployeeAnnouncementsWidget extends Widget
 {
@@ -20,10 +20,11 @@ class EmployeeAnnouncementsWidget extends Widget
 
     protected string $view = 'filament.employee.widgets.employee-announcements-widget';
 
-    public function getAnnouncementsProperty(): Collection
+    #[Computed]
+    public function announcements(): Collection
     {
         $user = auth()->user();
-        $employee = $user?->employee ?? Employee::withoutGlobalScopes()->where('email', $user?->email)->first();
+        $employee = $user?->employeeProfile();
         $entityId = $employee?->entity_id ?? $user?->entity_id;
 
         return Announcement::query()

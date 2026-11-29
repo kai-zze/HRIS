@@ -69,7 +69,7 @@ class EmployeesTable
             ->filters([
                 SelectFilter::make('entity_id')
                     ->label('Entity')
-                    ->options(fn () => Entity::query()->pluck('short_name', 'id'))
+                    ->options(fn () => Entity::cachedOptions())
                     ->visible(fn () => Auth::user() instanceof User && Auth::user()->isSuperAdmin()),
                 SelectFilter::make('department_id')
                     ->label('Department')

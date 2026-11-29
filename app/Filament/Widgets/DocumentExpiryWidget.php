@@ -30,7 +30,7 @@ class DocumentExpiryWidget extends TableWidget
                 $query = EmployeeDocument::query()
                     ->with(['employee.entity', 'employee.department'])
                     ->whereNotNull('expiry_date')
-                    ->where('expiry_date', '<=', now()->addDays(60))
+                    ->where('expiry_date', '<=', now()->addDays(60)->toDateString())
                     ->orderBy('expiry_date', 'asc');
 
                 if ($activeEntityId !== null && $activeEntityId > 0) {
@@ -76,6 +76,7 @@ class DocumentExpiryWidget extends TableWidget
             ])
             ->emptyStateHeading('No documents expiring soon')
             ->emptyStateDescription('All employee contracts, medical certificates, and clearances are currently up to date.')
+            ->defaultPaginationPageOption(5)
             ->paginated([5, 10]);
     }
 }

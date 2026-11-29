@@ -34,6 +34,7 @@ class MyLeaveRequestResource extends Resource
 
         return parent::getEloquentQuery()
             ->withoutGlobalScopes()
+            ->with(['leaveType'])
             ->where('employee_id', $employee?->id ?? 0);
     }
 

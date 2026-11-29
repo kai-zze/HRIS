@@ -3,7 +3,6 @@
 namespace App\Filament\Employee\Widgets;
 
 use App\Enums\RequestStatus;
-use App\Models\Employee;
 use App\Models\LeaveCredit;
 use App\Models\LeaveRequest;
 use Filament\Widgets\StatsOverviewWidget as BaseWidget;
@@ -17,8 +16,7 @@ class EmployeeLeaveStatsWidget extends BaseWidget
 
     protected function getStats(): array
     {
-        $user = auth()->user();
-        $employee = $user?->employee ?? Employee::withoutGlobalScopes()->where('email', $user?->email)->first();
+        $employee = auth()->user()?->employeeProfile();
 
         if (! $employee) {
             return [];

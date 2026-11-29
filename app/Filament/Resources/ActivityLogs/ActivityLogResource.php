@@ -7,6 +7,7 @@ use App\Filament\Resources\ActivityLogs\Tables\ActivityLogsTable;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Spatie\Activitylog\Models\Activity;
 use UnitEnum;
 
@@ -23,6 +24,11 @@ class ActivityLogResource extends Resource
     protected static ?string $navigationLabel = 'Audit Trail Logs';
 
     protected static ?int $navigationSort = 99;
+
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()->with(['causer']);
+    }
 
     public static function table(Table $table): Table
     {

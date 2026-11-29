@@ -3,7 +3,6 @@
 namespace App\Filament\Employee\Resources\MyDailyTimeRecords\Pages;
 
 use App\Filament\Employee\Resources\MyDailyTimeRecords\MyDailyTimeRecordResource;
-use App\Models\Employee;
 use chillerlan\QRCode\QRCode;
 use Filament\Actions\Action;
 use Filament\Resources\Pages\Page;
@@ -38,8 +37,7 @@ class ListMyDailyTimeRecords extends Page
                 ->modalSubmitAction(false)
                 ->modalCancelActionLabel('Close')
                 ->modalContent(function () {
-                    $user = auth()->user();
-                    $employee = $user?->employee ?? Employee::withoutGlobalScopes()->where('email', $user?->email)->first();
+                    $employee = auth()->user()?->employeeProfile();
                     if (! $employee) {
                         return view('filament.components.empty-qr');
                     }

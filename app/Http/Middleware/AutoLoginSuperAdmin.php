@@ -2,12 +2,15 @@
 
 namespace App\Http\Middleware;
 
+use App\Enums\RoleName;
 use App\Models\User;
 use Closure;
 use Filament\Facades\Filament;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
+use Spatie\Permission\Models\Role;
 use Symfony\Component\HttpFoundation\Response;
 
 class AutoLoginSuperAdmin
@@ -20,39 +23,12 @@ class AutoLoginSuperAdmin
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (! $this->isEnabled()) {
+        if (! static::isEnabled()) {
             return $next($request);
         }
 
         try {
-            $guard = Filament::auth();
-
-            if (! $guard->check() && ! Auth::check()) {
-                $email = (string) config('hris.auto_login_email', 'aprilennevargas09@gmail.com');
-                $user = User::query()->where('email', $email)->first();
-
-                if (! $user) {
-                    $user = User::query()->firstOrCreate(
-                        ['email' => $email],
-                        [
-                            'name' => 'April Enne Vargas',
-                            'password' => \Illuminate\Support\Facades\Hash::make('Password123!'),
-                            'is_active' => true,
-                            'email_verified_at' => now(),
-                        ]
-                    );
-
-                    if (class_exists(\Spatie\Permission\Models\Role::class) && \Spatie\Permission\Models\Role::where('name', \App\Enums\RoleName::SuperAdmin->value)->exists()) {
-                        $user->syncRoles([\App\Enums\RoleName::SuperAdmin->value]);
-                    }
-                }
-
-                if ($user) {
-                    Auth::login($user, true);
-                    $guard->login($user, true);
-                    $guard->setUser($user);
-                }
-            }
+            static::ensureDemoSession();
 
             if ($request->is('admin/login') || $request->is('portal/login') || $request->is('login')) {
                 return redirect($request->is('portal*') ? '/portal' : '/admin');
@@ -66,7 +42,48 @@ class AutoLoginSuperAdmin
         return $next($request);
     }
 
-    private function isEnabled(): bool
+    /**
+     * Authenticate the configured local demo user once per session.
+     */
+    public static function ensureDemoSession(): void
+    {
+        if (! static::isEnabled()) {
+            return;
+        }
+
+        $guard = Filament::auth();
+
+        if ($guard->check()) {
+            return;
+        }
+
+        $email = (string) config('hris.auto_login_email', 'aprilennevargas09@gmail.com');
+        $user = User::query()->where('email', $email)->first();
+
+        if (! $user) {
+            $user = User::query()->firstOrCreate(
+                ['email' => $email],
+                [
+                    'name' => 'April Enne Vargas',
+                    'password' => Hash::make('Password123!'),
+                    'is_active' => true,
+                    'email_verified_at' => now(),
+                ]
+            );
+
+            if (Role::query()->where('name', RoleName::SuperAdmin->value)->exists()) {
+                $user->syncRoles([RoleName::SuperAdmin->value]);
+            }
+        }
+
+        $guard->login($user, true);
+
+        if (! Auth::hasUser()) {
+            Auth::setUser($user);
+        }
+    }
+
+    public static function isEnabled(): bool
     {
         return (bool) config('hris.auto_login')
             && app()->environment('local')

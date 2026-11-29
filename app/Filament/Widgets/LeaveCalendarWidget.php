@@ -30,8 +30,8 @@ class LeaveCalendarWidget extends TableWidget
                 $query = LeaveRequest::query()
                     ->with(['employee.entity', 'employee.department', 'leaveType'])
                     ->where('status', 'approved')
-                    ->whereDate('end_date', '>=', now()->toDateString())
-                    ->whereDate('start_date', '<=', now()->addDays(30)->toDateString())
+                    ->where('end_date', '>=', now()->toDateString())
+                    ->where('start_date', '<=', now()->addDays(30)->toDateString())
                     ->orderBy('start_date', 'asc');
 
                 if ($activeEntityId !== null && $activeEntityId > 0) {
@@ -52,6 +52,7 @@ class LeaveCalendarWidget extends TableWidget
             ])
             ->emptyStateHeading('No upcoming leaves scheduled')
             ->emptyStateDescription('All employees are scheduled on-duty for the next 30 days.')
+            ->defaultPaginationPageOption(5)
             ->paginated([5, 10]);
     }
 }

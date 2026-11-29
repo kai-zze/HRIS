@@ -26,6 +26,10 @@ class User extends Authenticatable implements FilamentUser
     use Notifiable;
     use SoftDeletes;
 
+    protected ?Employee $resolvedEmployeeProfile = null;
+
+    protected bool $employeeProfileChecked = false;
+
     protected $fillable = [
         'entity_id',
         'name',
@@ -73,8 +77,20 @@ class User extends Authenticatable implements FilamentUser
      */
     public function employeeProfile(): ?Employee
     {
-        return $this->employee
-            ?? Employee::withoutGlobalScopes()->where('email', $this->email)->first();
+        if ($this->employeeProfileChecked) {
+            return $this->resolvedEmployeeProfile;
+        }
+
+        $profile = $this->employee()->with(['entity', 'department', 'position'])->first()
+            ?? Employee::withoutGlobalScopes()
+                ->with(['entity', 'department', 'position'])
+                ->where('email', $this->email)
+                ->first();
+
+        $this->resolvedEmployeeProfile = $profile;
+        $this->employeeProfileChecked = true;
+
+        return $profile;
     }
 
     public function canAccessPanel(Panel $panel): bool

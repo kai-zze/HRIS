@@ -18,7 +18,6 @@ use App\Policies\UserPolicy;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
 use Throwable;
 
@@ -39,7 +38,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Role::class, RolePolicy::class);
 
         Event::listen(Login::class, function (Login $event): void {
-            if ($event->user instanceof User) {
+            if ($event->user instanceof User && (! $event->user->last_login_at || $event->user->last_login_at->lt(now()->subMinutes(5)))) {
                 $event->user->forceFill(['last_login_at' => now()])->saveQuietly();
             }
         });
@@ -50,11 +49,11 @@ class AppServiceProvider extends ServiceProvider
     private function applyPersistedSettings(): void
     {
         try {
-            if (! Schema::hasTable('settings')) {
+            $settings = Setting::allKeyed();
+
+            if ($settings === []) {
                 return;
             }
-
-            $settings = Setting::allKeyed();
 
             config([
                 'hris.work_days_per_year' => (int) ($settings['work_days_per_year'] ?? config('hris.work_days_per_year')),
@@ -62,7 +61,7 @@ class AppServiceProvider extends ServiceProvider
                 'hris.thirteenth_month_tax_exempt_cap' => (float) ($settings['thirteenth_month_tax_exempt_cap'] ?? config('hris.thirteenth_month_tax_exempt_cap')),
             ]);
         } catch (Throwable) {
-            // Database not ready (e.g. during install/migrations).
+            // Database or cache not ready (e.g. during install/migrations).
         }
     }
 }
