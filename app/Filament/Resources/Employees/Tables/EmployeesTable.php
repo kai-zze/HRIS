@@ -2,9 +2,9 @@
 
 namespace App\Filament\Resources\Employees\Tables;
 
-use App\Filament\Resources\Employees\EmployeeResource;
 use App\Enums\EmploymentStatus;
 use App\Exports\EmployeesExport;
+use App\Filament\Resources\Employees\EmployeeResource;
 use App\Models\Department;
 use App\Models\Employee;
 use App\Models\Entity;
@@ -22,7 +22,6 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Auth;
 use Maatwebsite\Excel\Facades\Excel;
@@ -40,8 +39,7 @@ class EmployeesTable
                     ->sortable(),
                 ImageColumn::make('photo_path')
                     ->label('Photo')
-                    ->circular()
-                    ->defaultImageUrl('https://ui-avatars.com/api/?background=3b3b3d&color=f2851d&name=KM100'),
+                    ->circular(),
                 TextColumn::make('full_name')
                     ->label('Full Name')
                     ->searchable(['first_name', 'last_name', 'email'])
@@ -90,8 +88,9 @@ class EmployeesTable
                     ->color('warning')
                     ->action(function (Employee $record) {
                         $pdf = Pdf::loadView('pdf.employee-201', ['employee' => $record]);
+
                         return response()->streamDownload(
-                            fn () => print($pdf->output()),
+                            fn () => print ($pdf->output()),
                             "201-File-{$record->employee_number}.pdf"
                         );
                     }),
@@ -102,7 +101,7 @@ class EmployeesTable
                     ->icon('heroicon-o-arrow-down-tray')
                     ->color('success')
                     ->action(function () {
-                        return Excel::download(new EmployeesExport(EmployeeResource::getEloquentQuery()), 'KM100-Employees-' . date('Y-m-d') . '.xlsx');
+                        return Excel::download(new EmployeesExport(EmployeeResource::getEloquentQuery()), 'KM100-Employees-'.date('Y-m-d').'.xlsx');
                     }),
                 BulkActionGroup::make([
                     BulkAction::make('exportBulkExcel')

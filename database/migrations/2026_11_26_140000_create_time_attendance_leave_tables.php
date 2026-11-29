@@ -83,7 +83,7 @@ return new class extends Migration
             $table->boolean('is_half_day')->default(false);
             $table->text('reason');
             $table->string('status', 40)->default('pending'); // pending, approved_by_manager, approved, rejected, cancelled
-            
+
             // Workflow approvers
             $table->foreignId('manager_id')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamp('manager_action_at')->nullable();

@@ -25,7 +25,7 @@ class ListEmployeePerformanceRankings extends ListRecords
                         ->orderByDesc('final_score')
                         ->get();
 
-                    $filename = 'KM100-Performance-Rankings-' . now()->format('Y-m-d') . '.csv';
+                    $filename = 'KM100-Performance-Rankings-'.now()->format('Y-m-d').'.csv';
                     $headers = [
                         'Content-Type' => 'text/csv',
                         'Content-Disposition' => "attachment; filename=\"{$filename}\"",

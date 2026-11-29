@@ -6,7 +6,6 @@ use App\Models\Employee;
 use App\Models\LeaveCredit;
 use App\Models\LeaveRequest;
 use App\Models\LeaveType;
-use Exception;
 
 class LeaveBalanceService
 {
@@ -74,13 +73,49 @@ class LeaveBalanceService
     }
 
     /**
+     * Reserve credits when a request is filed (pending approval).
+     */
+    public function addPending(LeaveRequest $request): void
+    {
+        $credit = $this->creditFor($request);
+        $days = (float) $request->number_of_days;
+
+        $credit->pending_days = (float) $credit->pending_days + $days;
+        $credit->remaining_days = max(0, (float) $credit->allocated_days - (float) $credit->used_days);
+        $credit->save();
+    }
+
+    /**
+     * Release reserved credits when a request is rejected or cancelled.
+     */
+    public function releasePending(LeaveRequest $request): void
+    {
+        $credit = $this->creditFor($request);
+        $days = (float) $request->number_of_days;
+
+        $credit->pending_days = max(0, (float) $credit->pending_days - $days);
+        $credit->save();
+    }
+
+    /**
      * Deduct from balance upon approval.
      */
     public function deductBalance(LeaveRequest $request): void
     {
+        $credit = $this->creditFor($request);
+        $days = (float) $request->number_of_days;
+
+        $credit->used_days = (float) $credit->used_days + $days;
+        $credit->pending_days = max(0, (float) $credit->pending_days - $days);
+        $credit->remaining_days = max(0, (float) $credit->allocated_days - (float) $credit->used_days);
+        $credit->save();
+    }
+
+    private function creditFor(LeaveRequest $request): LeaveCredit
+    {
         $year = (int) $request->start_date->format('Y');
 
-        $credit = LeaveCredit::firstOrCreate(
+        return LeaveCredit::firstOrCreate(
             [
                 'employee_id' => $request->employee_id,
                 'leave_type_id' => $request->leave_type_id,
@@ -93,11 +128,5 @@ class LeaveBalanceService
                 'remaining_days' => 15,
             ]
         );
-
-        $days = (float) $request->number_of_days;
-        $credit->used_days += $days;
-        $credit->pending_days = max(0, $credit->pending_days - $days);
-        $credit->remaining_days = max(0, $credit->allocated_days - $credit->used_days);
-        $credit->save();
     }
 }

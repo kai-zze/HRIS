@@ -44,10 +44,17 @@ class AttendanceService
             ?? WorkSchedule::where('entity_id', $employee->entity_id)->where('is_default', true)->first()
             ?? WorkSchedule::where('entity_id', $employee->entity_id)->first();
 
-        $schedIn = $schedule ? Carbon::parse($recordDate->toDateString() . ' ' . $schedule->time_in) : Carbon::parse($recordDate->toDateString() . ' 08:00:00');
-        $schedOut = $schedule ? Carbon::parse($recordDate->toDateString() . ' ' . $schedule->time_out) : Carbon::parse($recordDate->toDateString() . ' 17:00:00');
+        $schedIn = $schedule ? Carbon::parse($recordDate->toDateString().' '.$schedule->time_in) : Carbon::parse($recordDate->toDateString().' 08:00:00');
+        $schedOut = $schedule ? Carbon::parse($recordDate->toDateString().' '.$schedule->time_out) : Carbon::parse($recordDate->toDateString().' 17:00:00');
+
+        // Overnight shift support: schedule end before start means next day.
+        if ($schedOut->lte($schedIn)) {
+            $schedOut->addDay();
+        }
+
         $graceMinutes = $schedule ? $schedule->grace_period_minutes : 15;
         $breakMinutes = $schedule ? $schedule->break_minutes : 60;
+        $standardHours = (float) config('hris.standard_daily_hours', 8.0);
 
         $lateMinutes = 0;
         $undertimeMinutes = 0;
@@ -59,8 +66,13 @@ class AttendanceService
         } elseif (! $timeIn && ! $timeOut) {
             $status = $holiday ? AttendanceStatus::Holiday : AttendanceStatus::Absent;
         } else {
-            $inTime = $timeIn ? Carbon::parse($recordDate->toDateString() . ' ' . $timeIn) : null;
-            $outTime = $timeOut ? Carbon::parse($recordDate->toDateString() . ' ' . $timeOut) : null;
+            $inTime = $timeIn ? Carbon::parse($recordDate->toDateString().' '.$timeIn) : null;
+            $outTime = $timeOut ? Carbon::parse($recordDate->toDateString().' '.$timeOut) : null;
+
+            // Overnight shift support: time-out before time-in means next day.
+            if ($inTime && $outTime && $outTime->lte($inTime)) {
+                $outTime->addDay();
+            }
 
             // Late computation
             if ($inTime && $inTime->gt($schedIn->copy()->addMinutes($graceMinutes))) {
@@ -68,8 +80,8 @@ class AttendanceService
                 $status = AttendanceStatus::Late;
             }
 
-            // Undertime computation
-            if ($outTime && $outTime->lt($schedOut)) {
+            // Undertime computation (only when both punches exist)
+            if ($inTime && $outTime && $outTime->lt($schedOut)) {
                 $undertimeMinutes = (int) abs($schedOut->diffInMinutes($outTime));
                 $status = ($status === AttendanceStatus::Late)
                     ? AttendanceStatus::LateAndUndertime
@@ -79,7 +91,7 @@ class AttendanceService
             // Regular working hours
             if ($inTime && $outTime) {
                 $totalMinutes = max(0, $inTime->diffInMinutes($outTime) - $breakMinutes);
-                $regularHours = min(8.0, round($totalMinutes / 60, 2));
+                $regularHours = min($standardHours, round($totalMinutes / 60, 2));
             }
         }
 

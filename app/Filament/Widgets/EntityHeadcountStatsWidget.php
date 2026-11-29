@@ -60,7 +60,7 @@ class EntityHeadcountStatsWidget extends StatsOverviewWidget
                 ->description('Job titles & grades')
                 ->descriptionIcon(Heroicon::OutlinedBriefcase),
             Stat::make('Employee 201 Headcount', number_format($totalEmployees))
-                ->description(number_format($regularEmployees) . ' Regularized Employees')
+                ->description(number_format($regularEmployees).' Regularized Employees')
                 ->descriptionIcon(Heroicon::OutlinedIdentification),
         ];
     }

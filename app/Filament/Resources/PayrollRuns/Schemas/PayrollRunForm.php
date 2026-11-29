@@ -2,7 +2,6 @@
 
 namespace App\Filament\Resources\PayrollRuns\Schemas;
 
-use App\Models\Entity;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;

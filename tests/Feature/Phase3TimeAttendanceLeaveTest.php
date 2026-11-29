@@ -9,8 +9,6 @@ use App\Models\Holiday;
 use App\Models\LeaveCredit;
 use App\Models\LeaveRequest;
 use App\Models\LeaveType;
-use App\Models\OvertimeRequest;
-use App\Models\User;
 use App\Services\AttendanceService;
 use App\Services\LeaveBalanceService;
 use Database\Seeders\DatabaseSeeder;

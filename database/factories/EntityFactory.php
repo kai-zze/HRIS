@@ -18,15 +18,15 @@ class EntityFactory extends Factory
 
         return [
             'code' => $code,
-            'name' => $this->faker->company() . ' Inc.',
+            'name' => $this->faker->company().' Inc.',
             'short_name' => $code,
             'tin' => $this->faker->numerify('###-###-###-000'),
             'sss_employer_number' => $this->faker->numerify('##-#######-#'),
             'philhealth_employer_number' => $this->faker->numerify('##-#########-#'),
             'pagibig_employer_number' => $this->faker->numerify('####-####-####'),
             'address' => $this->faker->address(),
-            'contact_number' => '+63 2 ' . $this->faker->numerify('8### ####'),
-            'email' => strtolower($code) . '@km100group.ph',
+            'contact_number' => '+63 2 '.$this->faker->numerify('8### ####'),
+            'email' => strtolower($code).'@km100group.ph',
             'is_active' => true,
         ];
     }

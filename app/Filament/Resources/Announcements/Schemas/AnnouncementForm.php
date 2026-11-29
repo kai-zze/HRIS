@@ -2,7 +2,6 @@
 
 namespace App\Filament\Resources\Announcements\Schemas;
 
-use App\Models\Entity;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;

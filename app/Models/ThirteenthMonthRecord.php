@@ -6,11 +6,14 @@ use App\Models\Concerns\BelongsToEntity;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Spatie\Activitylog\LogOptions;
+use Spatie\Activitylog\Traits\LogsActivity;
 
 class ThirteenthMonthRecord extends Model
 {
     use BelongsToEntity;
     use HasFactory;
+    use LogsActivity;
 
     protected $fillable = [
         'entity_id',
@@ -33,6 +36,13 @@ class ThirteenthMonthRecord extends Model
             'tax_exempt_amount' => 'decimal:2',
             'taxable_amount' => 'decimal:2',
         ];
+    }
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->logOnly(['entity_id', 'employee_id', 'year', 'total_basic_pay_earned', 'thirteenth_month_pay', 'status'])
+            ->logOnlyDirty();
     }
 
     public function entity(): BelongsTo

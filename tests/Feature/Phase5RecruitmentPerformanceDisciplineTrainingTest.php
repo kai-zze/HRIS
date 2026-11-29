@@ -6,14 +6,12 @@ use App\Enums\ApplicantStage;
 use App\Enums\EmploymentStatus;
 use App\Models\DisciplinaryRecord;
 use App\Models\Employee;
-use App\Models\EmployeeCommendation;
 use App\Models\EmployeePerformanceRanking;
 use App\Models\Entity;
 use App\Models\EvaluationPeriod;
 use App\Models\JobApplicant;
 use App\Models\JobPosting;
 use App\Models\OnboardingChecklist;
-use App\Models\PerformanceEvaluation;
 use App\Models\TrainingParticipant;
 use App\Models\TrainingProgram;
 use App\Models\User;
@@ -28,7 +26,9 @@ class Phase5RecruitmentPerformanceDisciplineTrainingTest extends TestCase
     use RefreshDatabase;
 
     protected Entity $entity;
+
     protected Employee $employee;
+
     protected User $user;
 
     protected function setUp(): void

@@ -5,10 +5,13 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Spatie\Activitylog\LogOptions;
+use Spatie\Activitylog\Traits\LogsActivity;
 
 class PayrollItem extends Model
 {
     use HasFactory;
+    use LogsActivity;
 
     protected $fillable = [
         'payroll_run_id',
@@ -91,7 +94,15 @@ class PayrollItem extends Model
             'total_deductions' => 'decimal:2',
             'net_pay' => 'decimal:2',
             'metadata' => 'array',
+            'bank_account_number' => 'encrypted',
         ];
+    }
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->logOnly(['payroll_run_id', 'employee_id', 'gross_pay', 'total_deductions', 'loan_deductions', 'net_pay'])
+            ->logOnlyDirty();
     }
 
     public function payrollRun(): BelongsTo

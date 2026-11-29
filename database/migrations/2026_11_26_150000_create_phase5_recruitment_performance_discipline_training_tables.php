@@ -76,7 +76,7 @@ return new class extends Migration
             $table->date('start_date');
             $table->date('end_date');
             $table->string('status')->default('Active'); // Draft, Active, Closed, Finalized
-            
+
             // Configurable ranking factor weights (percentage integers adding to 100)
             $table->integer('weight_evaluation')->default(50);
             $table->integer('weight_attendance')->default(20);

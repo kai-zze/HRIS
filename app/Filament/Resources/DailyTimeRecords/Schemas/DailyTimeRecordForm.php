@@ -38,7 +38,15 @@ class DailyTimeRecordForm
                             ->default(AttendanceStatus::Present),
                         TimePicker::make('time_in')->seconds(false),
                         TimePicker::make('time_out')->seconds(false),
-                        TextInput::make('source')->default('manual')->disabled(),
+                        Select::make('source')
+                            ->options([
+                                'manual' => 'Manual Entry',
+                                'qr' => 'QR ID Scanner',
+                                'biometric' => 'QR / Biometric Device',
+                                'web' => 'Employee Web Portal',
+                            ])
+                            ->default('manual')
+                            ->disabled(),
                         TextInput::make('late_minutes')->label('Late (Minutes)')->numeric()->default(0),
                         TextInput::make('undertime_minutes')->label('Undertime (Minutes)')->numeric()->default(0),
                         TextInput::make('overtime_hours')->label('Overtime (Hours)')->numeric()->default(0),

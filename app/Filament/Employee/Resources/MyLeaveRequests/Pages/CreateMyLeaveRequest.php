@@ -4,7 +4,6 @@ namespace App\Filament\Employee\Resources\MyLeaveRequests\Pages;
 
 use App\Enums\RequestStatus;
 use App\Filament\Employee\Resources\MyLeaveRequests\MyLeaveRequestResource;
-use App\Models\Employee;
 use App\Services\LeaveBalanceService;
 use Carbon\Carbon;
 use Filament\Notifications\Notification;
@@ -17,8 +16,7 @@ class CreateMyLeaveRequest extends CreateRecord
 
     protected function mutateFormDataBeforeCreate(array $data): array
     {
-        $user = auth()->user();
-        $employee = $user?->employee ?? Employee::withoutGlobalScopes()->where('email', $user?->email)->first();
+        $employee = auth()->user()?->employeeProfile();
 
         if (! $employee) {
             Notification::make()
@@ -35,10 +33,16 @@ class CreateMyLeaveRequest extends CreateRecord
         $startDate = Carbon::parse($data['start_date']);
         $endDate = Carbon::parse($data['end_date']);
 
+        if ($endDate->lt($startDate)) {
+            throw ValidationException::withMessages([
+                'data.end_date' => 'The end date must be on or after the start date.',
+            ]);
+        }
+
         if (! empty($data['is_half_day'])) {
             $days = 0.5;
         } else {
-            $days = $startDate->diffInDaysFiltered(fn (Carbon $date) => ! $date->isSunday(), $endDate) + 1;
+            $days = $startDate->diffInDaysFiltered(fn (Carbon $date) => ! $date->isWeekend(), $endDate) + 1;
         }
 
         // Validate credit balance
@@ -58,11 +62,16 @@ class CreateMyLeaveRequest extends CreateRecord
         }
 
         $data['employee_id'] = $employee->id;
-        $data['manager_id'] = $employee->supervisor_id;
+        $data['manager_id'] = $employee->supervisor?->user_id;
         $data['number_of_days'] = $days;
         $data['status'] = RequestStatus::Pending;
 
         return $data;
+    }
+
+    protected function afterCreate(): void
+    {
+        app(LeaveBalanceService::class)->addPending($this->record);
     }
 
     protected function getRedirectUrl(): string

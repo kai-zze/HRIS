@@ -37,7 +37,7 @@ A multi-entity, enterprise-grade Human Resource Information System custom engine
 
 ### Phase 3: Time, Attendance & Philippine Leave Management
 - Customizable work schedules with grace periods (minutes) and flexible break configurations.
-- Biometric Daily Time Record (DTR) CSV import action.
+- QR ID Attendance Scanner (Coming Soon) with employee QR badge generation and offline CSV backup import.
 - `AttendanceService`: automatic calculation of tardiness (minutes), undertime, regular hours, and overtime.
 - `LeaveBalanceService`: enforces Philippine statutory leave credits (5 days Service Incentive Leave / Vacation Leave, 5 days Sick Leave, Maternity, Paternity, and Solo Parent Leave).
 - Philippine nationwide holiday calendar engine and interactive visual leave calendar widget.
@@ -77,7 +77,7 @@ A multi-entity, enterprise-grade Human Resource Information System custom engine
 ### Phase 7: Reports, Audit Log Viewer, Analytics & Settings
 - **Reports & Compliance Center (`/admin/reports-center`):**
   - Headcount & Workforce Demographics Report (CSV/Excel)
-  - Biometric Attendance & Tardiness Summary Report (CSV/Excel)
+  - QR & Attendance Tardiness Summary Report (CSV/Excel)
   - Statutory Remittance Schedule (SSS, PhilHealth, Pag-IBIG, BIR TRAIN)
   - Leave Utilization & Forfeiture Audit Report (CSV/Excel)
 - **Audit Trail & Activity Log (`/admin/activity-logs`):** Spatie Activitylog viewer with JSON diff inspection showing old vs. new values for RA 10173 accountability.

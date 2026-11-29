@@ -11,11 +11,11 @@ use UnitEnum;
 
 class CompanyAnnouncements extends Page
 {
-    protected static string | array $routeMiddleware = [];
+    protected static string|array $routeMiddleware = [];
 
-    protected static string | BackedEnum | null $navigationIcon = 'heroicon-o-megaphone';
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-megaphone';
 
-    protected static string | UnitEnum | null $navigationGroup = 'Company Info';
+    protected static string|UnitEnum|null $navigationGroup = 'Company Info';
 
     protected static ?string $navigationLabel = 'Company Announcements';
 

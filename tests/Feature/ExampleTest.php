@@ -24,26 +24,19 @@ class ExampleTest extends TestCase
         $response->assertRedirect('/admin');
     }
 
-    public function test_unauthenticated_user_accesses_admin_dashboard_directly(): void
+    public function test_unauthenticated_user_is_redirected_to_admin_login(): void
     {
-        $response = $this->get('/admin');
-        if ($response->isRedirect()) {
-            fwrite(STDERR, "\nAdmin Redirect Target: " . $response->headers->get('Location') . "\n");
-        }
-
-        $response->assertSuccessful();
+        $this->get('/admin')->assertRedirect('/admin/login');
     }
 
-    public function test_unauthenticated_user_accesses_portal_dashboard_directly(): void
+    public function test_unauthenticated_user_is_redirected_to_portal_login(): void
     {
-        $response = $this->get('/portal');
-
-        $response->assertSuccessful();
+        $this->get('/portal')->assertRedirect('/portal/login');
     }
 
-    public function test_visiting_login_redirects_straight_to_dashboard(): void
+    public function test_login_pages_render_for_unauthenticated_users(): void
     {
-        $this->get('/admin/login')->assertRedirect('/admin');
-        $this->get('/portal/login')->assertRedirect('/portal');
+        $this->get('/admin/login')->assertOk();
+        $this->get('/portal/login')->assertOk();
     }
 }

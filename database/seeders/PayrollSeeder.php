@@ -5,10 +5,8 @@ namespace Database\Seeders;
 use App\Models\Employee;
 use App\Models\EmployeeLoan;
 use App\Models\Entity;
-use App\Models\PayrollItem;
 use App\Models\PayrollRun;
 use App\Models\SalaryAllowance;
-use App\Models\SalaryDeduction;
 use App\Models\SalaryStructure;
 use App\Services\PayrollComputationService;
 use Carbon\Carbon;
@@ -64,7 +62,7 @@ class PayrollSeeder extends Seeder
                         'loan_type' => 'SSS Salary Loan',
                     ],
                     [
-                        'reference_number' => 'SSS-LN-2026-00' . $employee->id,
+                        'reference_number' => 'SSS-LN-2026-00'.$employee->id,
                         'principal_amount' => 24000.00,
                         'term_months' => 24,
                         'monthly_amortization' => 1000.00,

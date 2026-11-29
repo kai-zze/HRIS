@@ -114,7 +114,7 @@ class Phase1FoundationTest extends TestCase
     {
         $this->seed(DatabaseSeeder::class);
 
-        $this->get('/admin/login')->assertRedirect('/admin');
+        $this->get('/admin/login')->assertOk();
 
         $superAdmin = User::query()->where('email', 'superadmin@km100group.ph')->firstOrFail();
 

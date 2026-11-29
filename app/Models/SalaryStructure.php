@@ -5,10 +5,13 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Spatie\Activitylog\LogOptions;
+use Spatie\Activitylog\Traits\LogsActivity;
 
 class SalaryStructure extends Model
 {
     use HasFactory;
+    use LogsActivity;
 
     protected $fillable = [
         'employee_id',
@@ -33,7 +36,15 @@ class SalaryStructure extends Model
             'is_minimum_wage_earner' => 'boolean',
             'is_active' => 'boolean',
             'effective_date' => 'date',
+            'bank_account_number' => 'encrypted',
         ];
+    }
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->logOnly(['employee_id', 'basic_salary', 'pay_frequency', 'payment_method', 'bank_name', 'is_minimum_wage_earner', 'is_active', 'effective_date'])
+            ->logOnlyDirty();
     }
 
     public function employee(): BelongsTo

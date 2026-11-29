@@ -14,11 +14,11 @@ class ThirteenthMonthResource extends Resource
 {
     protected static ?string $model = ThirteenthMonthRecord::class;
 
-    protected static string | array $routeMiddleware = [];
+    protected static string|array $routeMiddleware = [];
 
-    protected static string | BackedEnum | null $navigationIcon = 'heroicon-o-gift';
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-gift';
 
-    protected static string | UnitEnum | null $navigationGroup = 'Payroll & Compensation';
+    protected static string|UnitEnum|null $navigationGroup = 'Payroll & Compensation';
 
     protected static ?string $navigationLabel = '13th Month Pay';
 

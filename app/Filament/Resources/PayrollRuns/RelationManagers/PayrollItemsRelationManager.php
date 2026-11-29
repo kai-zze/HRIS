@@ -18,6 +18,7 @@ class PayrollItemsRelationManager extends RelationManager
     public function table(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn ($query) => $query->with('employee.entity'))
             ->recordTitleAttribute('id')
             ->columns([
                 TextColumn::make('employee.employee_number')
@@ -99,7 +100,7 @@ class PayrollItemsRelationManager extends RelationManager
                         );
 
                         return response()->streamDownload(
-                            fn () => print($pdf->output()),
+                            fn () => print ($pdf->output()),
                             $filename
                         );
                     }),

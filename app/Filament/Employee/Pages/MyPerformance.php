@@ -2,23 +2,21 @@
 
 namespace App\Filament\Employee\Pages;
 
-use App\Models\DisciplinaryRecord;
 use App\Models\Employee;
 use App\Models\EmployeePerformanceRanking;
 use App\Models\EvaluationPeriod;
 use App\Models\PerformanceEvaluation;
-use App\Models\TrainingParticipant;
 use BackedEnum;
 use Filament\Pages\Page;
 use UnitEnum;
 
 class MyPerformance extends Page
 {
-    protected static string | array $routeMiddleware = [];
+    protected static string|array $routeMiddleware = [];
 
-    protected static string | BackedEnum | null $navigationIcon = 'heroicon-o-chart-bar-square';
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-chart-bar-square';
 
-    protected static string | UnitEnum | null $navigationGroup = 'My Self-Service';
+    protected static string|UnitEnum|null $navigationGroup = 'My Self-Service';
 
     protected static ?string $navigationLabel = 'My Performance & Ranking';
 
@@ -27,7 +25,9 @@ class MyPerformance extends Page
     protected string $view = 'filament.employee.pages.my-performance';
 
     public ?Employee $employee = null;
+
     public ?EmployeePerformanceRanking $ranking = null;
+
     public ?PerformanceEvaluation $evaluation = null;
 
     public function mount(): void

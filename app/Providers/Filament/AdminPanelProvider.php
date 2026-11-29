@@ -2,71 +2,34 @@
 
 namespace App\Providers\Filament;
 
-use App\Http\Middleware\AutoLoginSuperAdmin;
-use App\Filament\Widgets\LeaveCalendarWidget;
+use App\Filament\Widgets\AttendanceTrendChartWidget;
 use App\Filament\Widgets\DocumentExpiryWidget;
 use App\Filament\Widgets\EntityHeadcountStatsWidget;
 use App\Filament\Widgets\EntityOverviewTableWidget;
-use App\Http\Middleware\Authenticate;
-use Filament\Http\Middleware\AuthenticateSession;
-use Filament\Http\Middleware\DisableBladeIconComponents;
-use Filament\Http\Middleware\DispatchServingFilamentEvent;
+use App\Filament\Widgets\HeadcountDistributionChartWidget;
+use App\Filament\Widgets\LeaveCalendarWidget;
+use App\Filament\Widgets\MonthlyPayrollExpensesChartWidget;
+use App\Filament\Widgets\TopPerformersLeaderboardWidget;
+use App\Providers\Filament\Concerns\ConfiguresHrisPanel;
+use Filament\Navigation\MenuItem;
 use Filament\Navigation\NavigationGroup;
 use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
-use Filament\Support\Colors\Color;
-use Filament\Support\Enums\Width;
 use Filament\View\PanelsRenderHook;
 use Filament\Widgets\AccountWidget;
-use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
-use Illuminate\Cookie\Middleware\EncryptCookies;
-use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
-use Illuminate\Routing\Middleware\SubstituteBindings;
-use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Blade;
-use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 class AdminPanelProvider extends PanelProvider
 {
+    use ConfiguresHrisPanel;
+
     public function panel(Panel $panel): Panel
     {
-        return $panel
+        return $this->configureHrisPanel($panel)
             ->default()
             ->id('admin')
             ->path('admin')
-            ->spa(hasPrefetching: true)
-            ->unsavedChangesAlerts()
-            ->brandName('KM100 Group')
-            ->brandLogo(fn () => view('filament.admin.components.brand-logo'))
-            ->brandLogoHeight('3.5rem')
-            ->favicon(asset('favicon.svg'))
-            ->viteTheme('resources/css/filament/admin/theme.css')
-            ->login()
-            ->sidebarCollapsibleOnDesktop()
-            ->maxContentWidth(Width::Full)
-            ->font('Public Sans')
-            ->monoFont('JetBrains Mono')
-            ->colors([
-                'primary' => [
-                    50 => '#FFF8ED',
-                    100 => '#FFEFD4',
-                    200 => '#FFDCA8',
-                    300 => '#FFC270',
-                    400 => '#F89D38',
-                    500 => '#F2851D',
-                    600 => '#C2510A',
-                    700 => '#9E3D08',
-                    800 => '#7F310E',
-                    900 => '#682A0F',
-                    950 => '#381205',
-                ],
-                'gray' => Color::Zinc,
-                'success' => Color::Emerald,
-                'warning' => Color::Amber,
-                'danger' => Color::Rose,
-                'info' => Color::Sky,
-            ])
             ->navigationGroups([
                 NavigationGroup::make('Core HR'),
                 NavigationGroup::make('Recruitment & Talent'),
@@ -78,7 +41,7 @@ class AdminPanelProvider extends PanelProvider
                 NavigationGroup::make('Access Control'),
             ])
             ->userMenuItems([
-                \Filament\Navigation\MenuItem::make()
+                MenuItem::make()
                     ->label('Employee Portal')
                     ->icon('heroicon-o-user')
                     ->url(fn (): string => url('/portal')),
@@ -99,25 +62,10 @@ class AdminPanelProvider extends PanelProvider
                 EntityOverviewTableWidget::class,
                 DocumentExpiryWidget::class,
                 LeaveCalendarWidget::class,
-                \App\Filament\Widgets\TopPerformersLeaderboardWidget::class,
-                \App\Filament\Widgets\HeadcountDistributionChartWidget::class,
-                \App\Filament\Widgets\MonthlyPayrollExpensesChartWidget::class,
-                \App\Filament\Widgets\AttendanceTrendChartWidget::class,
-            ])
-            ->middleware([
-                EncryptCookies::class,
-                AddQueuedCookiesToResponse::class,
-                StartSession::class,
-                AuthenticateSession::class,
-                AutoLoginSuperAdmin::class,
-                ShareErrorsFromSession::class,
-                PreventRequestForgery::class,
-                SubstituteBindings::class,
-                DisableBladeIconComponents::class,
-                DispatchServingFilamentEvent::class,
-            ])
-            ->authMiddleware([
-                Authenticate::class,
+                TopPerformersLeaderboardWidget::class,
+                HeadcountDistributionChartWidget::class,
+                MonthlyPayrollExpensesChartWidget::class,
+                AttendanceTrendChartWidget::class,
             ]);
     }
 }

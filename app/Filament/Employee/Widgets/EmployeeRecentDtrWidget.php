@@ -15,7 +15,7 @@ class EmployeeRecentDtrWidget extends BaseWidget
 
     protected static bool $isLazy = false;
 
-    protected int | string | array $columnSpan = [
+    protected int|string|array $columnSpan = [
         'default' => 'full',
         'lg' => 2,
     ];

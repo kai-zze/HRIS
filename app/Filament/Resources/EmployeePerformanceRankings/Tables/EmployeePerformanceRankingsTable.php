@@ -82,7 +82,10 @@ class EmployeePerformanceRankingsTable
                     ->label('HR Adj.')
                     ->formatStateUsing(function ($record) {
                         $val = (float) $record->manual_adjustment_score;
-                        if ($val == 0) return '—';
+                        if ($val == 0) {
+                            return '—';
+                        }
+
                         return sprintf('%+0.1f pts', $val);
                     })
                     ->tooltip(fn ($record) => $record->manual_adjustment_reason ?: 'No manual adjustments applied.')
@@ -142,7 +145,7 @@ class EmployeePerformanceRankingsTable
                     ])
                     ->action(function ($record, array $data) {
                         $service = app(PerformanceRankingService::class);
-                        $service->applyManualAdjustment($record, (float)$data['manual_adjustment_score'], $data['manual_adjustment_reason']);
+                        $service->applyManualAdjustment($record, (float) $data['manual_adjustment_score'], $data['manual_adjustment_reason']);
 
                         Notification::make()
                             ->title('Score Adjusted & Rankings Recalculated')

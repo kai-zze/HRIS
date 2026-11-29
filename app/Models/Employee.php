@@ -6,12 +6,13 @@ use App\Enums\CivilStatus;
 use App\Enums\EmploymentStatus;
 use App\Enums\Gender;
 use App\Models\Concerns\BelongsToEntity;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\DB;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 use Spatie\MediaLibrary\HasMedia;
@@ -49,6 +50,7 @@ class Employee extends Model implements HasMedia
         'bank_name',
         'department_id',
         'position_id',
+        'work_schedule_id',
         'supervisor_id',
         'employment_status',
         'date_hired',
@@ -124,7 +126,12 @@ class Employee extends Model implements HasMedia
         return $this->belongsTo(Position::class);
     }
 
-    public function salaryStructure(): \Illuminate\Database\Eloquent\Relations\HasOne
+    public function workSchedule(): BelongsTo
+    {
+        return $this->belongsTo(WorkSchedule::class);
+    }
+
+    public function salaryStructure(): HasOne
     {
         return $this->hasOne(SalaryStructure::class);
     }
@@ -229,23 +236,27 @@ class Employee extends Model implements HasMedia
      */
     public static function generateEmployeeNumber(int $entityId): string
     {
-        $entity = Entity::query()->find($entityId);
-        $prefix = $entity ? $entity->code : 'EMP';
-        $year = date('Y');
+        return DB::transaction(function () use ($entityId) {
+            // Serialize concurrent generation for the same entity.
+            $entity = Entity::query()->lockForUpdate()->find($entityId);
+            $prefix = $entity ? $entity->code : 'EMP';
+            $year = date('Y');
 
-        $latest = static::withoutGlobalScopes()
-            ->where('entity_id', $entityId)
-            ->where('employee_number', 'LIKE', "{$prefix}-{$year}-%")
-            ->orderByDesc('id')
-            ->first();
+            $latest = static::withoutGlobalScopes()
+                ->where('entity_id', $entityId)
+                ->where('employee_number', 'LIKE', "{$prefix}-{$year}-%")
+                ->orderByDesc('id')
+                ->lockForUpdate()
+                ->first();
 
-        $sequence = 1;
-        if ($latest) {
-            $parts = explode('-', $latest->employee_number);
-            $lastSeq = (int) end($parts);
-            $sequence = $lastSeq + 1;
-        }
+            $sequence = 1;
+            if ($latest) {
+                $parts = explode('-', $latest->employee_number);
+                $lastSeq = (int) end($parts);
+                $sequence = $lastSeq + 1;
+            }
 
-        return sprintf('%s-%s-%04d', $prefix, $year, $sequence);
+            return sprintf('%s-%s-%04d', $prefix, $year, $sequence);
+        });
     }
 }

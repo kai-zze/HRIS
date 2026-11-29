@@ -14,11 +14,11 @@ class EmployeePerformanceRankingResource extends Resource
 {
     protected static ?string $model = EmployeePerformanceRanking::class;
 
-    protected static string | array $routeMiddleware = [];
+    protected static string|array $routeMiddleware = [];
 
-    protected static string | BackedEnum | null $navigationIcon = 'heroicon-o-trophy';
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-trophy';
 
-    protected static string | UnitEnum | null $navigationGroup = 'Performance & Growth';
+    protected static string|UnitEnum|null $navigationGroup = 'Performance & Growth';
 
     protected static ?string $navigationLabel = 'Top Performers Leaderboard';
 

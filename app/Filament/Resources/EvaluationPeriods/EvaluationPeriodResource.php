@@ -18,11 +18,11 @@ class EvaluationPeriodResource extends Resource
 {
     protected static ?string $model = EvaluationPeriod::class;
 
-    protected static string | array $routeMiddleware = [];
+    protected static string|array $routeMiddleware = [];
 
-    protected static string | BackedEnum | null $navigationIcon = 'heroicon-o-calendar';
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-calendar';
 
-    protected static string | UnitEnum | null $navigationGroup = 'Performance & Growth';
+    protected static string|UnitEnum|null $navigationGroup = 'Performance & Growth';
 
     protected static ?int $navigationSort = 1;
 

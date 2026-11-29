@@ -3,17 +3,21 @@
 namespace App\Exports;
 
 use App\Models\DailyTimeRecord;
-use App\Models\Entity;
-use Maatwebsite\Excel\Concerns\FromCollection;
+use Carbon\Carbon;
+use Maatwebsite\Excel\Concerns\FromQuery;
+use Maatwebsite\Excel\Concerns\WithChunkReading;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 use Maatwebsite\Excel\Concerns\WithStyles;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
-class MonthlyAttendanceSummaryExport implements FromCollection, WithHeadings, WithMapping, WithStyles
+class MonthlyAttendanceSummaryExport implements FromQuery, WithChunkReading, WithHeadings, WithMapping, WithStyles
 {
     protected ?int $entityId;
+
     protected int $year;
+
     protected int $month;
 
     public function __construct(?int $entityId = null, ?int $year = null, ?int $month = null)
@@ -23,17 +27,24 @@ class MonthlyAttendanceSummaryExport implements FromCollection, WithHeadings, Wi
         $this->month = $month ?? (int) date('m');
     }
 
-    public function collection()
+    public function query()
     {
+        $start = Carbon::create($this->year, $this->month, 1)->startOfMonth();
+        $end = $start->copy()->endOfMonth();
+
         $query = DailyTimeRecord::with(['employee.entity', 'employee.department'])
-            ->whereYear('record_date', $this->year)
-            ->whereMonth('record_date', $this->month);
+            ->whereBetween('record_date', [$start->toDateString(), $end->toDateString()]);
 
         if ($this->entityId) {
             $query->where('entity_id', $this->entityId);
         }
 
-        return $query->orderBy('record_date')->get();
+        return $query->orderBy('record_date');
+    }
+
+    public function chunkSize(): int
+    {
+        return 500;
     }
 
     public function headings(): array
@@ -80,7 +91,7 @@ class MonthlyAttendanceSummaryExport implements FromCollection, WithHeadings, Wi
             1 => [
                 'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF']],
                 'fill' => [
-                    'fillType' => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID,
+                    'fillType' => Fill::FILL_SOLID,
                     'startColor' => ['rgb' => '3B3B3D'],
                 ],
             ],

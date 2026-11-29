@@ -50,6 +50,7 @@ class EmployeeForm
                                             ->dehydrated()
                                             ->default(function () {
                                                 $activeId = app(EntityContextService::class)->activeEntityId() ?? 1;
+
                                                 return Employee::generateEmployeeNumber($activeId);
                                             })
                                             ->extraInputAttributes(['class' => 'font-mono font-bold']),
@@ -118,7 +119,8 @@ class EmployeeForm
                                             ->label('Immediate Supervisor')
                                             ->options(fn (Get $get) => Employee::withoutGlobalScopes()
                                                 ->where('entity_id', $get('entity_id'))
-                                                ->pluck('first_name', 'id'))
+                                                ->get()
+                                                ->pluck('full_name', 'id'))
                                             ->searchable(),
                                         Select::make('employment_status')
                                             ->options(EmploymentStatus::class)

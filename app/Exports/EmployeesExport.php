@@ -3,13 +3,15 @@
 namespace App\Exports;
 
 use App\Models\Employee;
-use Maatwebsite\Excel\Concerns\FromCollection;
+use Maatwebsite\Excel\Concerns\FromQuery;
+use Maatwebsite\Excel\Concerns\WithChunkReading;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 use Maatwebsite\Excel\Concerns\WithStyles;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
-class EmployeesExport implements FromCollection, WithHeadings, WithMapping, WithStyles
+class EmployeesExport implements FromQuery, WithChunkReading, WithHeadings, WithMapping, WithStyles
 {
     protected $query;
 
@@ -18,9 +20,14 @@ class EmployeesExport implements FromCollection, WithHeadings, WithMapping, With
         $this->query = $query ?? Employee::query();
     }
 
-    public function collection()
+    public function query()
     {
-        return $this->query->with(['entity', 'department', 'position', 'supervisor'])->get();
+        return $this->query->with(['entity', 'department', 'position', 'supervisor']);
+    }
+
+    public function chunkSize(): int
+    {
+        return 500;
     }
 
     public function headings(): array
@@ -63,7 +70,7 @@ class EmployeesExport implements FromCollection, WithHeadings, WithMapping, With
             $employee->date_hired?->format('F d, Y'),
             $employee->regularization_date?->format('F d, Y') ?? '—',
             $employee->work_schedule,
-            number_format($employee->basic_salary, 2),
+            number_format((float) $employee->basic_salary, 2),
         ];
     }
 
@@ -73,7 +80,7 @@ class EmployeesExport implements FromCollection, WithHeadings, WithMapping, With
             1 => [
                 'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF']],
                 'fill' => [
-                    'fillType' => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID,
+                    'fillType' => Fill::FILL_SOLID,
                     'startColor' => ['rgb' => '3B3B3D'],
                 ],
             ],

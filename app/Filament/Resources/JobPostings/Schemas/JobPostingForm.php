@@ -3,7 +3,6 @@
 namespace App\Filament\Resources\JobPostings\Schemas;
 
 use App\Models\Department;
-use App\Models\Entity;
 use App\Models\Position;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\RichEditor;
@@ -30,7 +29,10 @@ class JobPostingForm
                             ->label('Department')
                             ->options(function ($get) {
                                 $entityId = $get('entity_id');
-                                if (! $entityId) return [];
+                                if (! $entityId) {
+                                    return [];
+                                }
+
                                 return Department::withoutEntityScope()->where('entity_id', $entityId)->pluck('name', 'id');
                             })
                             ->required(),
@@ -38,7 +40,10 @@ class JobPostingForm
                             ->label('Position / Role')
                             ->options(function ($get) {
                                 $entityId = $get('entity_id');
-                                if (! $entityId) return [];
+                                if (! $entityId) {
+                                    return [];
+                                }
+
                                 return Position::withoutEntityScope()->where('entity_id', $entityId)->pluck('title', 'id');
                             })
                             ->required(),

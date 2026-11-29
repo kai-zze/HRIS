@@ -12,6 +12,7 @@ use App\Models\EvaluationPeriod;
 use App\Models\PerformanceEvaluation;
 use App\Models\TrainingParticipant;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 class PerformanceRankingService
 {
@@ -20,12 +21,66 @@ class PerformanceRankingService
      */
     public function computePeriodRankings(EvaluationPeriod $period): Collection
     {
-        $employeeQuery = Employee::withoutGlobalScopes();
+        $employeeQuery = Employee::withoutGlobalScopes()
+            ->select(['id', 'entity_id', 'department_id', 'position_id']);
+
         if ($period->entity_id) {
             $employeeQuery->where('entity_id', $period->entity_id);
         }
 
         $employees = $employeeQuery->get();
+        $employeeIds = $employees->pluck('id');
+
+        $evalScores = PerformanceEvaluation::query()
+            ->where('evaluation_period_id', $period->id)
+            ->whereIn('employee_id', $employeeIds)
+            ->whereIn('status', ['Submitted', 'Approved'])
+            ->selectRaw('employee_id, AVG(score) as avg_score')
+            ->groupBy('employee_id')
+            ->pluck('avg_score', 'employee_id');
+
+        $dtr = DailyTimeRecord::withoutGlobalScopes()
+            ->whereIn('employee_id', $employeeIds)
+            ->whereBetween('record_date', [$period->start_date, $period->end_date])
+            ->selectRaw(
+                'employee_id, SUM(late_minutes) as late, SUM(undertime_minutes) as undertime, '
+                .'SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as absent',
+                [AttendanceStatus::Absent->value]
+            )
+            ->groupBy('employee_id')
+            ->get()
+            ->keyBy('employee_id');
+
+        $trainingCounts = TrainingParticipant::query()
+            ->whereIn('employee_id', $employeeIds)
+            ->where('status', 'Completed')
+            ->whereHas('program', function ($q) use ($period) {
+                $q->whereBetween('start_date', [$period->start_date, $period->end_date]);
+            })
+            ->selectRaw('employee_id, COUNT(*) as total')
+            ->groupBy('employee_id')
+            ->pluck('total', 'employee_id');
+
+        $disciplinaryPoints = DisciplinaryRecord::withoutGlobalScopes()
+            ->whereIn('employee_id', $employeeIds)
+            ->whereBetween('incident_date', [$period->start_date, $period->end_date])
+            ->whereNotIn('sanction', ['Exonerated'])
+            ->selectRaw('employee_id, SUM(penalty_points) as points')
+            ->groupBy('employee_id')
+            ->pluck('points', 'employee_id');
+
+        $commendationPoints = EmployeeCommendation::withoutGlobalScopes()
+            ->whereIn('employee_id', $employeeIds)
+            ->whereBetween('awarded_at', [$period->start_date, $period->end_date])
+            ->selectRaw('employee_id, SUM(score_points) as points')
+            ->groupBy('employee_id')
+            ->pluck('points', 'employee_id');
+
+        $existing = EmployeePerformanceRanking::withoutGlobalScopes()
+            ->where('evaluation_period_id', $period->id)
+            ->whereIn('employee_id', $employeeIds)
+            ->get()
+            ->keyBy('employee_id');
 
         $wEval = $period->weight_evaluation ?: 50;
         $wAtt = $period->weight_attendance ?: 20;
@@ -35,64 +90,28 @@ class PerformanceRankingService
         $totalWeight = $wEval + $wAtt + $wTrain + $wDisc + $wComm;
 
         foreach ($employees as $employee) {
-            // 1. Evaluation Score (Average of submitted evaluations in period)
-            $evaluations = PerformanceEvaluation::query()
-                ->where('evaluation_period_id', $period->id)
-                ->where('employee_id', $employee->id)
-                ->whereIn('status', ['Submitted', 'Approved'])
-                ->get();
+            $evalScore = $evalScores->has($employee->id)
+                ? (float) $evalScores->get($employee->id)
+                : 85.0;
 
-            $evalScore = $evaluations->isNotEmpty()
-                ? (float) $evaluations->avg('score')
-                : 85.0; // Default baseline if pending evaluation
-
-            // 2. Attendance & Punctuality Score (100 minus tardiness & absence penalties)
-            $dtrRecords = DailyTimeRecord::withoutGlobalScopes()
-                ->where('employee_id', $employee->id)
-                ->whereBetween('record_date', [$period->start_date, $period->end_date])
-                ->get();
-
-            $totalLateMins = $dtrRecords->sum('late_minutes');
-            $totalUndertimeMins = $dtrRecords->sum('undertime_minutes');
-            $absentDays = $dtrRecords->where('status', AttendanceStatus::Absent)->count();
-
-            $attPenalty = ($totalLateMins * 0.1) + ($totalUndertimeMins * 0.1) + ($absentDays * 10);
+            $employeeDtr = $dtr->get($employee->id);
+            $attPenalty = ((float) ($employeeDtr->late ?? 0) * 0.1)
+                + ((float) ($employeeDtr->undertime ?? 0) * 0.1)
+                + ((int) ($employeeDtr->absent ?? 0) * 10);
             $attScore = (float) max(0, min(100, 100 - $attPenalty));
 
-            // 3. Training & Certification Score
-            $trainings = TrainingParticipant::query()
-                ->where('employee_id', $employee->id)
-                ->where('status', 'Completed')
-                ->whereHas('program', function ($q) use ($period) {
-                    $q->whereBetween('start_date', [$period->start_date, $period->end_date]);
-                })
-                ->get();
+            $trainingCount = (int) ($trainingCounts->get($employee->id) ?? 0);
+            $trainingScore = $trainingCount > 0
+                ? (float) min(100, 70 + ($trainingCount * 15))
+                : 75.0;
 
-            $trainingScore = $trainings->isNotEmpty()
-                ? (float) min(100, 70 + ($trainings->count() * 15))
-                : 75.0; // Standard training baseline
-
-            // 4. Discipline Record Score (100 minus disciplinary sanction points)
-            $disciplinaryRecords = DisciplinaryRecord::withoutGlobalScopes()
-                ->where('employee_id', $employee->id)
-                ->whereBetween('incident_date', [$period->start_date, $period->end_date])
-                ->whereNotIn('sanction', ['Exonerated'])
-                ->get();
-
-            $penaltyPoints = $disciplinaryRecords->sum('penalty_points');
+            $penaltyPoints = (float) ($disciplinaryPoints->get($employee->id) ?? 0);
             $discScore = (float) max(0, min(100, 100 - $penaltyPoints));
 
-            // 5. Commendations & Recognitions
-            $commendations = EmployeeCommendation::withoutGlobalScopes()
-                ->where('employee_id', $employee->id)
-                ->whereBetween('awarded_at', [$period->start_date, $period->end_date])
-                ->get();
-
-            $commScore = $commendations->isNotEmpty()
-                ? (float) min(100, 60 + $commendations->sum('score_points'))
+            $commScore = $commendationPoints->has($employee->id)
+                ? (float) min(100, 60 + (float) $commendationPoints->get($employee->id))
                 : 70.0;
 
-            // Weighted Total
             $rawWeighted = (
                 ($evalScore * $wEval) +
                 ($attScore * $wAtt) +
@@ -103,11 +122,11 @@ class PerformanceRankingService
 
             $calculatedTotal = round($rawWeighted, 2);
 
-            // Fetch or instantiate existing ranking to preserve HR manual adjustment
-            $ranking = EmployeePerformanceRanking::withoutGlobalScopes()->firstOrNew([
-                'evaluation_period_id' => $period->id,
-                'employee_id' => $employee->id,
-            ]);
+            $ranking = $existing->get($employee->id)
+                ?? new EmployeePerformanceRanking([
+                    'evaluation_period_id' => $period->id,
+                    'employee_id' => $employee->id,
+                ]);
 
             $manualAdj = (float) ($ranking->manual_adjustment_score ?? 0);
             $finalScore = max(0, min(100, round($calculatedTotal + $manualAdj, 2)));
@@ -128,7 +147,6 @@ class PerformanceRankingService
             $ranking->save();
         }
 
-        // Recompute rank positions across overall entity, department, and position peer groups
         $this->recalculateRanks($period);
 
         return EmployeePerformanceRanking::withoutGlobalScopes()
@@ -142,56 +160,41 @@ class PerformanceRankingService
      */
     public function recalculateRanks(EvaluationPeriod $period): void
     {
-        $entities = EmployeePerformanceRanking::withoutGlobalScopes()
+        $rankings = EmployeePerformanceRanking::withoutGlobalScopes()
             ->where('evaluation_period_id', $period->id)
-            ->pluck('entity_id')
-            ->unique();
+            ->get();
 
-        foreach ($entities as $entityId) {
-            // Overall entity rank
-            $rankings = EmployeePerformanceRanking::withoutGlobalScopes()
-                ->where('evaluation_period_id', $period->id)
-                ->where('entity_id', $entityId)
-                ->orderByDesc('final_score')
-                ->get();
+        if ($rankings->isEmpty()) {
+            return;
+        }
 
-            $rank = 1;
-            foreach ($rankings as $item) {
-                $item->update(['rank_overall' => $rank++]);
+        $assignRanks = function (Collection $group, string $column): void {
+            $group->sortByDesc('final_score')
+                ->values()
+                ->each(function (EmployeePerformanceRanking $item, int $index) use ($column): void {
+                    $item->setAttribute($column, $index + 1);
+                });
+        };
+
+        foreach ($rankings->groupBy('entity_id') as $entityGroup) {
+            $assignRanks($entityGroup, 'rank_overall');
+
+            foreach ($entityGroup->whereNotNull('department_id')->groupBy('department_id') as $deptGroup) {
+                $assignRanks($deptGroup, 'rank_department');
             }
 
-            // Department rank
-            $deptIds = $rankings->pluck('department_id')->filter()->unique();
-            foreach ($deptIds as $deptId) {
-                $deptRankings = EmployeePerformanceRanking::withoutGlobalScopes()
-                    ->where('evaluation_period_id', $period->id)
-                    ->where('entity_id', $entityId)
-                    ->where('department_id', $deptId)
-                    ->orderByDesc('final_score')
-                    ->get();
-
-                $deptRank = 1;
-                foreach ($deptRankings as $deptItem) {
-                    $deptItem->update(['rank_department' => $deptRank++]);
-                }
-            }
-
-            // Position rank
-            $posIds = $rankings->pluck('position_id')->filter()->unique();
-            foreach ($posIds as $posId) {
-                $posRankings = EmployeePerformanceRanking::withoutGlobalScopes()
-                    ->where('evaluation_period_id', $period->id)
-                    ->where('entity_id', $entityId)
-                    ->where('position_id', $posId)
-                    ->orderByDesc('final_score')
-                    ->get();
-
-                $posRank = 1;
-                foreach ($posRankings as $posItem) {
-                    $posItem->update(['rank_position' => $posRank++]);
-                }
+            foreach ($entityGroup->whereNotNull('position_id')->groupBy('position_id') as $posGroup) {
+                $assignRanks($posGroup, 'rank_position');
             }
         }
+
+        DB::transaction(function () use ($rankings): void {
+            foreach ($rankings as $ranking) {
+                if ($ranking->isDirty()) {
+                    $ranking->save();
+                }
+            }
+        });
     }
 
     /**

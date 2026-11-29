@@ -74,6 +74,7 @@ class LeaveRequestsTable
                     ->visible(fn (LeaveRequest $record) => in_array($record->status, [RequestStatus::Pending, RequestStatus::ApprovedByManager]))
                     ->action(function (LeaveRequest $record) {
                         $record->update(['status' => RequestStatus::Rejected]);
+                        app(LeaveBalanceService::class)->releasePending($record);
                         Notification::make()->title('Leave Request Rejected')->danger()->send();
                     }),
             ]);

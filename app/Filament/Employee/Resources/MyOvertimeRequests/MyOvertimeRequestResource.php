@@ -6,7 +6,6 @@ use App\Filament\Employee\Resources\MyOvertimeRequests\Pages\CreateMyOvertimeReq
 use App\Filament\Employee\Resources\MyOvertimeRequests\Pages\ListMyOvertimeRequests;
 use App\Filament\Employee\Resources\MyOvertimeRequests\Schemas\MyOvertimeRequestForm;
 use App\Filament\Employee\Resources\MyOvertimeRequests\Tables\MyOvertimeRequestsTable;
-use App\Models\Employee;
 use App\Models\OvertimeRequest;
 use BackedEnum;
 use Filament\Resources\Resource;
@@ -19,11 +18,11 @@ class MyOvertimeRequestResource extends Resource
 {
     protected static ?string $model = OvertimeRequest::class;
 
-    protected static string | array $routeMiddleware = [];
+    protected static string|array $routeMiddleware = [];
 
-    protected static string | BackedEnum | null $navigationIcon = 'heroicon-o-clock';
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-clock';
 
-    protected static string | UnitEnum | null $navigationGroup = 'My Attendance & Leave';
+    protected static string|UnitEnum|null $navigationGroup = 'My Attendance & Leave';
 
     protected static ?string $navigationLabel = 'My Overtime Requests';
 
@@ -31,8 +30,7 @@ class MyOvertimeRequestResource extends Resource
 
     public static function getEloquentQuery(): Builder
     {
-        $user = auth()->user();
-        $employee = $user?->employee ?? Employee::withoutGlobalScopes()->where('email', $user?->email)->first();
+        $employee = auth()->user()?->employeeProfile();
 
         return parent::getEloquentQuery()
             ->withoutGlobalScopes()

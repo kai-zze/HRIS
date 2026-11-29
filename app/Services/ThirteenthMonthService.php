@@ -49,22 +49,27 @@ class ThirteenthMonthService
             })
             ->sum('basic_pay_earned');
 
-        // If no payroll items exist yet (e.g. at start of year), estimate based on monthly salary and months worked
+        // Months worked within the calendar year (hire date pro-rating)
         $monthsWorked = 12.00;
+        $hiredDate = $employee->date_hired;
+        if ($hiredDate && (int) $hiredDate->year === $year) {
+            $monthsWorked = max(1.00, 13 - (int) $hiredDate->month);
+        } elseif ($hiredDate && (int) $hiredDate->year > $year) {
+            $monthsWorked = 0.00;
+        }
+
+        // If no payroll items exist yet (e.g. at start of year), estimate based on monthly salary and months worked
         if ($totalBasicEarned <= 0) {
             $monthlyBasic = (float) ($employee->basic_salary ?: 25000.00);
-            $hiredDate = $employee->date_hired;
-            if ($hiredDate && $hiredDate->year == $year) {
-                $monthsWorked = max(1.00, round(12 - $hiredDate->month + 1, 2));
-            }
             $totalBasicEarned = round($monthlyBasic * $monthsWorked, 2);
         }
 
         $thirteenthMonthPay = round($totalBasicEarned / 12, 2);
 
-        // Tax exemption check: ₱90,000 ceiling under TRAIN Law
-        $taxExemptAmount = min($thirteenthMonthPay, 90000.00);
-        $taxableAmount = max(0.00, round($thirteenthMonthPay - 90000.00, 2));
+        // Tax exemption check: TRAIN Law ceiling (configurable)
+        $taxExemptCap = (float) config('hris.thirteenth_month_tax_exempt_cap', 90000.00);
+        $taxExemptAmount = min($thirteenthMonthPay, $taxExemptCap);
+        $taxableAmount = max(0.00, round($thirteenthMonthPay - $taxExemptCap, 2));
 
         return ThirteenthMonthRecord::updateOrCreate(
             [

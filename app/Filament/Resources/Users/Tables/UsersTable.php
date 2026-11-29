@@ -2,7 +2,6 @@
 
 namespace App\Filament\Resources\Users\Tables;
 
-use App\Enums\RoleName;
 use App\Models\Entity;
 use App\Models\User;
 use Filament\Actions\BulkActionGroup;

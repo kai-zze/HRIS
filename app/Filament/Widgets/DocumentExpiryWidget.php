@@ -65,7 +65,7 @@ class DocumentExpiryWidget extends TableWidget
                     ->label('Status')
                     ->state(function (EmployeeDocument $record): string {
                         if ($record->isExpired()) {
-                            return 'Expired (' . $record->expiry_date->diffForHumans() . ')';
+                            return 'Expired ('.$record->expiry_date->diffForHumans().')';
                         }
 
                         $days = (int) now()->diffInDays($record->expiry_date, false);

@@ -68,6 +68,15 @@ class User extends Authenticatable implements FilamentUser
         return $this->hasOne(Employee::class);
     }
 
+    /**
+     * Resolve the employee profile linked to this account, falling back to email.
+     */
+    public function employeeProfile(): ?Employee
+    {
+        return $this->employee
+            ?? Employee::withoutGlobalScopes()->where('email', $this->email)->first();
+    }
+
     public function canAccessPanel(Panel $panel): bool
     {
         if (! $this->is_active) {

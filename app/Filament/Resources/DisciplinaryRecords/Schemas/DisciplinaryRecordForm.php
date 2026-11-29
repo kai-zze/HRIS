@@ -37,7 +37,7 @@ class DisciplinaryRecordForm
                             ->required(),
                         TextInput::make('case_number')
                             ->label('Case / Docket Number')
-                            ->default(fn () => 'DISC-' . date('Y') . '-' . sprintf('%04d', rand(100, 999)))
+                            ->default(fn () => 'DISC-'.date('Y').'-'.sprintf('%04d', rand(100, 999)))
                             ->required(),
                         DatePicker::make('incident_date')
                             ->label('Date of Incident')

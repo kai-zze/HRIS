@@ -18,8 +18,8 @@ class SssContributionBracketsTable
                 TextColumn::make('compensation_range')
                     ->label('Compensation Range')
                     ->state(fn (SssContributionBracket $record) => $record->range_max
-                        ? "₱" . number_format($record->range_min, 2) . " – ₱" . number_format($record->range_max, 2)
-                        : "₱" . number_format($record->range_min, 2) . " and above"
+                        ? '₱'.number_format($record->range_min, 2).' – ₱'.number_format($record->range_max, 2)
+                        : '₱'.number_format($record->range_min, 2).' and above'
                     )
                     ->weight('bold'),
                 TextColumn::make('monthly_salary_credit')

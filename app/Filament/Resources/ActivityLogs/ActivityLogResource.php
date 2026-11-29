@@ -14,11 +14,11 @@ class ActivityLogResource extends Resource
 {
     protected static ?string $model = Activity::class;
 
-    protected static string | array $routeMiddleware = [];
+    protected static string|array $routeMiddleware = [];
 
-    protected static string | BackedEnum | null $navigationIcon = 'heroicon-o-shield-check';
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-shield-check';
 
-    protected static string | UnitEnum | null $navigationGroup = 'Security & Audit';
+    protected static string|UnitEnum|null $navigationGroup = 'Security & Audit';
 
     protected static ?string $navigationLabel = 'Audit Trail Logs';
 

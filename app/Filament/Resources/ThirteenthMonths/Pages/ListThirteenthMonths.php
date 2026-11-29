@@ -43,7 +43,7 @@ class ListThirteenthMonths extends ListRecords
 
                     Notification::make()
                         ->title('13th Month Pay Computed')
-                        ->body("Successfully generated 13th month records for " . count($records) . " employees.")
+                        ->body('Successfully generated 13th month records for '.count($records).' employees.')
                         ->success()
                         ->send();
                 }),

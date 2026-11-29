@@ -2,10 +2,8 @@
 
 namespace Database\Seeders;
 
-use App\Enums\AttendanceStatus;
 use App\Enums\HolidayType;
 use App\Enums\RequestStatus;
-use App\Models\DailyTimeRecord;
 use App\Models\Employee;
 use App\Models\Entity;
 use App\Models\Holiday;
@@ -15,7 +13,6 @@ use App\Models\LeaveType;
 use App\Models\OvertimeRequest;
 use App\Models\WorkSchedule;
 use App\Services\AttendanceService;
-use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 
 class TimeAttendanceLeaveSeeder extends Seeder

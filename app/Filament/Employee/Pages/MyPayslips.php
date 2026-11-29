@@ -13,11 +13,11 @@ use UnitEnum;
 
 class MyPayslips extends Page
 {
-    protected static string | array $routeMiddleware = [];
+    protected static string|array $routeMiddleware = [];
 
-    protected static string | BackedEnum | null $navigationIcon = 'heroicon-o-banknotes';
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-banknotes';
 
-    protected static string | UnitEnum | null $navigationGroup = 'My Self-Service';
+    protected static string|UnitEnum|null $navigationGroup = 'My Self-Service';
 
     protected static ?string $navigationLabel = 'My Payslips';
 
@@ -29,8 +29,7 @@ class MyPayslips extends Page
 
     public function mount(): void
     {
-        $user = auth()->user();
-        $this->employee = $user?->employee ?? Employee::withoutGlobalScopes()->where('email', $user?->email)->first();
+        $this->employee = auth()->user()?->employeeProfile();
     }
 
     public function getPayslipsProperty()
@@ -67,7 +66,7 @@ class MyPayslips extends Page
             ->send();
 
         return response()->streamDownload(
-            fn () => print($pdf->output()),
+            fn () => print ($pdf->output()),
             $filename
         );
     }

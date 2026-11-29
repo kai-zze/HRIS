@@ -2,8 +2,6 @@
 
 namespace App\Filament\Resources\Employees\Schemas;
 
-use App\Models\Employee;
-use Filament\Infolists\Components\IconEntry;
 use Filament\Infolists\Components\ImageEntry;
 use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\TextEntry;
@@ -28,8 +26,7 @@ class EmployeeInfolist
                                     ->schema([
                                         ImageEntry::make('photo_path')
                                             ->label('Photo')
-                                            ->circular()
-                                            ->defaultImageUrl('https://ui-avatars.com/api/?background=3b3b3d&color=f2851d&name=KM100'),
+                                            ->circular(),
                                         TextEntry::make('employee_number')
                                             ->label('Employee ID')
                                             ->fontFamily('mono'),

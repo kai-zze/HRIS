@@ -5,7 +5,6 @@ namespace App\Filament\Employee\Resources\MyDailyTimeRecords;
 use App\Filament\Employee\Resources\MyDailyTimeRecords\Pages\ListMyDailyTimeRecords;
 use App\Filament\Employee\Resources\MyDailyTimeRecords\Tables\MyDailyTimeRecordsTable;
 use App\Models\DailyTimeRecord;
-use App\Models\Employee;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Tables\Table;
@@ -16,11 +15,11 @@ class MyDailyTimeRecordResource extends Resource
 {
     protected static ?string $model = DailyTimeRecord::class;
 
-    protected static string | array $routeMiddleware = [];
+    protected static string|array $routeMiddleware = [];
 
-    protected static string | BackedEnum | null $navigationIcon = 'heroicon-o-finger-print';
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-finger-print';
 
-    protected static string | UnitEnum | null $navigationGroup = 'My Attendance & Leave';
+    protected static string|UnitEnum|null $navigationGroup = 'My Attendance & Leave';
 
     protected static ?string $navigationLabel = 'My DTR / Attendance';
 
@@ -28,8 +27,7 @@ class MyDailyTimeRecordResource extends Resource
 
     public static function getEloquentQuery(): Builder
     {
-        $user = auth()->user();
-        $employee = $user?->employee ?? Employee::withoutGlobalScopes()->where('email', $user?->email)->first();
+        $employee = auth()->user()?->employeeProfile();
 
         return parent::getEloquentQuery()
             ->withoutGlobalScopes()

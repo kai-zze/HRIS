@@ -3,7 +3,6 @@
 namespace App\Filament\Employee\Resources\MyLeaveRequests\Tables;
 
 use App\Enums\RequestStatus;
-use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
@@ -27,7 +26,7 @@ class MyLeaveRequestsTable
                             return sprintf('%s (Half-Day %s)', $record->start_date->format('M d, Y'), strtoupper($record->half_day_type ?? 'AM'));
                         }
 
-                        return $record->start_date->format('M d, Y') . ' — ' . $record->end_date->format('M d, Y');
+                        return $record->start_date->format('M d, Y').' — '.$record->end_date->format('M d, Y');
                     })
                     ->sortable(),
                 TextColumn::make('number_of_days')

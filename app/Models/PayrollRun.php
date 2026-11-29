@@ -7,11 +7,14 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Spatie\Activitylog\LogOptions;
+use Spatie\Activitylog\Traits\LogsActivity;
 
 class PayrollRun extends Model
 {
     use BelongsToEntity;
     use HasFactory;
+    use LogsActivity;
 
     protected $fillable = [
         'entity_id',
@@ -27,6 +30,7 @@ class PayrollRun extends Model
         'total_deductions',
         'total_net',
         'total_employees',
+        'loans_amortized',
         'approved_by',
         'approved_at',
         'notes',
@@ -43,7 +47,15 @@ class PayrollRun extends Model
             'total_deductions' => 'decimal:2',
             'total_net' => 'decimal:2',
             'total_employees' => 'integer',
+            'loans_amortized' => 'boolean',
         ];
+    }
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->logOnly(['entity_id', 'name', 'status', 'total_gross', 'total_deductions', 'total_net', 'total_employees', 'loans_amortized', 'approved_by', 'approved_at'])
+            ->logOnlyDirty();
     }
 
     public function entity(): BelongsTo

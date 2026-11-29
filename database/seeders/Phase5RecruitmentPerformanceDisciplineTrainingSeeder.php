@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Enums\ApplicantStage;
-use App\Enums\EmploymentStatus;
 use App\Models\Department;
 use App\Models\DisciplinaryRecord;
 use App\Models\Employee;
@@ -12,7 +11,6 @@ use App\Models\Entity;
 use App\Models\EvaluationPeriod;
 use App\Models\JobApplicant;
 use App\Models\JobPosting;
-use App\Models\OnboardingChecklist;
 use App\Models\PerformanceEvaluation;
 use App\Models\Position;
 use App\Models\TrainingParticipant;

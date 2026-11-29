@@ -32,7 +32,7 @@ class MonthlyPayrollExpensesChartWidget extends ChartWidget
         $netData = [];
 
         foreach ($runs as $run) {
-            $labels[] = $run->cutoff_start->format('M d') . ' Cutoff';
+            $labels[] = $run->cutoff_start->format('M d').' Cutoff';
             $grossData[] = (float) $run->total_gross;
             $netData[] = (float) $run->total_net;
         }

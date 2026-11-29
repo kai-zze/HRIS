@@ -2,7 +2,6 @@
 
 namespace App\Filament\Employee\Pages;
 
-use App\Models\EmergencyContact;
 use App\Models\Employee;
 use BackedEnum;
 use Filament\Forms\Components\Repeater;
@@ -21,11 +20,11 @@ class MyProfile extends Page implements HasForms
 {
     use InteractsWithForms;
 
-    protected static string | array $routeMiddleware = [];
+    protected static string|array $routeMiddleware = [];
 
-    protected static string | BackedEnum | null $navigationIcon = 'heroicon-o-user-circle';
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-user-circle';
 
-    protected static string | UnitEnum | null $navigationGroup = 'My Self-Service';
+    protected static string|UnitEnum|null $navigationGroup = 'My Self-Service';
 
     protected static ?string $navigationLabel = 'My Profile & 201 File';
 
@@ -39,8 +38,7 @@ class MyProfile extends Page implements HasForms
 
     public function mount(): void
     {
-        $user = auth()->user();
-        $this->employee = $user?->employee ?? Employee::withoutGlobalScopes()->where('email', $user?->email)->first();
+        $this->employee = auth()->user()?->employeeProfile();
 
         if ($this->employee) {
             $this->form->fill([

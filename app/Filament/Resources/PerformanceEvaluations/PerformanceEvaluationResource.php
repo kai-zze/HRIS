@@ -18,11 +18,11 @@ class PerformanceEvaluationResource extends Resource
 {
     protected static ?string $model = PerformanceEvaluation::class;
 
-    protected static string | array $routeMiddleware = [];
+    protected static string|array $routeMiddleware = [];
 
-    protected static string | BackedEnum | null $navigationIcon = 'heroicon-o-clipboard-document-check';
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-clipboard-document-check';
 
-    protected static string | UnitEnum | null $navigationGroup = 'Performance & Growth';
+    protected static string|UnitEnum|null $navigationGroup = 'Performance & Growth';
 
     protected static ?int $navigationSort = 4;
 

@@ -4,23 +4,19 @@ namespace Tests\Feature;
 
 use App\Enums\AttendanceStatus;
 use App\Enums\RequestStatus;
-use App\Enums\RoleName;
 use App\Filament\Employee\Pages\CompanyAnnouncements;
 use App\Filament\Employee\Pages\MyProfile;
 use App\Filament\Employee\Resources\MyDailyTimeRecords\Pages\ListMyDailyTimeRecords;
 use App\Filament\Employee\Resources\MyLeaveRequests\Pages\CreateMyLeaveRequest;
-use App\Filament\Employee\Resources\MyLeaveRequests\Pages\ListMyLeaveRequests;
 use App\Filament\Employee\Resources\MyOvertimeRequests\Pages\CreateMyOvertimeRequest;
 use App\Models\Announcement;
 use App\Models\DailyTimeRecord;
 use App\Models\Employee;
 use App\Models\Entity;
 use App\Models\LeaveCredit;
-use App\Models\LeaveRequest;
 use App\Models\LeaveType;
-use App\Models\OvertimeRequest;
 use App\Models\User;
-use Carbon\Carbon;
+use Database\Seeders\DatabaseSeeder;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
@@ -31,14 +27,16 @@ class Phase4EmployeeSelfServiceTest extends TestCase
     use RefreshDatabase;
 
     protected User $user;
+
     protected Employee $employee;
+
     protected Entity $entity;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->seed(\Database\Seeders\DatabaseSeeder::class);
+        $this->seed(DatabaseSeeder::class);
 
         Filament::setCurrentPanel(Filament::getPanel('portal'));
 

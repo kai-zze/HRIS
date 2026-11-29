@@ -2,8 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Filament\Pages\ReportsCenter;
-use App\Filament\Pages\SystemSettings;
 use App\Filament\Resources\ActivityLogs\ActivityLogResource;
 use App\Filament\Widgets\AttendanceTrendChartWidget;
 use App\Filament\Widgets\HeadcountDistributionChartWidget;
@@ -48,23 +46,35 @@ class Phase7ReportsAnalyticsAuditTest extends TestCase
 
     public function test_executive_analytics_and_chart_widgets_produce_valid_data(): void
     {
-        $headcountWidget = new class extends HeadcountDistributionChartWidget {
-            public function exposeData(): array { return $this->getData(); }
+        $headcountWidget = new class extends HeadcountDistributionChartWidget
+        {
+            public function exposeData(): array
+            {
+                return $this->getData();
+            }
         };
         $hcData = $headcountWidget->exposeData();
         $this->assertArrayHasKey('datasets', $hcData);
         $this->assertArrayHasKey('labels', $hcData);
         $this->assertNotEmpty($hcData['labels']);
 
-        $payrollWidget = new class extends MonthlyPayrollExpensesChartWidget {
-            public function exposeData(): array { return $this->getData(); }
+        $payrollWidget = new class extends MonthlyPayrollExpensesChartWidget
+        {
+            public function exposeData(): array
+            {
+                return $this->getData();
+            }
         };
         $payData = $payrollWidget->exposeData();
         $this->assertArrayHasKey('datasets', $payData);
         $this->assertArrayHasKey('labels', $payData);
 
-        $attendanceWidget = new class extends AttendanceTrendChartWidget {
-            public function exposeData(): array { return $this->getData(); }
+        $attendanceWidget = new class extends AttendanceTrendChartWidget
+        {
+            public function exposeData(): array
+            {
+                return $this->getData();
+            }
         };
         $attData = $attendanceWidget->exposeData();
         $this->assertArrayHasKey('datasets', $attData);

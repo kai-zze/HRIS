@@ -2,10 +2,10 @@
 
 namespace App\Services;
 
+use App\Enums\AttendanceStatus;
 use App\Enums\EmploymentStatus;
 use App\Models\DailyTimeRecord;
 use App\Models\Employee;
-use App\Models\EmployeeLoan;
 use App\Models\PagibigSetting;
 use App\Models\PayrollItem;
 use App\Models\PayrollRun;
@@ -13,21 +13,45 @@ use App\Models\PhilhealthSetting;
 use App\Models\SalaryStructure;
 use App\Models\SssContributionBracket;
 use App\Models\WithholdingTaxBracket;
-use Carbon\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use RuntimeException;
 
 class PayrollComputationService
 {
+    private bool $referenceDataLoaded = false;
+
+    private ?Collection $sssBrackets = null;
+
+    private ?PhilhealthSetting $philhealthSetting = null;
+
+    private ?PagibigSetting $pagibigSetting = null;
+
+    private ?Collection $taxBrackets = null;
+
     /**
      * Compute and generate/update payroll items for an entire payroll run.
      */
     public function computePayrollRun(PayrollRun $run): void
     {
-        DB::transaction(function () use ($run) {
+        if ($run->status === 'locked') {
+            throw new RuntimeException('Locked payroll runs cannot be recomputed.');
+        }
+
+        DB::transaction(function () use ($run): void {
             $employees = Employee::withoutGlobalScopes()
                 ->where('entity_id', $run->entity_id)
                 ->whereNotIn('employment_status', [EmploymentStatus::Resigned, EmploymentStatus::Terminated])
+                ->with(['salaryStructure', 'salaryAllowances', 'salaryDeductions', 'loans'])
                 ->get();
+
+            $dtrsByEmployee = DailyTimeRecord::withoutGlobalScopes()
+                ->whereIn('employee_id', $employees->pluck('id'))
+                ->whereBetween('record_date', [$run->cutoff_start, $run->cutoff_end])
+                ->get()
+                ->groupBy('employee_id');
+
+            $amortizeLoans = $this->shouldAmortizeLoans($run);
 
             $totalGross = 0.00;
             $totalDeductions = 0.00;
@@ -35,13 +59,17 @@ class PayrollComputationService
             $employeeCount = 0;
 
             foreach ($employees as $employee) {
-                $item = $this->computeEmployeePayrollItem($run, $employee);
-                if ($item) {
-                    $totalGross += $item->gross_pay;
-                    $totalDeductions += $item->total_deductions;
-                    $totalNet += $item->net_pay;
-                    $employeeCount++;
-                }
+                $item = $this->computeFromContext(
+                    $run,
+                    $employee,
+                    $dtrsByEmployee->get($employee->id, collect()),
+                    $amortizeLoans,
+                );
+
+                $totalGross += (float) $item->gross_pay;
+                $totalDeductions += (float) $item->total_deductions;
+                $totalNet += (float) $item->net_pay;
+                $employeeCount++;
             }
 
             $run->update([
@@ -49,6 +77,7 @@ class PayrollComputationService
                 'total_deductions' => $totalDeductions,
                 'total_net' => $totalNet,
                 'total_employees' => $employeeCount,
+                'loans_amortized' => $run->loans_amortized || $amortizeLoans,
             ]);
         });
     }
@@ -58,6 +87,35 @@ class PayrollComputationService
      */
     public function computeEmployeePayrollItem(PayrollRun $run, Employee $employee): PayrollItem
     {
+        $employee->loadMissing(['salaryStructure', 'salaryAllowances', 'salaryDeductions', 'loans']);
+
+        $dtrs = DailyTimeRecord::withoutGlobalScopes()
+            ->where('employee_id', $employee->id)
+            ->whereBetween('record_date', [$run->cutoff_start, $run->cutoff_end])
+            ->get();
+
+        $amortizeLoans = $this->shouldAmortizeLoans($run);
+
+        $item = $this->computeFromContext($run, $employee, $dtrs, $amortizeLoans);
+
+        if ($amortizeLoans) {
+            $run->update(['loans_amortized' => true]);
+        }
+
+        return $item;
+    }
+
+    private function shouldAmortizeLoans(PayrollRun $run): bool
+    {
+        return in_array($run->status, ['approved', 'locked'], true) && ! $run->loans_amortized;
+    }
+
+    private function computeFromContext(
+        PayrollRun $run,
+        Employee $employee,
+        Collection $dtrs,
+        bool $amortizeLoans,
+    ): PayrollItem {
         $structure = $employee->salaryStructure ?? SalaryStructure::firstOrCreate(
             ['employee_id' => $employee->id],
             [
@@ -67,26 +125,21 @@ class PayrollComputationService
                 'bank_name' => $employee->bank_name ?: 'BDO',
                 'bank_account_number' => $employee->bank_account_number ?: '001234567890',
                 'is_minimum_wage_earner' => (($employee->basic_salary ?: 25000.00) <= 15000.00),
-                'daily_rate' => round((($employee->basic_salary ?: 25000.00) * 12) / 261, 2),
-                'hourly_rate' => round(((($employee->basic_salary ?: 25000.00) * 12) / 261) / 8, 2),
-                'effective_date' => '2026-01-01',
+                'daily_rate' => round((($employee->basic_salary ?: 25000.00) * 12) / $this->workDaysPerYear(), 2),
+                'hourly_rate' => round(((($employee->basic_salary ?: 25000.00) * 12) / $this->workDaysPerYear()) / 8, 2),
+                'effective_date' => now()->startOfYear()->toDateString(),
                 'is_active' => true,
             ]
         );
 
         $basicSalary = (float) $structure->basic_salary;
-        $dailyRate = (float) ($structure->daily_rate ?: round(($basicSalary * 12) / 261, 2));
+        $dailyRate = (float) ($structure->daily_rate ?: round(($basicSalary * 12) / $this->workDaysPerYear(), 2));
         $hourlyRate = (float) ($structure->hourly_rate ?: round($dailyRate / 8, 2));
 
         // Semi-monthly basic pay
         $basicPayEarned = round($basicSalary / 2, 2);
 
-        // 1. Pull DTR Punches & Computations between cutoff_start and cutoff_end
-        $dtrs = DailyTimeRecord::withoutGlobalScopes()
-            ->where('employee_id', $employee->id)
-            ->whereBetween('record_date', [$run->cutoff_start, $run->cutoff_end])
-            ->get();
-
+        // 1. DTR punches & computations between cutoff_start and cutoff_end
         $absentDays = 0.00;
         $lateMinutes = 0;
         $undertimeMinutes = 0;
@@ -95,22 +148,28 @@ class PayrollComputationService
         $holidayOtHours = 0.00;
 
         foreach ($dtrs as $dtr) {
-            if ($dtr->status === 'absent') {
+            if ($dtr->status === AttendanceStatus::Absent) {
                 $absentDays += 1.00;
-            } elseif ($dtr->status === 'half_day') {
-                $absentDays += 0.50;
             }
 
             $lateMinutes += (int) $dtr->late_minutes;
             $undertimeMinutes += (int) $dtr->undertime_minutes;
-            $regularOtHours += (float) $dtr->overtime_hours;
+
+            $otHours = (float) $dtr->overtime_hours;
+            if ($dtr->is_holiday) {
+                $holidayOtHours += $otHours;
+            } elseif ($dtr->record_date?->isWeekend()) {
+                $restDayOtHours += $otHours;
+            } else {
+                $regularOtHours += $otHours;
+            }
         }
 
         $absentDeduction = round($absentDays * $dailyRate, 2);
         $lateDeduction = round($lateMinutes * ($hourlyRate / 60), 2);
         $undertimeDeduction = round($undertimeMinutes * ($hourlyRate / 60), 2);
 
-        // OT Calculations under Philippine Labor Code
+        // OT calculations under Philippine Labor Code
         $regularOtPay = round($regularOtHours * $hourlyRate * 1.25, 2);
         $restDayOtPay = round($restDayOtHours * $hourlyRate * 1.30, 2);
         $holidayOtPay = round($holidayOtHours * $hourlyRate * 2.00, 2);
@@ -120,7 +179,7 @@ class PayrollComputationService
         $nonTaxableAllowances = 0.00;
         $allowancesBreakdown = [];
 
-        foreach ($employee->salaryAllowances()->where('is_active', true)->get() as $allowance) {
+        foreach ($employee->salaryAllowances->where('is_active', true) as $allowance) {
             $amount = (float) $allowance->amount;
             if ($allowance->frequency === 'monthly') {
                 $amount = round($amount / 2, 2);
@@ -151,7 +210,7 @@ class PayrollComputationService
             2
         );
 
-        // 4. Statutory Deductions (Split 50% for Semi-Monthly Cutoff)
+        // 4. Statutory deductions (split 50% for semi-monthly cutoff)
         $statutory = $this->calculateStatutoryContributions($basicSalary);
 
         $sssEe = round($statutory['sss_ee'] / 2, 2);
@@ -168,7 +227,7 @@ class PayrollComputationService
 
         $totalStatutoryEe = $sssEe + $sssWispEe + $philhealthEe + $pagibigEe;
 
-        // 5. Withholding Tax (TRAIN Law)
+        // 5. Withholding tax (TRAIN Law)
         $withholdingTax = 0.00;
         $taxableIncome = 0.00;
 
@@ -177,16 +236,11 @@ class PayrollComputationService
             $withholdingTax = $this->calculateWithholdingTax($taxableIncome, 'semi-monthly');
         }
 
-        // 6. Loans & Other Deductions
+        // 6. Loans & other deductions
         $loanDeductions = 0.00;
         $loanBreakdown = [];
 
-        $activeLoans = EmployeeLoan::where('employee_id', $employee->id)
-            ->where('status', 'active')
-            ->where('balance_remaining', '>', 0)
-            ->get();
-
-        foreach ($activeLoans as $loan) {
+        foreach ($employee->loans->where('status', 'active')->where('balance_remaining', '>', 0) as $loan) {
             $deduction = min((float) $loan->amortization_per_cutoff, (float) $loan->balance_remaining);
             $loanDeductions += $deduction;
 
@@ -197,8 +251,7 @@ class PayrollComputationService
                 'remaining' => max(0.00, (float) $loan->balance_remaining - $deduction),
             ];
 
-            // If the payroll run is locked or approved, update loan remaining balance
-            if (in_array($run->status, ['approved', 'locked'])) {
+            if ($amortizeLoans) {
                 $newBalance = max(0.00, (float) $loan->balance_remaining - $deduction);
                 $loan->update([
                     'balance_remaining' => $newBalance,
@@ -209,7 +262,7 @@ class PayrollComputationService
 
         $otherDeductions = 0.00;
         $deductionsBreakdown = [];
-        foreach ($employee->salaryDeductions()->where('is_active', true)->get() as $ded) {
+        foreach ($employee->salaryDeductions->where('is_active', true) as $ded) {
             $amt = (float) $ded->amount;
             if ($ded->frequency === 'monthly') {
                 $amt = round($amt / 2, 2);
@@ -221,7 +274,7 @@ class PayrollComputationService
             ];
         }
 
-        // 7. Totals & Net Pay
+        // 7. Totals & net pay
         $totalDeductions = round(
             $totalStatutoryEe +
             $withholdingTax +
@@ -289,20 +342,16 @@ class PayrollComputationService
      */
     public function calculateStatutoryContributions(float $monthlyBasicSalary): array
     {
-        // 1. SSS Calculation from database bracket
-        $sssBracket = SssContributionBracket::where('is_active', true)
-            ->where('range_min', '<=', $monthlyBasicSalary)
-            ->where(function ($q) use ($monthlyBasicSalary) {
-                $q->whereNull('range_max')
-                    ->orWhere('range_max', '>=', $monthlyBasicSalary);
-            })
-            ->first();
+        $this->loadReferenceData();
+
+        // 1. SSS calculation from the preloaded bracket table
+        $sssBracket = $this->sssBrackets?->first(fn (SssContributionBracket $bracket): bool => (float) $bracket->range_min <= $monthlyBasicSalary
+            && ($bracket->range_max === null || (float) $bracket->range_max >= $monthlyBasicSalary));
 
         if (! $sssBracket) {
-            // Default to highest or lowest bracket if outside range
             $sssBracket = ($monthlyBasicSalary < 4000)
-                ? SssContributionBracket::orderBy('range_min')->first()
-                : SssContributionBracket::orderByDesc('monthly_salary_credit')->first();
+                ? $this->sssBrackets?->sortBy('range_min')->first()
+                : $this->sssBrackets?->sortByDesc('monthly_salary_credit')->first();
         }
 
         $sssEe = (float) ($sssBracket?->regular_employee_share ?? 0.00);
@@ -311,8 +360,8 @@ class PayrollComputationService
         $sssWispEe = (float) ($sssBracket?->wisp_employee_share ?? 0.00);
         $sssWispEr = (float) ($sssBracket?->wisp_employer_share ?? 0.00);
 
-        // 2. PhilHealth Calculation from settings
-        $phSetting = PhilhealthSetting::where('is_active', true)->first();
+        // 2. PhilHealth calculation from settings
+        $phSetting = $this->philhealthSetting;
         $phRate = (float) ($phSetting?->premium_rate_percent ?? 5.00) / 100;
         $phFloor = (float) ($phSetting?->income_floor ?? 10000.00);
         $phCeiling = (float) ($phSetting?->income_ceiling ?? 100000.00);
@@ -324,10 +373,9 @@ class PayrollComputationService
         $philhealthEe = round($totalPhPremium * $phEePercent, 2);
         $philhealthEr = round($totalPhPremium * $phErPercent, 2);
 
-        // 3. Pag-IBIG Calculation from settings
-        $pagibigSetting = PagibigSetting::where('is_active', true)->first();
-        $pagibigEe = (float) ($pagibigSetting?->mandatory_employee_share ?? 200.00);
-        $pagibigEr = (float) ($pagibigSetting?->mandatory_employer_share ?? 200.00);
+        // 3. Pag-IBIG calculation from settings
+        $pagibigEe = (float) ($this->pagibigSetting?->mandatory_employee_share ?? 200.00);
+        $pagibigEr = (float) ($this->pagibigSetting?->mandatory_employer_share ?? 200.00);
 
         return [
             'sss_ee' => $sssEe,
@@ -351,14 +399,12 @@ class PayrollComputationService
             return 0.00;
         }
 
-        $bracket = WithholdingTaxBracket::where('is_active', true)
-            ->where('pay_frequency', $frequency)
-            ->where('range_min', '<=', $taxableIncome)
-            ->where(function ($q) use ($taxableIncome) {
-                $q->whereNull('range_max')
-                    ->orWhere('range_max', '>=', $taxableIncome);
-            })
-            ->first();
+        $this->loadReferenceData();
+
+        $brackets = $this->taxBrackets?->get($frequency, collect()) ?? collect();
+
+        $bracket = $brackets->first(fn (WithholdingTaxBracket $candidate): bool => (float) $candidate->range_min <= $taxableIncome
+            && ($candidate->range_max === null || (float) $candidate->range_max >= $taxableIncome));
 
         if (! $bracket) {
             return 0.00;
@@ -369,5 +415,37 @@ class PayrollComputationService
         $excess = max(0.00, $taxableIncome - (float) $bracket->range_min);
 
         return round($baseTax + ($excess * $excessRate), 2);
+    }
+
+    private function loadReferenceData(): void
+    {
+        if ($this->referenceDataLoaded) {
+            return;
+        }
+
+        $this->sssBrackets = SssContributionBracket::query()
+            ->where('is_active', true)
+            ->orderBy('range_min')
+            ->get();
+
+        $this->philhealthSetting = PhilhealthSetting::query()
+            ->where('is_active', true)
+            ->first();
+
+        $this->pagibigSetting = PagibigSetting::query()
+            ->where('is_active', true)
+            ->first();
+
+        $this->taxBrackets = WithholdingTaxBracket::query()
+            ->where('is_active', true)
+            ->get()
+            ->groupBy('pay_frequency');
+
+        $this->referenceDataLoaded = true;
+    }
+
+    private function workDaysPerYear(): int
+    {
+        return max(1, (int) config('hris.work_days_per_year', 261));
     }
 }

@@ -3,7 +3,6 @@
 namespace App\Filament\Resources\ActivityLogs\Tables;
 
 use Filament\Actions\Action;
-use Filament\Forms\Components\KeyValue;
 use Filament\Forms\Components\Textarea;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -59,8 +58,8 @@ class ActivityLogsTable
                     ->label('Inspect Changes')
                     ->icon('heroicon-o-eye')
                     ->color('primary')
-                    ->modalHeading(fn (Activity $record) => "Audit Details #{$record->id} — " . class_basename($record->subject_type))
-                    ->modalDescription(fn (Activity $record) => "Action: " . strtoupper($record->description) . " by " . ($record->causer?->name ?? 'System'))
+                    ->modalHeading(fn (Activity $record) => "Audit Details #{$record->id} — ".class_basename($record->subject_type))
+                    ->modalDescription(fn (Activity $record) => 'Action: '.strtoupper($record->description).' by '.($record->causer?->name ?? 'System'))
                     ->form([
                         Textarea::make('properties_json')
                             ->label('Audit Attributes Diff (Old vs New)')

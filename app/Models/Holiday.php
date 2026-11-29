@@ -5,7 +5,6 @@ namespace App\Models;
 use App\Enums\HolidayType;
 use App\Models\Concerns\BelongsToEntity;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Holiday extends Model
 {

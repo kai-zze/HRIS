@@ -18,11 +18,11 @@ class JobApplicantResource extends Resource
 {
     protected static ?string $model = JobApplicant::class;
 
-    protected static string | array $routeMiddleware = [];
+    protected static string|array $routeMiddleware = [];
 
-    protected static string | BackedEnum | null $navigationIcon = 'heroicon-o-user-group';
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-user-group';
 
-    protected static string | UnitEnum | null $navigationGroup = 'Recruitment & Talent';
+    protected static string|UnitEnum|null $navigationGroup = 'Recruitment & Talent';
 
     protected static ?int $navigationSort = 2;
 

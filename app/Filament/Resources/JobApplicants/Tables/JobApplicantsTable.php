@@ -103,6 +103,24 @@ class JobApplicantsTable
                             ->options(EmploymentStatus::class)
                             ->default(EmploymentStatus::Probationary)
                             ->required(),
+                        DatePicker::make('birthdate')
+                            ->label('Birthdate')
+                            ->required()
+                            ->native(false),
+                        Select::make('sex')
+                            ->label('Sex')
+                            ->options(['male' => 'Male', 'female' => 'Female'])
+                            ->required(),
+                        Select::make('civil_status')
+                            ->label('Civil Status')
+                            ->options([
+                                'single' => 'Single',
+                                'married' => 'Married',
+                                'widowed' => 'Widowed',
+                                'separated' => 'Separated',
+                            ])
+                            ->default('single')
+                            ->required(),
                         Select::make('supervisor_id')
                             ->label('Immediate Supervisor')
                             ->options(fn ($record) => Employee::withoutGlobalScopes()
@@ -113,8 +131,7 @@ class JobApplicantsTable
                     ])
                     ->action(function ($record, array $data) {
                         $entity = $record->entity;
-                        $count = Employee::withoutGlobalScopes()->where('entity_id', $entity->id)->count() + 1;
-                        $empNumber = sprintf('%s-2026-%04d', $entity->code, $count);
+                        $empNumber = Employee::generateEmployeeNumber($entity->id);
 
                         $employee = Employee::withoutGlobalScopes()->create([
                             'entity_id' => $record->entity_id,
@@ -126,11 +143,9 @@ class JobApplicantsTable
                             'last_name' => $record->last_name,
                             'email' => $record->email,
                             'contact_number' => $record->contact_number,
-                            'birthdate' => '1995-01-01', // Placeholder until 201 update
-                            'sex' => 'male',
-                            'civil_status' => 'single',
-                            'residential_address' => 'Philippines',
-                            'permanent_address' => 'Philippines',
+                            'birthdate' => $data['birthdate'],
+                            'sex' => $data['sex'],
+                            'civil_status' => $data['civil_status'] ?? 'single',
                             'employment_status' => $data['employment_status'],
                             'basic_salary' => $data['basic_salary'],
                             'date_hired' => $data['date_hired'],

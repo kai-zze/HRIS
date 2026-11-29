@@ -2,9 +2,8 @@
 
 namespace App\Filament\Resources\DailyTimeRecords\Tables;
 
-use App\Exports\MonthlyAttendanceSummaryExport;
 use App\Enums\AttendanceStatus;
-use App\Models\DailyTimeRecord;
+use App\Exports\MonthlyAttendanceSummaryExport;
 use App\Models\Employee;
 use App\Services\AttendanceService;
 use Filament\Actions\Action;
@@ -12,11 +11,15 @@ use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Placeholder;
 use Filament\Notifications\Notification;
+use Filament\Schemas\Components\Section;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\HtmlString;
+use Maatwebsite\Excel\Facades\Excel;
 
 class DailyTimeRecordsTable
 {
@@ -63,7 +66,19 @@ class DailyTimeRecordsTable
                     ->color(fn ($state) => $state > 0 ? 'success' : 'gray'),
                 TextColumn::make('source')
                     ->label('Source')
-                    ->color('gray'),
+                    ->badge()
+                    ->formatStateUsing(fn ($state) => match (strtolower((string) ($state ?? ''))) {
+                        'qr' => 'QR Scan',
+                        'biometric' => 'QR / Biometric',
+                        'web' => 'Web Portal',
+                        default => 'Manual',
+                    })
+                    ->color(fn ($state) => match (strtolower((string) ($state ?? ''))) {
+                        'qr' => 'success',
+                        'biometric' => 'warning',
+                        'web' => 'info',
+                        default => 'gray',
+                    }),
             ])
             ->defaultSort('record_date', 'desc')
             ->filters([
@@ -83,22 +98,62 @@ class DailyTimeRecordsTable
                     ->icon('heroicon-o-document-chart-bar')
                     ->color('success')
                     ->action(function () {
-                        return \Maatwebsite\Excel\Facades\Excel::download(
-                            new MonthlyAttendanceSummaryExport(),
-                            'KM100-Monthly-Attendance-Summary-' . date('Y-m') . '.xlsx'
+                        return Excel::download(
+                            new MonthlyAttendanceSummaryExport,
+                            'KM100-Monthly-Attendance-Summary-'.date('Y-m').'.xlsx'
                         );
                     }),
-                Action::make('importBiometrics')
-                    ->label('Import Biometric CSV')
-                    ->icon('heroicon-o-arrow-up-tray')
+                Action::make('scanQrAttendance')
+                    ->label('Scan QR ID (Coming Soon)')
+                    ->icon('heroicon-o-qr-code')
                     ->color('warning')
+                    ->modalHeading('QR ID Attendance Terminal')
+                    ->modalDescription('Contactless Employee ID QR Badge Timekeeper Terminal')
+                    ->modalSubmitActionLabel('Import Offline CSV Backup')
                     ->form([
-                        FileUpload::make('csv_file')
-                            ->label('Select Biometric / Timeclock CSV')
-                            ->acceptedFileTypes(['text/csv', 'text/plain', 'application/vnd.ms-excel'])
-                            ->required(),
+                        Placeholder::make('qr_status')
+                            ->label('')
+                            ->content(new HtmlString('
+                                <div class="rounded-xl border border-amber-200 bg-amber-50/60 p-5 dark:border-amber-900/60 dark:bg-amber-950/20">
+                                    <div class="flex items-start gap-4">
+                                        <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 dark:bg-amber-400/10 dark:text-amber-400">
+                                            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0 1 3.75 9.375v-4.5ZM3.75 14.625c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 0 1-1.125-1.125v-4.5ZM14.625 3.75c-.621 0-1.125.504-1.125 1.125v4.5c0 .621.504 1.125 1.125 1.125h4.5c.621 0 1.125-.504 1.125-1.125v-4.5c0-.621-.504-1.125-1.125-1.125h-4.5ZM17.25 14.625v2.25m0 0v2.25m0-2.25h2.25m-2.25 0h-2.25M14.625 17.25h-2.25m4.5-4.5v-2.25" />
+                                            </svg>
+                                        </div>
+                                        <div class="space-y-1">
+                                            <div class="flex items-center gap-2">
+                                                <h4 class="font-bold text-sm text-zinc-900 dark:text-zinc-100">Contactless QR ID Timeclock</h4>
+                                                <span class="inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">Coming Soon</span>
+                                            </div>
+                                            <p class="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
+                                                A dedicated <strong>QR ID Badge Scanner</strong> module is currently in active development. Employees will soon scan their digital or printed company QR ID at optical kiosks for instant Time In and Time Out.
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            ')),
+                        Section::make('Offline / Backup CSV Punch Import')
+                            ->description('Optional backup CSV upload while the live QR scanner terminal is being finalized.')
+                            ->collapsed()
+                            ->schema([
+                                FileUpload::make('csv_file')
+                                    ->label('Select Attendance CSV')
+                                    ->acceptedFileTypes(['text/csv', 'text/plain', 'application/vnd.ms-excel'])
+                                    ->helperText('CSV Format: employee_number, YYYY-MM-DD, HH:MM, HH:MM'),
+                            ]),
                     ])
                     ->action(function (array $data) {
+                        if (empty($data['csv_file'])) {
+                            Notification::make()
+                                ->title('QR ID Scanner Coming Soon')
+                                ->body('Live QR ID scanning is currently under development. No offline CSV file was uploaded.')
+                                ->info()
+                                ->send();
+
+                            return;
+                        }
+
                         $filePath = Storage::path($data['csv_file']);
                         if (! file_exists($filePath)) {
                             return;
@@ -108,7 +163,7 @@ class DailyTimeRecordsTable
                         $imported = 0;
 
                         if (($handle = fopen($filePath, 'r')) !== false) {
-                            $header = fgetcsv($handle); // employee_number, date, time_in, time_out
+                            fgetcsv($handle); // employee_number, date, time_in, time_out
                             while (($row = fgetcsv($handle)) !== false) {
                                 if (count($row) >= 4) {
                                     $empNumber = trim($row[0]);
@@ -123,8 +178,8 @@ class DailyTimeRecordsTable
                                             $date,
                                             $timeIn,
                                             $timeOut,
-                                            'biometric',
-                                            'Imported from Biometric Timeclock'
+                                            'qr',
+                                            'Imported from QR/Offline Timeclock'
                                         );
                                         $imported++;
                                     }
@@ -134,7 +189,7 @@ class DailyTimeRecordsTable
                         }
 
                         Notification::make()
-                            ->title("Biometrics Import Complete")
+                            ->title('Attendance Import Complete')
                             ->body("Processed {$imported} attendance punch records successfully.")
                             ->success()
                             ->send();

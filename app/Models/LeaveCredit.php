@@ -4,9 +4,13 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Spatie\Activitylog\LogOptions;
+use Spatie\Activitylog\Traits\LogsActivity;
 
 class LeaveCredit extends Model
 {
+    use LogsActivity;
+
     protected $fillable = [
         'employee_id',
         'leave_type_id',
@@ -26,6 +30,13 @@ class LeaveCredit extends Model
             'pending_days' => 'decimal:2',
             'remaining_days' => 'decimal:2',
         ];
+    }
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->logOnly(['employee_id', 'leave_type_id', 'year', 'allocated_days', 'used_days', 'pending_days', 'remaining_days'])
+            ->logOnlyDirty();
     }
 
     public function employee(): BelongsTo

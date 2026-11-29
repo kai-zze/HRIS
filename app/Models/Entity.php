@@ -17,6 +17,7 @@ class Entity extends Model implements HasMedia
 {
     /** @use HasFactory<EntityFactory> */
     use HasFactory;
+
     use InteractsWithMedia;
     use LogsActivity;
     use SoftDeletes;
@@ -99,7 +100,7 @@ class Entity extends Model implements HasMedia
     {
         if (filled($this->logo_path)) {
             if (Storage::disk('public')->exists($this->logo_path)) {
-                return asset('storage/' . $this->logo_path);
+                return asset('storage/'.$this->logo_path);
             }
 
             if (file_exists(public_path($this->logo_path))) {
@@ -107,8 +108,8 @@ class Entity extends Model implements HasMedia
             }
 
             $entityImageName = basename($this->logo_path);
-            if (file_exists(public_path('images/entities/' . $entityImageName))) {
-                return asset('images/entities/' . $entityImageName);
+            if (file_exists(public_path('images/entities/'.$entityImageName))) {
+                return asset('images/entities/'.$entityImageName);
             }
         }
 
@@ -131,8 +132,8 @@ class Entity extends Model implements HasMedia
             }
 
             $entityImageName = basename($this->logo_path);
-            if (file_exists(public_path('images/entities/' . $entityImageName))) {
-                return public_path('images/entities/' . $entityImageName);
+            if (file_exists(public_path('images/entities/'.$entityImageName))) {
+                return public_path('images/entities/'.$entityImageName);
             }
         }
 
@@ -177,6 +178,6 @@ class Entity extends Model implements HasMedia
             return str_repeat('•', $len);
         }
 
-        return str_repeat('•', max(4, $len - 4)) . mb_substr($clean, -4);
+        return str_repeat('•', max(4, $len - 4)).mb_substr($clean, -4);
     }
 }

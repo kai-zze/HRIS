@@ -10,7 +10,6 @@ use Filament\Actions\ActionGroup;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Notifications\Notification;
-use Filament\Tables\Columns\BadgeColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -91,14 +90,28 @@ class PayrollRunsTable
                         ->label('Generate / Recalculate')
                         ->icon('heroicon-o-calculator')
                         ->color('warning')
+                        ->visible(fn (PayrollRun $record) => in_array($record->status, ['draft', 'review'], true))
                         ->requiresConfirmation()
                         ->modalHeading('Compute Payroll Items')
                         ->modalDescription('This will calculate basic pay, DTR attendance deductions, overtime, statutory contributions (SSS, PhilHealth, Pag-IBIG), withholding tax, and active loans for all active employees in this entity.')
                         ->action(function (PayrollRun $record) {
-                            app(PayrollComputationService::class)->computePayrollRun($record);
+                            try {
+                                app(PayrollComputationService::class)->computePayrollRun($record);
+                            } catch (\RuntimeException $exception) {
+                                Notification::make()
+                                    ->title('Unable to Compute Payroll')
+                                    ->body($exception->getMessage())
+                                    ->danger()
+                                    ->send();
+
+                                return;
+                            }
+
+                            $record->refresh();
+
                             Notification::make()
                                 ->title('Payroll Computed Successfully')
-                                ->body("Processed {$record->fresh()->total_employees} employees with Net Pay of ₱" . number_format($record->fresh()->total_net, 2))
+                                ->body("Processed {$record->total_employees} employees with Net Pay of ₱".number_format((float) $record->total_net, 2))
                                 ->success()
                                 ->send();
                         }),

@@ -6,7 +6,6 @@ use App\Filament\Employee\Resources\MyLeaveRequests\Pages\CreateMyLeaveRequest;
 use App\Filament\Employee\Resources\MyLeaveRequests\Pages\ListMyLeaveRequests;
 use App\Filament\Employee\Resources\MyLeaveRequests\Schemas\MyLeaveRequestForm;
 use App\Filament\Employee\Resources\MyLeaveRequests\Tables\MyLeaveRequestsTable;
-use App\Models\Employee;
 use App\Models\LeaveRequest;
 use BackedEnum;
 use Filament\Resources\Resource;
@@ -19,11 +18,11 @@ class MyLeaveRequestResource extends Resource
 {
     protected static ?string $model = LeaveRequest::class;
 
-    protected static string | array $routeMiddleware = [];
+    protected static string|array $routeMiddleware = [];
 
-    protected static string | BackedEnum | null $navigationIcon = 'heroicon-o-calendar-days';
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-calendar-days';
 
-    protected static string | UnitEnum | null $navigationGroup = 'My Attendance & Leave';
+    protected static string|UnitEnum|null $navigationGroup = 'My Attendance & Leave';
 
     protected static ?string $navigationLabel = 'My Leave Applications';
 
@@ -31,8 +30,7 @@ class MyLeaveRequestResource extends Resource
 
     public static function getEloquentQuery(): Builder
     {
-        $user = auth()->user();
-        $employee = $user?->employee ?? Employee::withoutGlobalScopes()->where('email', $user?->email)->first();
+        $employee = auth()->user()?->employeeProfile();
 
         return parent::getEloquentQuery()
             ->withoutGlobalScopes()
