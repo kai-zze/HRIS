@@ -14,7 +14,9 @@ class AttendanceTrendChartWidget extends ChartWidget
 
     protected ?string $heading = 'Attendance & Tardiness Trend (Last 7 Days)';
 
-    protected static ?int $sort = 5;
+    protected static ?int $sort = 6;
+
+    protected int|string|array $columnSpan = 1;
 
     protected ?string $pollingInterval = null;
 

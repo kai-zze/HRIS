@@ -8,7 +8,8 @@
             margin: 12mm 15mm;
         }
         body {
-            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            font-variant-numeric: tabular-nums;
             font-size: 10px;
             color: #18181b;
             line-height: 1.35;

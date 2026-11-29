@@ -14,7 +14,9 @@ class HeadcountDistributionChartWidget extends ChartWidget
 
     protected ?string $heading = 'Group Headcount by Operating Entity';
 
-    protected static ?int $sort = 3;
+    protected static ?int $sort = 4;
+
+    protected int|string|array $columnSpan = 1;
 
     protected ?string $pollingInterval = null;
 

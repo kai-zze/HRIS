@@ -15,7 +15,7 @@ class LeaveCalendarWidget extends TableWidget
 
     protected static bool $isLazy = false;
 
-    protected static ?int $sort = 4;
+    protected static ?int $sort = 8;
 
     protected int|string|array $columnSpan = 'full';
 

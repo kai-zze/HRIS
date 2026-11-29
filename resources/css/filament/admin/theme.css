@@ -258,13 +258,19 @@ label.fi-pagination-records-per-page-select > div.fi-input-wrp,
     --tw-ring-shadow: 0 0 #0000 !important;
 }
 
-/* Mobile 44px minimum touch targets (375px - 767px) */
-@media (max-width: 767px) {
+/* Mobile & touch 44px minimum touch targets (Apple HIG & WCAG AA SC 2.5.8) */
+@media (pointer: coarse), (max-width: 768px) {
     .fi-btn,
     .fi-icon-btn,
+    .fi-ta-action,
+    .fi-ta-icon-btn,
+    .fi-pagination-item-btn,
     .fi-sidebar-item-btn,
     .fi-topbar-item-btn {
         min-height: 44px;
         min-width: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
     }
 }

@@ -13,7 +13,9 @@ class MonthlyPayrollExpensesChartWidget extends ChartWidget
 
     protected ?string $heading = 'Monthly Payroll & Labor Cost Summary';
 
-    protected static ?int $sort = 4;
+    protected static ?int $sort = 5;
+
+    protected int|string|array $columnSpan = 1;
 
     protected ?string $pollingInterval = null;
 
