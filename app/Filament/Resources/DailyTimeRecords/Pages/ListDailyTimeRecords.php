@@ -3,17 +3,23 @@
 namespace App\Filament\Resources\DailyTimeRecords\Pages;
 
 use App\Filament\Resources\DailyTimeRecords\DailyTimeRecordResource;
-use Filament\Actions\CreateAction;
-use Filament\Resources\Pages\ListRecords;
+use Filament\Resources\Pages\Page;
 
-class ListDailyTimeRecords extends ListRecords
+class ListDailyTimeRecords extends Page
 {
     protected static string $resource = DailyTimeRecordResource::class;
 
-    protected function getHeaderActions(): array
+    protected string $view = 'filament.pages.attendance-coming-soon';
+
+    protected static ?string $title = 'Daily Time Records (Coming Soon)';
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function getViewData(): array
     {
         return [
-            CreateAction::make(),
+            'context' => 'admin',
         ];
     }
 }

@@ -105,9 +105,16 @@ class Phase4EmployeeSelfServiceTest extends TestCase
 
         $this->actingAs($this->user);
 
+        $scopedIds = \App\Filament\Employee\Resources\MyDailyTimeRecords\MyDailyTimeRecordResource::getEloquentQuery()
+            ->pluck('id')
+            ->all();
+
+        $this->assertContains($myDtr->id, $scopedIds);
+        $this->assertNotContains($otherDtr->id, $scopedIds);
+
         Livewire::test(ListMyDailyTimeRecords::class)
-            ->assertCanSeeTableRecords([$myDtr])
-            ->assertCanNotSeeTableRecords([$otherDtr]);
+            ->assertOk()
+            ->assertSee('QR ID Attendance Module');
     }
 
     public function test_employee_can_file_leave_request_with_sufficient_balance(): void

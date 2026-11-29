@@ -6,11 +6,25 @@ use App\Filament\Employee\Resources\MyDailyTimeRecords\MyDailyTimeRecordResource
 use App\Models\Employee;
 use chillerlan\QRCode\QRCode;
 use Filament\Actions\Action;
-use Filament\Resources\Pages\ListRecords;
+use Filament\Resources\Pages\Page;
 
-class ListMyDailyTimeRecords extends ListRecords
+class ListMyDailyTimeRecords extends Page
 {
     protected static string $resource = MyDailyTimeRecordResource::class;
+
+    protected string $view = 'filament.pages.attendance-coming-soon';
+
+    protected static ?string $title = 'My DTR / Attendance (Coming Soon)';
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function getViewData(): array
+    {
+        return [
+            'context' => 'portal',
+        ];
+    }
 
     protected function getHeaderActions(): array
     {
