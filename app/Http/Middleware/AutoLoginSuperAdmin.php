@@ -28,15 +28,20 @@ class AutoLoginSuperAdmin
             $guard = Filament::auth();
 
             if (! $guard->check() && ! Auth::check()) {
-                $email = (string) config('hris.auto_login_email');
-                $user = User::query()->where('email', $email)->first();
+                $email = (string) config('hris.auto_login_email', 'aprilennevargas09@gmail.com');
+                $user = User::query()->where('email', $email)->first()
+                    ?? User::query()->where('email', 'superadmin@km100group.ph')->first()
+                    ?? User::query()->first();
 
                 if ($user) {
                     Auth::login($user, true);
-                    if (method_exists($guard, 'login')) {
-                        $guard->login($user, true);
-                    }
+                    $guard->login($user, true);
+                    $guard->setUser($user);
                 }
+            }
+
+            if ($request->is('admin/login') || $request->is('portal/login') || $request->is('login')) {
+                return redirect($request->is('portal*') ? '/portal' : '/admin');
             }
         } catch (\Throwable $e) {
             Log::error('[AutoLogin] Failed to establish demo session', [

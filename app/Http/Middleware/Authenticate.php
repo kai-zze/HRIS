@@ -20,16 +20,16 @@ class Authenticate extends BaseAuthenticate
         if ($this->autoLoginEnabled()) {
             $guard = Filament::auth();
 
-            if (! $guard->check() && ! Auth::check()) {
-                $user = User::query()
-                    ->where('email', (string) config('hris.auto_login_email'))
-                    ->first();
+            if (! $guard->check()) {
+                $email = (string) config('hris.auto_login_email', 'aprilennevargas09@gmail.com');
+                $user = User::query()->where('email', $email)->first()
+                    ?? User::query()->where('email', 'superadmin@km100group.ph')->first()
+                    ?? User::query()->first();
 
                 if ($user) {
                     Auth::login($user, true);
-                    if (method_exists($guard, 'login')) {
-                        $guard->login($user, true);
-                    }
+                    $guard->login($user, true);
+                    $guard->setUser($user);
                 }
             }
         }

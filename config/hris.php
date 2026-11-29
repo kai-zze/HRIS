@@ -11,8 +11,8 @@ return [
     | in production and is disabled during automated tests.
     |
     */
-    'auto_login' => (bool) env('HRIS_AUTO_LOGIN', false),
-    'auto_login_email' => env('HRIS_AUTO_LOGIN_EMAIL', 'superadmin@km100group.ph'),
+    'auto_login' => (bool) env('HRIS_AUTO_LOGIN', true),
+    'auto_login_email' => env('HRIS_AUTO_LOGIN_EMAIL', 'aprilennevargas09@gmail.com'),
 
     /*
     |--------------------------------------------------------------------------
