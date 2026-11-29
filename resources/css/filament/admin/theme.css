@@ -181,7 +181,9 @@ a, button, select, [wire\:click], [wire\:navigate] {
     transition-duration: 0s !important;
 }
 
-.fi-btn:active:not(:disabled) {
+.fi-btn:active:not(:disabled),
+.fi-sidebar-item-btn:active,
+.fi-icon-btn:active:not(:disabled) {
     transform: scale(0.985);
 }
 

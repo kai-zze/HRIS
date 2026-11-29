@@ -7,6 +7,7 @@ use App\Services\EntityContextService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Livewire\Component;
 
 class EntitySwitcher extends Component
@@ -37,10 +38,10 @@ class EntitySwitcher extends Component
      */
     public function getEntitiesProperty(): Collection
     {
-        return Entity::query()
+        return Cache::remember('hris.active_entities_list', 300, fn (): Collection => Entity::query()
             ->where('is_active', true)
             ->orderBy('id')
-            ->get(['id', 'code', 'short_name', 'name', 'logo_path']);
+            ->get(['id', 'code', 'short_name', 'name', 'logo_path']));
     }
 
     public function render(EntityContextService $context): View

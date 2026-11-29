@@ -22,7 +22,7 @@ trait ConfiguresHrisPanel
     protected function configureHrisPanel(Panel $panel): Panel
     {
         return $panel
-            ->spa(hasPrefetching: true)
+            ->spa()
             ->unsavedChangesAlerts()
             ->brandName('KM100 Group')
             ->brandLogo(fn () => view('filament.admin.components.brand-logo'))
