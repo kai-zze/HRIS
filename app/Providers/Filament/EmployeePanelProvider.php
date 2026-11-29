@@ -44,12 +44,6 @@ class EmployeePanelProvider extends PanelProvider
             ->pages([
                 Dashboard::class,
             ])
-            ->discoverWidgets(in: app_path('Filament/Employee/Widgets'), for: 'App\Filament\Employee\Widgets')
-            ->widgets([
-                EmployeeWelcomeWidget::class,
-                EmployeeLeaveStatsWidget::class,
-                EmployeeRecentDtrWidget::class,
-                EmployeeAnnouncementsWidget::class,
-            ]);
+            ->discoverWidgets(in: app_path('Filament/Employee/Widgets'), for: 'App\Filament\Employee\Widgets');
     }
 }

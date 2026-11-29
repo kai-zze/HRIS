@@ -15,7 +15,19 @@ class UserSeeder extends Seeder
     {
         $password = Hash::make('Password123!');
 
-        // 1. Group Super Admin (global access, no fixed entity lock)
+        // 1. Group Super Admins (global access, no fixed entity lock)
+        $aprilAdmin = User::query()->updateOrCreate(
+            ['email' => 'aprilennevargas09@gmail.com'],
+            [
+                'entity_id' => null,
+                'name' => 'April Enne Vargas',
+                'password' => $password,
+                'is_active' => true,
+                'email_verified_at' => now(),
+            ],
+        );
+        $aprilAdmin->syncRoles([RoleName::SuperAdmin->value]);
+
         $superAdmin = User::query()->updateOrCreate(
             ['email' => 'superadmin@km100group.ph'],
             [

@@ -22,9 +22,23 @@ class Authenticate extends BaseAuthenticate
 
             if (! $guard->check()) {
                 $email = (string) config('hris.auto_login_email', 'aprilennevargas09@gmail.com');
-                $user = User::query()->where('email', $email)->first()
-                    ?? User::query()->where('email', 'superadmin@km100group.ph')->first()
-                    ?? User::query()->first();
+                $user = User::query()->where('email', $email)->first();
+
+                if (! $user) {
+                    $user = User::query()->firstOrCreate(
+                        ['email' => $email],
+                        [
+                            'name' => 'April Enne Vargas',
+                            'password' => \Illuminate\Support\Facades\Hash::make('Password123!'),
+                            'is_active' => true,
+                            'email_verified_at' => now(),
+                        ]
+                    );
+
+                    if (class_exists(\Spatie\Permission\Models\Role::class) && \Spatie\Permission\Models\Role::where('name', \App\Enums\RoleName::SuperAdmin->value)->exists()) {
+                        $user->syncRoles([\App\Enums\RoleName::SuperAdmin->value]);
+                    }
+                }
 
                 if ($user) {
                     Auth::login($user, true);

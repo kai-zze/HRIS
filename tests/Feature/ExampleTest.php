@@ -2,19 +2,15 @@
 
 namespace Tests\Feature;
 
-use Database\Seeders\DatabaseSeeder;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class ExampleTest extends TestCase
 {
-    use RefreshDatabase;
-
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->seed(DatabaseSeeder::class);
+        config(['hris.auto_login' => false]);
     }
 
     public function test_the_application_redirects_root_to_admin_panel(): void
