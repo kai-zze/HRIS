@@ -42,13 +42,15 @@ class EntityHeadcountStatsWidget extends StatsOverviewWidget
                 ->selectRaw("COUNT(*) as total_count, COALESCE(SUM(CASE WHEN employment_status = 'regular' THEN 1 ELSE 0 END), 0) as regular_count")
                 ->first();
 
+            $entityCount = (int) $entityQuery->count();
+
             return [
-                'entities' => (int) $entityQuery->count(),
+                'entities' => $entityCount,
                 'departments' => (int) Department::query()->where('is_active', true)->count(),
                 'positions' => (int) Position::query()->where('is_active', true)->count(),
                 'total' => (int) ($employeeStats?->total_count ?? 0),
                 'regular' => (int) ($employeeStats?->regular_count ?? 0),
-                'scope' => $activeEntity ? $activeEntity->short_name : 'All 5 KM100 Entities',
+                'scope' => $activeEntity ? $activeEntity->short_name : "All {$entityCount} Active Entities",
             ];
         });
 

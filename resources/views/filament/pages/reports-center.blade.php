@@ -20,9 +20,9 @@
                         wire:model.live="selectedEntityId"
                         class="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs text-zinc-800 focus:border-orange-500 focus:ring-orange-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
                     >
-                        <option value="">All 5 Operating Entities</option>
-                        @foreach(\App\Models\Entity::all() as $ent)
-                            <option value="{{ $ent->id }}">{{ $ent->short_name }} — {{ $ent->code }}</option>
+                        <option value="">All Operating Entities</option>
+                        @foreach(\App\Models\Entity::cachedActiveRows() as $ent)
+                            <option value="{{ $ent['id'] }}">{{ $ent['short_name'] }} — {{ $ent['code'] }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -104,7 +104,7 @@
                             <x-heroicon-o-banknotes class="h-5 w-5 text-zinc-500 dark:text-zinc-400" />
                             <h3 class="font-bold text-base text-zinc-900 dark:text-white">Statutory Remittance</h3>
                         </div>
-                        <span class="text-xs text-zinc-400 font-medium">2026 Tables</span>
+                        <span class="text-xs text-zinc-400 font-medium">{{ $statutoryYear }} Tables</span>
                     </div>
                     <p class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed mb-4">
                         Itemized remittance schedule comparing employee deductions against employer counterparts for government filing (SSS, PhilHealth, Pag-IBIG, BIR).

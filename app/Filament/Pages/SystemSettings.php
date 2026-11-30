@@ -22,7 +22,7 @@ class SystemSettings extends Page
 
     protected string $view = 'filament.pages.system-settings';
 
-    public string $companyName = 'KM100 Group of Companies';
+    public string $companyName = '';
 
     public string $timezone = 'Asia/Manila';
 
@@ -42,13 +42,13 @@ class SystemSettings extends Page
     {
         $settings = Setting::allKeyed();
 
-        $this->companyName = (string) ($settings['company_name'] ?? $this->companyName);
-        $this->timezone = (string) ($settings['timezone'] ?? $this->timezone);
+        $this->companyName = (string) ($settings['company_name'] ?? config('app.name', 'HRIS'));
+        $this->timezone = (string) ($settings['timezone'] ?? config('app.timezone', 'Asia/Manila'));
         $this->currency = (string) ($settings['currency'] ?? $this->currency);
-        $this->workDaysPerYear = (int) ($settings['work_days_per_year'] ?? $this->workDaysPerYear);
-        $this->standardDailyHours = (float) ($settings['standard_daily_hours'] ?? $this->standardDailyHours);
+        $this->workDaysPerYear = (int) ($settings['work_days_per_year'] ?? config('hris.work_days_per_year', 261));
+        $this->standardDailyHours = (float) ($settings['standard_daily_hours'] ?? config('hris.standard_daily_hours', 8.0));
         $this->trainLawExemptionActive = filter_var($settings['train_law_exemption_active'] ?? true, FILTER_VALIDATE_BOOLEAN);
-        $this->thirteenthMonthCap = (float) ($settings['thirteenth_month_tax_exempt_cap'] ?? $this->thirteenthMonthCap);
+        $this->thirteenthMonthCap = (float) ($settings['thirteenth_month_tax_exempt_cap'] ?? config('hris.thirteenth_month_tax_exempt_cap', 90000.00));
         $this->dataPrivacyEncryptionActive = filter_var($settings['data_privacy_encryption_active'] ?? true, FILTER_VALIDATE_BOOLEAN);
     }
 

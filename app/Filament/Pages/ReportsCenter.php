@@ -29,7 +29,7 @@ class ReportsCenter extends Page
 
     public string $attendanceEndDate = '';
 
-    public int $statutoryYear = 2026;
+    public int $statutoryYear = 0;
 
     public int $statutoryMonth = 1;
 

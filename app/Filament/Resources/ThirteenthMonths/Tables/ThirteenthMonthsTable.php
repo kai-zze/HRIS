@@ -59,10 +59,12 @@ class ThirteenthMonthsTable
             ])
             ->filters([
                 SelectFilter::make('year')
-                    ->options([
-                        2026 => '2026',
-                        2025 => '2025',
-                    ]),
+                    ->options(function (): array {
+                        $currentYear = (int) date('Y');
+                        $years = range($currentYear, $currentYear - 3);
+
+                        return array_combine($years, array_map('strval', $years));
+                    }),
             ])
             ->defaultSort('thirteenth_month_pay', 'desc');
     }

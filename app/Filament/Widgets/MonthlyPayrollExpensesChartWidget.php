@@ -40,12 +40,6 @@ class MonthlyPayrollExpensesChartWidget extends ChartWidget
                 $netData[] = (float) $run->total_net;
             }
 
-            if (empty($labels)) {
-                $labels = ['Jan 1-15', 'Jan 16-31', 'Feb 1-15'];
-                $grossData = [250000, 255000, 260000];
-                $netData = [218000, 222000, 226000];
-            }
-
             return [
                 'datasets' => [
                     [
