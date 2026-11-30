@@ -60,7 +60,7 @@ p, .fi-ta-text, .text-xs, .text-sm {
     box-shadow: none !important;
     border-bottom: 1px solid var(--km-border);
     --tw-ring-shadow: 0 0 #0000 !important;
-    min-height: 4.75rem !important;
+    min-height: 5.5rem !important;
 }
 
 .fi-topbar-start,
@@ -70,6 +70,15 @@ p, .fi-ta-text, .text-xs, .text-sm {
     max-width: none !important;
     height: auto !important;
     overflow: visible !important;
+    display: flex !important;
+    align-items: center !important;
+    background: transparent !important;
+}
+
+.fi-topbar-start .fi-logo img,
+.fi-sidebar-header .fi-logo img {
+    max-height: 76px !important;
+    background: transparent !important;
 }
 
 /* Sidebar: distinct secondary neutral layer with crisp right border */
@@ -79,13 +88,14 @@ p, .fi-ta-text, .text-xs, .text-sm {
 }
 
 .fi-sidebar-header {
-    min-height: 4.75rem;
+    min-height: 5.5rem;
 }
 
 .fi-sidebar-header .fi-logo {
     flex: 1 1 auto;
     min-width: 0;
     height: auto !important;
+    background: transparent !important;
 }
 
 .fi-sidebar-item-active > .fi-sidebar-item-btn {

@@ -8,15 +8,15 @@
     }
 
     $title = $activeEntity ? ($activeEntity->short_name ?: $activeEntity->name) : 'KM100 Group';
-    $logoUrl = $activeEntity ? $activeEntity->logo_url : asset('images/km100-logo.jpg');
+    $logoUrl = $activeEntity ? $activeEntity->logo_url : asset('images/km100-logo.png');
 @endphp
 
-<div class="flex items-center" style="display: flex; align-items: center; min-width: 240px; width: 240px; height: 64px;">
+<div class="flex items-center" style="display: flex; align-items: center; height: 76px; min-height: 76px; max-width: 380px; background: transparent !important;">
     <img
         src="{{ $logoUrl }}"
         alt="{{ $title }} Logo"
         class="object-contain"
-        style="height: 64px; width: 240px; min-width: 240px; max-height: 64px; object-fit: contain; object-position: left center; display: block; border: none !important; outline: none !important; box-shadow: none !important; background: transparent !important;"
+        style="height: 76px; max-height: 76px; width: auto; max-width: 360px; object-fit: contain; object-position: left center; display: block; border: none !important; outline: none !important; box-shadow: none !important; background: transparent !important; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.25));"
         loading="eager"
     />
 </div>

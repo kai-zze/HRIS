@@ -100,8 +100,18 @@ class Entity extends Model implements HasMedia
     public function getLogoUrlAttribute(): string
     {
         if (filled($this->logo_path)) {
+            $pngPath = preg_replace('/\.jpe?g$/i', '.png', (string) $this->logo_path);
+
+            if (Storage::disk('public')->exists($pngPath)) {
+                return asset('storage/'.$pngPath);
+            }
+
             if (Storage::disk('public')->exists($this->logo_path)) {
                 return asset('storage/'.$this->logo_path);
+            }
+
+            if (file_exists(public_path($pngPath))) {
+                return asset($pngPath);
             }
 
             if (file_exists(public_path($this->logo_path))) {
@@ -109,6 +119,12 @@ class Entity extends Model implements HasMedia
             }
 
             $entityImageName = basename($this->logo_path);
+            $pngEntityImageName = preg_replace('/\.jpe?g$/i', '.png', $entityImageName);
+
+            if (file_exists(public_path('images/entities/'.$pngEntityImageName))) {
+                return asset('images/entities/'.$pngEntityImageName);
+            }
+
             if (file_exists(public_path('images/entities/'.$entityImageName))) {
                 return asset('images/entities/'.$entityImageName);
             }
@@ -124,8 +140,18 @@ class Entity extends Model implements HasMedia
     public function getLogoAbsolutePathAttribute(): string
     {
         if (filled($this->logo_path)) {
+            $pngPath = preg_replace('/\.jpe?g$/i', '.png', (string) $this->logo_path);
+
+            if (Storage::disk('public')->exists($pngPath)) {
+                return Storage::disk('public')->path($pngPath);
+            }
+
             if (Storage::disk('public')->exists($this->logo_path)) {
                 return Storage::disk('public')->path($this->logo_path);
+            }
+
+            if (file_exists(public_path($pngPath))) {
+                return public_path($pngPath);
             }
 
             if (file_exists(public_path($this->logo_path))) {
@@ -133,6 +159,12 @@ class Entity extends Model implements HasMedia
             }
 
             $entityImageName = basename($this->logo_path);
+            $pngEntityImageName = preg_replace('/\.jpe?g$/i', '.png', $entityImageName);
+
+            if (file_exists(public_path('images/entities/'.$pngEntityImageName))) {
+                return public_path('images/entities/'.$pngEntityImageName);
+            }
+
             if (file_exists(public_path('images/entities/'.$entityImageName))) {
                 return public_path('images/entities/'.$entityImageName);
             }
@@ -150,11 +182,11 @@ class Entity extends Model implements HasMedia
         $code = strtolower(str_replace(['_', ' '], '-', (string) $this->code));
 
         $candidates = match ($code) {
-            'stc' => ['images/entities/STC.jpg', 'images/entities/km100-stc.jpg', 'images/entities/stc.jpg'],
-            'km100-petc', 'petc' => ['images/entities/PETC.jpg', 'images/entities/km100-petc.jpg', 'images/entities/petc.jpg'],
-            'knoah', 'knoahmari', 'knoah-mari' => ['images/entities/Knoah-Mari.jpg', 'images/entities/knoah-mari.jpg'],
-            'redgoose', 'red-goose' => ['images/entities/Red-Goose.jpg', 'images/entities/red-goose.jpg'],
-            default => ['images/km100-logo.jpg'],
+            'stc' => ['images/entities/STC.png', 'images/entities/km100-stc.png', 'images/entities/stc.png', 'images/entities/STC.jpg', 'images/entities/km100-stc.jpg'],
+            'km100-petc', 'petc' => ['images/entities/PETC.png', 'images/entities/km100-petc.png', 'images/entities/petc.png', 'images/entities/PETC.jpg', 'images/entities/km100-petc.jpg'],
+            'knoah', 'knoahmari', 'knoah-mari' => ['images/entities/Knoah-Mari.png', 'images/entities/knoah-mari.png', 'images/entities/Knoah-Mari.jpg', 'images/entities/knoah-mari.jpg'],
+            'redgoose', 'red-goose' => ['images/entities/Red-Goose.png', 'images/entities/red-goose.png', 'images/entities/Red-Goose.jpg', 'images/entities/red-goose.jpg'],
+            default => ['images/km100-logo.png', 'images/km100-logo.jpg'],
         };
 
         foreach ($candidates as $candidate) {
