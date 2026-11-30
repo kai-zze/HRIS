@@ -145,14 +145,23 @@ a, button, select, [wire\:click], [wire\:navigate] {
     touch-action: manipulation;
 }
 
-/* Hide top SPA navigation loading bar for instant-feel transitions */
-#nprogress,
+/* Crisp 2px KM100 Orange top progress hairline for instant 0ms tap feedback */
+#nprogress {
+    pointer-events: none;
+}
+
 #nprogress .bar,
-.livewire-progress-bar,
-.fi-loading-indicator {
+.livewire-progress-bar {
+    background: var(--km-brand-orange) !important;
+    height: 2px !important;
+}
+
+#nprogress .peg {
+    box-shadow: 0 0 8px var(--km-brand-orange), 0 0 4px var(--km-brand-orange) !important;
+}
+
+#nprogress .spinner {
     display: none !important;
-    opacity: 0 !important;
-    visibility: hidden !important;
 }
 
 .fi-ta-content,

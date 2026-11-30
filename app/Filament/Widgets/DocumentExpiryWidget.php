@@ -37,16 +37,14 @@ class DocumentExpiryWidget extends TableWidget
                     $query->whereHas('employee', fn (Builder $q) => $q->where('entity_id', $activeEntityId));
                 }
 
-                return $query;
+                return $query->limit(5);
             })
             ->columns([
                 TextColumn::make('employee.employee_number')
                     ->label('ID')
-                    ->fontFamily('mono')
-                    ->searchable(),
+                    ->fontFamily('mono'),
                 TextColumn::make('employee.full_name')
                     ->label('Employee')
-                    ->searchable()
                     ->weight('bold'),
                 TextColumn::make('employee.entity.short_name')
                     ->label('Entity'),
@@ -58,7 +56,6 @@ class DocumentExpiryWidget extends TableWidget
                 TextColumn::make('expiry_date')
                     ->label('Expiry Date')
                     ->date('F d, Y')
-                    ->sortable()
                     ->color(fn (EmployeeDocument $record): string => $record->isExpired() ? 'danger' : 'warning')
                     ->weight('bold'),
                 TextColumn::make('days_remaining')
@@ -76,7 +73,6 @@ class DocumentExpiryWidget extends TableWidget
             ])
             ->emptyStateHeading('No documents expiring soon')
             ->emptyStateDescription('All employee contracts, medical certificates, and clearances are currently up to date.')
-            ->defaultPaginationPageOption(5)
-            ->paginated([5, 10]);
+            ->paginated(false);
     }
 }

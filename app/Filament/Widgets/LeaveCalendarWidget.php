@@ -38,7 +38,7 @@ class LeaveCalendarWidget extends TableWidget
                     $query->whereHas('employee', fn ($q) => $q->where('entity_id', $activeEntityId));
                 }
 
-                return $query;
+                return $query->limit(5);
             })
             ->columns([
                 TextColumn::make('employee.full_name')->label('Employee')->weight('bold'),
@@ -52,7 +52,6 @@ class LeaveCalendarWidget extends TableWidget
             ])
             ->emptyStateHeading('No upcoming leaves scheduled')
             ->emptyStateDescription('All employees are scheduled on-duty for the next 30 days.')
-            ->defaultPaginationPageOption(5)
-            ->paginated([5, 10]);
+            ->paginated(false);
     }
 }
