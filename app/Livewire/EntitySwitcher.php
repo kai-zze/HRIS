@@ -29,7 +29,7 @@ class EntitySwitcher extends Component
         $context->setActiveEntity($parsedId);
 
         $target = request()->header('Referer') ?: url('/admin');
-        $this->redirect($target, navigate: true);
+        $this->redirect($target, navigate: false);
     }
 
     /**

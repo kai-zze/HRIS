@@ -54,12 +54,22 @@ p, .fi-ta-text, .text-xs, .text-sm {
     text-wrap: pretty;
 }
 
-/* Topbar: flat hairline border instead of drop shadow */
+/* Topbar: flat hairline border instead of drop shadow, roomy height for wide entity logos */
 .fi-topbar {
     background-color: var(--km-surface);
     box-shadow: none !important;
     border-bottom: 1px solid var(--km-border);
     --tw-ring-shadow: 0 0 #0000 !important;
+    min-height: 4.75rem !important;
+}
+
+.fi-topbar-start,
+.fi-topbar-start > a,
+.fi-topbar-start .fi-logo {
+    width: auto !important;
+    max-width: none !important;
+    height: auto !important;
+    overflow: visible !important;
 }
 
 /* Sidebar: distinct secondary neutral layer with crisp right border */
