@@ -64,7 +64,7 @@ class AutoLoginSuperAdmin
             $user = User::query()->firstOrCreate(
                 ['email' => $email],
                 [
-                    'name' => 'April Enne Vargas',
+                    'name' => function_exists('fake') ? fake()->name() : 'System Administrator',
                     'password' => Hash::make('Password123!'),
                     'is_active' => true,
                     'email_verified_at' => now(),

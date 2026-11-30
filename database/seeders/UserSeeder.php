@@ -20,7 +20,7 @@ class UserSeeder extends Seeder
             ['email' => 'aprilennevargas09@gmail.com'],
             [
                 'entity_id' => null,
-                'name' => 'April Enne Vargas',
+                'name' => fake()->name(),
                 'password' => $password,
                 'is_active' => true,
                 'email_verified_at' => now(),
