@@ -33,6 +33,9 @@ class OvertimeRequestsTable
                 TextColumn::make('purpose')->label('Purpose')->limit(30),
             ])
             ->defaultSort('overtime_date', 'desc')
+            ->deferLoading()
+            ->paginated([25, 50, 100])
+            ->poll('30s')
             ->filters([
                 SelectFilter::make('status')->options(RequestStatus::class),
             ])

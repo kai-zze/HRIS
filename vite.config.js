@@ -12,10 +12,12 @@ export default defineConfig({
                 bunny('Inter', {
                     weights: [400, 500, 600, 700],
                     optimizedFallbacks: false,
+                    display: 'swap', // Prevents FOIT
                 }),
                 bunny('JetBrains Mono', {
                     weights: [400, 500, 600],
                     optimizedFallbacks: false,
+                    display: 'swap',
                 }),
             ],
         }),
@@ -25,5 +27,9 @@ export default defineConfig({
         watch: {
             ignored: ['**/storage/framework/views/**'],
         },
+    },
+    build: {
+        cssCodeSplit: true,
+        minify: 'oxc',
     },
 });

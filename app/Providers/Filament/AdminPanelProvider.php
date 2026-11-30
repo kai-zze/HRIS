@@ -2,22 +2,16 @@
 
 namespace App\Providers\Filament;
 
-use App\Filament\Widgets\AttendanceTrendChartWidget;
-use App\Filament\Widgets\DocumentExpiryWidget;
-use App\Filament\Widgets\EntityHeadcountStatsWidget;
-use App\Filament\Widgets\EntityOverviewTableWidget;
-use App\Filament\Widgets\HeadcountDistributionChartWidget;
-use App\Filament\Widgets\LeaveCalendarWidget;
-use App\Filament\Widgets\MonthlyPayrollExpensesChartWidget;
-use App\Filament\Widgets\TopPerformersLeaderboardWidget;
 use App\Providers\Filament\Concerns\ConfiguresHrisPanel;
 use Filament\Navigation\MenuItem;
 use Filament\Navigation\NavigationGroup;
 use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
+use Filament\Support\Colors\Color;
 use Filament\View\PanelsRenderHook;
 use Filament\Widgets\AccountWidget;
+use Filament\Widgets\FilamentInfoWidget;
 use Illuminate\Support\Facades\Blade;
 
 class AdminPanelProvider extends PanelProvider
@@ -27,7 +21,6 @@ class AdminPanelProvider extends PanelProvider
     public function panel(Panel $panel): Panel
     {
         return $this->configureHrisPanel($panel)
-            ->default()
             ->id('admin')
             ->path('admin')
             ->navigationGroups([
@@ -57,6 +50,7 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->widgets([
                 AccountWidget::class,
+                FilamentInfoWidget::class,
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets');
     }

@@ -66,6 +66,9 @@ class EmployeesTable
                     ->sortable(),
             ])
             ->defaultSort('id', 'desc')
+            ->deferLoading()
+            ->paginated([25, 50, 100])
+            ->poll('30s')
             ->filters([
                 SelectFilter::make('entity_id')
                     ->label('Entity')

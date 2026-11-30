@@ -31,7 +31,22 @@ class LeaveRequestResource extends Resource
 
     public static function getEloquentQuery(): Builder
     {
-        $query = parent::getEloquentQuery()->with(['employee.entity', 'leaveType']);
+        $query = parent::getEloquentQuery()
+            ->select([
+                'id',
+                'employee_id',
+                'leave_type_id',
+                'start_date',
+                'end_date',
+                'number_of_days',
+                'status',
+                'reason',
+            ])
+            ->with([
+                'employee:id,first_name,middle_name,last_name,suffix,entity_id',
+                'employee.entity:id,short_name',
+                'leaveType:id,name',
+            ]);
 
         $user = Auth::user();
         if ($user instanceof User && ! $user->isSuperAdmin()) {

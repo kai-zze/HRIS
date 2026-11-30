@@ -11,8 +11,10 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
+use Spatie\ImageOptimizer\OptimizerChain;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 class Entity extends Model implements HasMedia
 {
@@ -69,7 +71,15 @@ class Entity extends Model implements HasMedia
     {
         $this->addMediaCollection('logo')
             ->singleFile()
-            ->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml']);
+            ->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml'])
+            ->registerMediaConversions(function (Media $media): void {
+                $this->addMediaConversion('optimized')
+                    ->performOnCollections('logo')
+                    ->nonQueued()
+                    ->optimize()
+                    ->format('webp')
+                    ->quality(90);
+            });
     }
 
     public function departments(): HasMany
@@ -99,82 +109,130 @@ class Entity extends Model implements HasMedia
 
     public function getLogoUrlAttribute(): string
     {
-        if (filled($this->logo_path)) {
-            $pngPath = preg_replace('/\.jpe?g$/i', '.png', (string) $this->logo_path);
-
-            if (Storage::disk('public')->exists($pngPath)) {
-                return asset('storage/'.$pngPath);
-            }
-
-            if (Storage::disk('public')->exists($this->logo_path)) {
-                return asset('storage/'.$this->logo_path);
-            }
-
-            if (file_exists(public_path($pngPath))) {
-                return asset($pngPath);
-            }
-
-            if (file_exists(public_path($this->logo_path))) {
-                return asset($this->logo_path);
-            }
-
-            $entityImageName = basename($this->logo_path);
-            $pngEntityImageName = preg_replace('/\.jpe?g$/i', '.png', $entityImageName);
-
-            if (file_exists(public_path('images/entities/'.$pngEntityImageName))) {
-                return asset('images/entities/'.$pngEntityImageName);
-            }
-
-            if (file_exists(public_path('images/entities/'.$entityImageName))) {
-                return asset('images/entities/'.$entityImageName);
-            }
-        }
-
-        if ($this->hasMedia('logo')) {
-            return $this->getFirstMediaUrl('logo');
-        }
-
-        return asset($this->defaultStaticLogoRelativePath());
+        return $this->getLogoUrl();
     }
 
     public function getLogoAbsolutePathAttribute(): string
     {
-        if (filled($this->logo_path)) {
-            $pngPath = preg_replace('/\.jpe?g$/i', '.png', (string) $this->logo_path);
+        return $this->getLogoAbsolutePath();
+    }
 
-            if (Storage::disk('public')->exists($pngPath)) {
-                return Storage::disk('public')->path($pngPath);
+    public function getLogoUrl(): string
+    {
+        return $this->resolveLogoUrl();
+    }
+
+    public function getLogoAbsolutePath(): string
+    {
+        return $this->resolveLogoAbsolutePath();
+    }
+
+    protected function resolveLogoUrl(): string
+    {
+        $cacheKey = 'hris.entity_logo_url.'.$this->id;
+
+        return Cache::remember($cacheKey, 3600, function (): string {
+            if (filled($this->logo_path)) {
+                $url = $this->resolveLogoFromPath($this->logo_path);
+                if ($url) {
+                    return $url;
+                }
             }
 
-            if (Storage::disk('public')->exists($this->logo_path)) {
-                return Storage::disk('public')->path($this->logo_path);
+            if ($this->hasMedia('logo')) {
+                return $this->getFirstMediaUrl('logo');
             }
 
-            if (file_exists(public_path($pngPath))) {
-                return public_path($pngPath);
+            return asset($this->defaultStaticLogoRelativePath());
+        });
+    }
+
+    protected function resolveLogoAbsolutePath(): string
+    {
+        $cacheKey = 'hris.entity_logo_path.'.$this->id;
+
+        return Cache::remember($cacheKey, 3600, function (): string {
+            if (filled($this->logo_path)) {
+                $path = $this->resolveLogoPathFromPath($this->logo_path);
+                if ($path) {
+                    return $path;
+                }
             }
 
-            if (file_exists(public_path($this->logo_path))) {
-                return public_path($this->logo_path);
+            if ($this->hasMedia('logo')) {
+                return $this->getFirstMediaPath('logo');
             }
 
-            $entityImageName = basename($this->logo_path);
-            $pngEntityImageName = preg_replace('/\.jpe?g$/i', '.png', $entityImageName);
+            return public_path($this->defaultStaticLogoRelativePath());
+        });
+    }
 
-            if (file_exists(public_path('images/entities/'.$pngEntityImageName))) {
-                return public_path('images/entities/'.$pngEntityImageName);
-            }
+    protected function resolveLogoFromPath(string $logoPath): ?string
+    {
+        $pngPath = preg_replace('/\.jpe?g$/i', '.png', $logoPath);
 
-            if (file_exists(public_path('images/entities/'.$entityImageName))) {
-                return public_path('images/entities/'.$entityImageName);
-            }
+        if (Storage::disk('public')->exists($pngPath)) {
+            return asset('storage/'.$pngPath);
         }
 
-        if ($this->hasMedia('logo')) {
-            return $this->getFirstMediaPath('logo');
+        if (Storage::disk('public')->exists($logoPath)) {
+            return asset('storage/'.$logoPath);
         }
 
-        return public_path($this->defaultStaticLogoRelativePath());
+        if (file_exists(public_path($pngPath))) {
+            return asset($pngPath);
+        }
+
+        if (file_exists(public_path($logoPath))) {
+            return asset($logoPath);
+        }
+
+        $entityImageName = basename($logoPath);
+        $pngEntityImageName = preg_replace('/\.jpe?g$/i', '.png', $entityImageName);
+
+        if (file_exists(public_path('images/entities/'.$pngEntityImageName))) {
+            return asset('images/entities/'.$pngEntityImageName);
+        }
+
+        if (file_exists(public_path('images/entities/'.$entityImageName))) {
+            return asset('images/entities/'.$entityImageName);
+        }
+
+        return null;
+    }
+
+    protected function resolveLogoPathFromPath(string $logoPath): ?string
+    {
+        $pngPath = preg_replace('/\.jpe?g$/i', '.png', $logoPath);
+
+        if (Storage::disk('public')->exists($pngPath)) {
+            return Storage::disk('public')->path($pngPath);
+        }
+
+        if (Storage::disk('public')->exists($logoPath)) {
+            return Storage::disk('public')->path($logoPath);
+        }
+
+        if (file_exists(public_path($pngPath))) {
+            return public_path($pngPath);
+        }
+
+        if (file_exists(public_path($logoPath))) {
+            return public_path($logoPath);
+        }
+
+        $entityImageName = basename($logoPath);
+        $pngEntityImageName = preg_replace('/\.jpe?g$/i', '.png', $entityImageName);
+
+        if (file_exists(public_path('images/entities/'.$pngEntityImageName))) {
+            return public_path('images/entities/'.$pngEntityImageName);
+        }
+
+        if (file_exists(public_path('images/entities/'.$entityImageName))) {
+            return public_path('images/entities/'.$entityImageName);
+        }
+
+        return null;
     }
 
     protected function defaultStaticLogoRelativePath(): string
@@ -216,14 +274,19 @@ class Entity extends Model implements HasMedia
 
     protected static function booted(): void
     {
-        $flush = static function (): void {
+        $flushCache = static function (): void {
             Cache::forget('hris.active_entities_array');
             Cache::forget('hris.widget.headcount_chart');
         };
 
-        static::saved($flush);
-        static::deleted($flush);
-        static::restored($flush);
+        static::saved(function (self $entity) use ($flushCache): void {
+            Cache::forget('hris.entity_logo_url.'.$entity->id);
+            Cache::forget('hris.entity_logo_path.'.$entity->id);
+            $flushCache();
+        });
+
+        static::deleted($flushCache);
+        static::restored($flushCache);
     }
 
     /**

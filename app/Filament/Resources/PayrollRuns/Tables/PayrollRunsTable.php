@@ -159,6 +159,8 @@ class PayrollRunsTable
                         ->visible(fn (PayrollRun $record) => $record->status !== 'locked'),
                 ]),
             ])
-            ->defaultSort('cutoff_start', 'desc');
+            ->defaultSort('cutoff_start', 'desc')
+            ->deferLoading()
+            ->paginated([25, 50, 100]);
     }
 }

@@ -8,12 +8,13 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Cache;
 
 class DocumentExpiryWidget extends TableWidget
 {
-    protected static ?bool $isLazyLoaded = false;
+    protected static ?bool $isLazyLoaded = true;
 
-    protected static bool $isLazy = false;
+    protected static bool $isLazy = true;
 
     protected static ?int $sort = 3;
 
@@ -22,23 +23,27 @@ class DocumentExpiryWidget extends TableWidget
     public function table(Table $table): Table
     {
         $activeEntityId = app(EntityContextService::class)->activeEntityId();
+        $cacheKey = 'hris.widget.document_expiry.'.($activeEntityId ?? 'all');
+
+        /** @var array<int, array{employee: array, document_type: string, title: string, expiry_date: string, days_remaining: int}> $cachedData */
+        $cachedData = Cache::remember($cacheKey, 120, function () use ($activeEntityId): array {
+            $query = EmployeeDocument::query()
+                ->with(['employee.entity', 'employee.department'])
+                ->whereNotNull('expiry_date')
+                ->where('expiry_date', '<=', now()->addDays(60)->toDateString())
+                ->orderBy('expiry_date', 'asc');
+
+            if ($activeEntityId !== null && $activeEntityId > 0) {
+                $query->whereHas('employee', fn (Builder $q) => $q->where('entity_id', $activeEntityId));
+            }
+
+            return $query->limit(5)->get()->toArray();
+        });
 
         return $table
             ->heading('Expiring Employee Documents & Certifications (Next 60 Days)')
             ->description('Monitors upcoming expiration for contracts, NBI clearances, medical certificates, and TESDA credentials.')
-            ->query(function () use ($activeEntityId): Builder {
-                $query = EmployeeDocument::query()
-                    ->with(['employee.entity', 'employee.department'])
-                    ->whereNotNull('expiry_date')
-                    ->where('expiry_date', '<=', now()->addDays(60)->toDateString())
-                    ->orderBy('expiry_date', 'asc');
-
-                if ($activeEntityId !== null && $activeEntityId > 0) {
-                    $query->whereHas('employee', fn (Builder $q) => $q->where('entity_id', $activeEntityId));
-                }
-
-                return $query->limit(5);
-            })
+            ->query(fn (): Builder => EmployeeDocument::query()->whereKey(array_column($cachedData, 'id'))->with(['employee.entity', 'employee.department'])->orderBy('expiry_date', 'asc'))
             ->columns([
                 TextColumn::make('employee.employee_number')
                     ->label('ID')

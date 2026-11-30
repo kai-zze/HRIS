@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Concerns\BelongsToEntity;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Cache;
 
 class LeaveType extends Model
 {
@@ -41,5 +42,61 @@ class LeaveType extends Model
     public function leaveRequests(): HasMany
     {
         return $this->hasMany(LeaveRequest::class);
+    }
+
+    /**
+     * Return cached active leave types as plain arrays.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public static function cachedActiveRows(): array
+    {
+        /** @var array<int, array<string, mixed>> */
+        return Cache::remember(
+            'hris.active_leave_types_array',
+            300,
+            fn (): array => static::query()
+                ->where('is_active', true)
+                ->orderBy('name')
+                ->get(['id', 'entity_id', 'code', 'name', 'default_credit_days', 'is_paid'])
+                ->toArray()
+        );
+    }
+
+    /**
+     * @return array<int|string, string>
+     */
+    public static function cachedOptions(): array
+    {
+        $options = [];
+        foreach (static::cachedActiveRows() as $row) {
+            $options[$row['id']] = (string) $row['name'];
+        }
+
+        return $options;
+    }
+
+    /**
+     * Get cached options filtered by entity.
+     *
+     * @param  int|null  $entityId
+     * @return array<int|string, string>
+     */
+    public static function cachedOptionsForEntity(?int $entityId): array
+    {
+        if (! $entityId) {
+            return static::cachedOptions();
+        }
+
+        $cacheKey = 'hris.leave_types_options_entity.'.$entityId;
+
+        return Cache::remember($cacheKey, 300, function () use ($entityId) {
+            return static::query()
+                ->where('entity_id', $entityId)
+                ->where('is_active', true)
+                ->orderBy('name')
+                ->pluck('name', 'id')
+                ->toArray();
+        });
     }
 }

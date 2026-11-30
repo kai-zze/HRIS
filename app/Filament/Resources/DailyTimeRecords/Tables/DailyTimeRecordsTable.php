@@ -81,6 +81,9 @@ class DailyTimeRecordsTable
                     }),
             ])
             ->defaultSort('record_date', 'desc')
+            ->deferLoading()
+            ->paginated([25, 50, 100])
+            ->poll('30s')
             ->filters([
                 SelectFilter::make('status')
                     ->options(AttendanceStatus::class),

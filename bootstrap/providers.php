@@ -1,11 +1,7 @@
 <?php
 
-use App\Providers\AppServiceProvider;
-use App\Providers\Filament\AdminPanelProvider;
-use App\Providers\Filament\EmployeePanelProvider;
-
 return [
-    AppServiceProvider::class,
-    AdminPanelProvider::class,
-    EmployeePanelProvider::class,
+    App\Providers\AppServiceProvider::class,
+    App\Providers\Filament\AdminPanelProvider::class,
+    App\Providers\Filament\EmployeePanelProvider::class,
 ];

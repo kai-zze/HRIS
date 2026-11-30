@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 class EmployeeDocument extends Model implements HasMedia
 {
@@ -47,5 +48,20 @@ class EmployeeDocument extends Model implements HasMedia
         return $this->expiry_date
             && $this->expiry_date->isFuture()
             && $this->expiry_date->diffInDays(now()) <= $days;
+    }
+
+    public function registerMediaCollections(): void
+    {
+        $this->addMediaCollection('document')
+            ->singleFile()
+            ->acceptsMimeTypes(['application/pdf', 'image/jpeg', 'image/png', 'image/webp'])
+            ->registerMediaConversions(function (Media $media): void {
+                $this->addMediaConversion('optimized')
+                    ->performOnCollections('document')
+                    ->nonQueued()
+                    ->optimize()
+                    ->format('webp')
+                    ->quality(90);
+            });
     }
 }

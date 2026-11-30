@@ -6,6 +6,7 @@ use App\Enums\CivilStatus;
 use App\Enums\EmploymentStatus;
 use App\Enums\Gender;
 use App\Models\Concerns\BelongsToEntity;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -17,6 +18,7 @@ use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 class Employee extends Model implements HasMedia
 {
@@ -106,29 +108,37 @@ class Employee extends Model implements HasMedia
     {
         $this->addMediaCollection('avatar')
             ->singleFile()
-            ->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/webp']);
+            ->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/webp'])
+            ->registerMediaConversions(function (Media $media): void {
+                $this->addMediaConversion('optimized')
+                    ->performOnCollections('avatar')
+                    ->nonQueued()
+                    ->optimize()
+                    ->format('webp')
+                    ->quality(90);
+            });
 
         $this->addMediaCollection('documents');
     }
 
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class)->withDefault();
     }
 
     public function department(): BelongsTo
     {
-        return $this->belongsTo(Department::class);
+        return $this->belongsTo(Department::class)->withDefault();
     }
 
     public function position(): BelongsTo
     {
-        return $this->belongsTo(Position::class);
+        return $this->belongsTo(Position::class)->withDefault();
     }
 
     public function workSchedule(): BelongsTo
     {
-        return $this->belongsTo(WorkSchedule::class);
+        return $this->belongsTo(WorkSchedule::class)->withDefault();
     }
 
     public function salaryStructure(): HasOne
@@ -163,7 +173,7 @@ class Employee extends Model implements HasMedia
 
     public function supervisor(): BelongsTo
     {
-        return $this->belongsTo(Employee::class, 'supervisor_id');
+        return $this->belongsTo(Employee::class, 'supervisor_id')->withDefault();
     }
 
     public function subordinates(): HasMany
@@ -258,5 +268,81 @@ class Employee extends Model implements HasMedia
 
             return sprintf('%s-%s-%04d', $prefix, $year, $sequence);
         });
+    }
+
+    /**
+     * Scope to filter active (non-separated) employees
+     */
+    public function scopeActive(Builder $query): Builder
+    {
+        return $query->whereIn('employment_status', [
+            EmploymentStatus::Probationary->value,
+            EmploymentStatus::Regular->value,
+            EmploymentStatus::Contractual->value,
+            EmploymentStatus::PartTime->value,
+        ]);
+    }
+
+    /**
+     * Scope to filter employees by entity
+     */
+    public function scopeForEntity(Builder $query, int $entityId): Builder
+    {
+        return $query->where('entity_id', $entityId);
+    }
+
+    /**
+     * Scope to filter employees by department
+     */
+    public function scopeInDepartment(Builder $query, int $departmentId): Builder
+    {
+        return $query->where('department_id', $departmentId);
+    }
+
+    /**
+     * Scope to filter employees by position
+     */
+    public function scopeInPosition(Builder $query, int $positionId): Builder
+    {
+        return $query->where('position_id', $positionId);
+    }
+
+    /**
+     * Scope for employees with a specific supervisor
+     */
+    public function scopeSupervisedBy(Builder $query, int $supervisorId): Builder
+    {
+        return $query->where('supervisor_id', $supervisorId);
+    }
+
+    /**
+     * Scope for employees hired within a date range
+     */
+    public function scopeHiredBetween(Builder $query, string $startDate, string $endDate): Builder
+    {
+        return $query->whereBetween('date_hired', [$startDate, $endDate]);
+    }
+
+    /**
+     * Scope for search by name or employee number
+     */
+    public function scopeSearch(Builder $query, string $search): Builder
+    {
+        return $query->where(function ($q) use ($search): void {
+            $q->where('employee_number', 'LIKE', "%{$search}%")
+                ->orWhere('first_name', 'LIKE', "%{$search}%")
+                ->orWhere('last_name', 'LIKE', "%{$search}%")
+                ->orWhere('email', 'LIKE', "%{$search}%");
+        });
+    }
+
+    /**
+     * Scope for employees with upcoming regularization
+     */
+    public function scopeRegularizingSoon(Builder $query, int $days = 30): Builder
+    {
+        return $query->whereNotNull('regularization_date')
+            ->where('regularization_date', '<=', now()->addDays($days))
+            ->where('regularization_date', '>=', now());
     }
 }

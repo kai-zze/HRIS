@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Cache;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 
@@ -47,5 +48,61 @@ class Department extends Model
     public function positions(): HasMany
     {
         return $this->hasMany(Position::class);
+    }
+
+    /**
+     * Return cached active departments as plain arrays.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public static function cachedActiveRows(): array
+    {
+        /** @var array<int, array<string, mixed>> */
+        return Cache::remember(
+            'hris.active_departments_array',
+            300,
+            fn (): array => static::query()
+                ->where('is_active', true)
+                ->orderBy('name')
+                ->get(['id', 'entity_id', 'code', 'name'])
+                ->toArray()
+        );
+    }
+
+    /**
+     * @return array<int|string, string>
+     */
+    public static function cachedOptions(): array
+    {
+        $options = [];
+        foreach (static::cachedActiveRows() as $row) {
+            $options[$row['id']] = (string) $row['name'];
+        }
+
+        return $options;
+    }
+
+    /**
+     * Get cached options filtered by entity.
+     *
+     * @param  int|null  $entityId
+     * @return array<int|string, string>
+     */
+    public static function cachedOptionsForEntity(?int $entityId): array
+    {
+        if (! $entityId) {
+            return static::cachedOptions();
+        }
+
+        $cacheKey = 'hris.departments_options_entity.'.$entityId;
+
+        return Cache::remember($cacheKey, 300, function () use ($entityId) {
+            return static::query()
+                ->where('entity_id', $entityId)
+                ->where('is_active', true)
+                ->orderBy('name')
+                ->pluck('name', 'id')
+                ->toArray();
+        });
     }
 }

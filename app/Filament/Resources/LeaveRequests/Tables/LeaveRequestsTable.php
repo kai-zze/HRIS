@@ -34,6 +34,9 @@ class LeaveRequestsTable
                 TextColumn::make('reason')->label('Reason')->limit(30),
             ])
             ->defaultSort('start_date', 'desc')
+            ->deferLoading()
+            ->paginated([25, 50, 100])
+            ->poll('30s')
             ->filters([
                 SelectFilter::make('status')->options(RequestStatus::class),
             ])

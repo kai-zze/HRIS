@@ -10,10 +10,13 @@ use App\Filament\Resources\PayrollRuns\RelationManagers\PayrollItemsRelationMana
 use App\Filament\Resources\PayrollRuns\Schemas\PayrollRunForm;
 use App\Filament\Resources\PayrollRuns\Tables\PayrollRunsTable;
 use App\Models\PayrollRun;
+use App\Services\EntityContextService;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Auth;
 use UnitEnum;
 
 class PayrollRunResource extends Resource
@@ -27,6 +30,42 @@ class PayrollRunResource extends Resource
     protected static string|UnitEnum|null $navigationGroup = 'Payroll & Compensation';
 
     protected static ?int $navigationSort = 1;
+
+    public static function getEloquentQuery(): Builder
+    {
+        $query = parent::getEloquentQuery()
+            ->select([
+                'id',
+                'entity_id',
+                'name',
+                'period_type',
+                'year',
+                'month',
+                'cutoff_start',
+                'cutoff_end',
+                'payout_date',
+                'status',
+                'total_employees',
+                'total_gross',
+                'total_deductions',
+                'total_net',
+                'approved_by',
+                'approved_at',
+            ])
+            ->with(['entity:id,short_name']);
+
+        $user = Auth::user();
+        if ($user instanceof User && ! $user->hasRole('Super Admin')) {
+            $query->where('entity_id', $user->entity_id ?? -1);
+        } else {
+            $activeEntityId = app(EntityContextService::class)->activeEntityId();
+            if ($activeEntityId && $activeEntityId > 0) {
+                $query->where('entity_id', $activeEntityId);
+            }
+        }
+
+        return $query;
+    }
 
     public static function form(Schema $schema): Schema
     {

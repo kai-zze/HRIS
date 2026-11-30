@@ -2,46 +2,65 @@
 
 namespace App\Policies;
 
+use App\Enums\RoleName;
 use App\Models\Position;
 use App\Models\User;
+use Illuminate\Auth\Access\HandlesAuthorization;
 
 class PositionPolicy
 {
+    use HandlesAuthorization;
+
     public function viewAny(User $user): bool
     {
-        return $user->isSuperAdmin() || $user->can('positions.view');
+        return $user->hasAnyRole([
+            RoleName::SuperAdmin->value,
+            RoleName::HrAdmin->value,
+            RoleName::Manager->value,
+        ]);
     }
 
     public function view(User $user, Position $position): bool
     {
-        if ($user->isSuperAdmin()) {
+        if ($user->hasRole(RoleName::SuperAdmin->value)) {
             return true;
         }
 
-        return $user->can('positions.view') && $user->entity_id === $position->entity_id;
+        return $user->entity_id === $position->entity_id;
     }
 
     public function create(User $user): bool
     {
-        return $user->isSuperAdmin() || $user->can('positions.create');
+        return $user->hasAnyRole([
+            RoleName::SuperAdmin->value,
+            RoleName::HrAdmin->value,
+        ]);
     }
 
     public function update(User $user, Position $position): bool
     {
-        if ($user->isSuperAdmin()) {
+        if ($user->hasRole(RoleName::SuperAdmin->value)) {
             return true;
         }
 
-        return $user->can('positions.update') && $user->entity_id === $position->entity_id;
+        if ($user->hasRole(RoleName::HrAdmin->value)) {
+            return $user->entity_id === $position->entity_id;
+        }
+
+        return false;
     }
 
     public function delete(User $user, Position $position): bool
     {
-        if ($user->isSuperAdmin()) {
+        if ($user->hasRole(RoleName::SuperAdmin->value)) {
             return true;
         }
 
-        return $user->can('positions.delete') && $user->entity_id === $position->entity_id;
+        if ($user->hasRole(RoleName::HrAdmin->value)) {
+            return $user->entity_id === $position->entity_id;
+        }
+
+        return false;
     }
 
     public function restore(User $user, Position $position): bool
@@ -51,6 +70,6 @@ class PositionPolicy
 
     public function forceDelete(User $user, Position $position): bool
     {
-        return $user->isSuperAdmin();
+        return $user->hasRole(RoleName::SuperAdmin->value);
     }
 }
