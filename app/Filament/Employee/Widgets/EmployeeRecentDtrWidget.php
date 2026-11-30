@@ -56,16 +56,8 @@ class EmployeeRecentDtrWidget extends BaseWidget
                     ->formatStateUsing(fn ($state) => sprintf('%.1f h', $state)),
                 TextColumn::make('status')
                     ->label('Status')
-                    ->color(fn (AttendanceStatus $state): string => match ($state) {
-                        AttendanceStatus::Present => 'success',
-                        AttendanceStatus::Late => 'danger',
-                        AttendanceStatus::Undertime => 'warning',
-                        AttendanceStatus::Overtime => 'info',
-                        AttendanceStatus::Absent => 'danger',
-                        AttendanceStatus::OnLeave => 'primary',
-                        AttendanceStatus::Holiday => 'gray',
-                        AttendanceStatus::RestDay => 'gray',
-                    }),
+                    ->color(fn (?AttendanceStatus $state): ?string => $state?->getColor())
+                    ->formatStateUsing(fn (?AttendanceStatus $state): string => $state?->getLabel() ?? '—'),
             ]);
     }
 }

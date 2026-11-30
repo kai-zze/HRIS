@@ -6,10 +6,8 @@
 @source '../../../../resources/views/livewire/**/*';
 
 /* ==========================================================================
-   Red Goose HRIS Design System — Flat Institutional "Operate Mode"
-   Brand palette derived from the Red Goose official seal:
-     - Charcoal / Graphite: #3B3B3D, #27272A, #18181B
-     - Red Goose Crimson:   #DC2626 (brand), #B91C1C (WCAG AA light CTA)
+   KM100 HRIS Design System — Flat Institutional "Operate Mode"
+   Monochrome development palette (color will be added later)
    ========================================================================== */
 
 :root {
@@ -21,8 +19,8 @@
     --km-ink: #18181b;
     --km-ink-strong: #3f3f46;
     --km-ink-muted: #52525b;
-    --km-brand-red: #dc2626;
-    --km-brand-red-aa: #b91c1c;
+    --km-brand: #18181b;
+    --km-brand-aa: #27272a;
     --km-brand-charcoal: #3b3b3d;
 }
 
@@ -35,13 +33,13 @@
     --km-ink: #fafafa;
     --km-ink-strong: #d4d4d8;
     --km-ink-muted: #a1a1aa;
-    --km-brand-red: #ef4444;
-    --km-brand-red-aa: #ef4444;
+    --km-brand: #fafafa;
+    --km-brand-aa: #d4d4d8;
     --km-brand-charcoal: #27272a;
 }
 
 ::selection {
-    background-color: rgba(220, 38, 38, 0.22);
+    background-color: rgba(24, 24, 27, 0.18);
     color: var(--km-ink);
 }
 
@@ -60,7 +58,7 @@ p, .fi-ta-text, .text-xs, .text-sm {
     box-shadow: none !important;
     border-bottom: 1px solid var(--km-border);
     --tw-ring-shadow: 0 0 #0000 !important;
-    min-height: 5.5rem !important;
+    min-height: 4rem !important;
 }
 
 .fi-topbar-start,
@@ -81,6 +79,12 @@ p, .fi-ta-text, .text-xs, .text-sm {
     background: transparent !important;
 }
 
+.fi-user-avatar,
+.fi-avatar,
+img.fi-ta-image {
+    filter: grayscale(100%) !important;
+}
+
 /* Sidebar: distinct secondary neutral layer with crisp right border */
 .fi-sidebar {
     background-color: var(--km-sidebar) !important;
@@ -88,7 +92,7 @@ p, .fi-ta-text, .text-xs, .text-sm {
 }
 
 .fi-sidebar-header {
-    min-height: 5.5rem;
+    min-height: 4rem;
 }
 
 .fi-sidebar-header .fi-logo {
@@ -165,19 +169,19 @@ a, button, select, [wire\:click], [wire\:navigate] {
     touch-action: manipulation;
 }
 
-/* Crisp 2px Red Goose Crimson top progress hairline for instant 0ms tap feedback */
+/* Crisp 2px monochrome top progress hairline for instant 0ms tap feedback */
 #nprogress {
     pointer-events: none;
 }
 
 #nprogress .bar,
 .livewire-progress-bar {
-    background: var(--km-brand-red) !important;
+    background: var(--km-brand) !important;
     height: 2px !important;
 }
 
 #nprogress .peg {
-    box-shadow: 0 0 8px var(--km-brand-red), 0 0 4px var(--km-brand-red) !important;
+    box-shadow: 0 0 8px var(--km-brand), 0 0 4px var(--km-brand) !important;
 }
 
 #nprogress .spinner {
@@ -230,7 +234,7 @@ a, button, select, [wire\:click], [wire\:navigate] {
 .fi-icon-btn:focus-visible,
 .fi-sidebar-item-btn:focus-visible,
 .km-focus-ring:focus-visible {
-    outline: 2px solid var(--km-brand-red);
+    outline: 2px solid var(--km-brand);
     outline-offset: 2px;
 }
 
@@ -315,3 +319,235 @@ label.fi-pagination-records-per-page-select > div.fi-input-wrp,
         justify-content: center;
     }
 }
+
+/* ==========================================================================
+   Auth & Simple Page Experience — Clean Institutional Operate Mode
+   ========================================================================== */
+
+.fi-simple-layout {
+    background-color: var(--km-sidebar, #f4f4f5) !important;
+    background-image: none !important;
+    min-height: 100dvh !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 1.5rem 1rem !important;
+}
+
+.dark .fi-simple-layout {
+    background-color: #09090b !important;
+    background-image: none !important;
+}
+
+.fi-simple-main-ctn {
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    width: 100% !important;
+}
+
+/* Restrained Enterprise Card */
+.fi-simple-main {
+    max-width: 26rem !important;
+    width: 100% !important;
+    margin-block: 0 !important;
+    background: var(--km-surface, #ffffff) !important;
+    border: 1px solid var(--km-border, #e4e4e7) !important;
+    border-radius: 0.75rem !important;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.06), 0 4px 12px -2px rgba(0, 0, 0, 0.04) !important;
+    padding: 2rem !important;
+}
+
+.dark .fi-simple-main {
+    background: var(--km-surface, #18181b) !important;
+    border-color: var(--km-border, #27272a) !important;
+    box-shadow: 0 2px 6px 0 rgba(0, 0, 0, 0.4) !important;
+}
+
+/* Hide Any Logo in Auth Header */
+.fi-simple-header .fi-logo,
+.fi-simple-main .fi-logo {
+    display: none !important;
+    height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    visibility: hidden !important;
+}
+
+/* Header & Typography */
+.fi-simple-header {
+    margin-bottom: 0.25rem !important;
+    text-align: center !important;
+}
+
+.fi-simple-header-heading {
+    font-size: 1.375rem !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.025em !important;
+    color: var(--km-ink, #18181b) !important;
+    line-height: 1.25 !important;
+    text-align: center !important;
+}
+
+.dark .fi-simple-header-heading {
+    color: var(--km-ink, #fafafa) !important;
+}
+
+.fi-simple-header-subheading {
+    font-size: 0.875rem !important;
+    color: var(--km-ink-muted, #52525b) !important;
+    margin-top: 0.375rem !important;
+    text-align: center !important;
+}
+
+.dark .fi-simple-header-subheading {
+    color: var(--km-ink-muted, #a1a1aa) !important;
+}
+
+.fi-simple-header-subheading .fi-link,
+.fi-simple-header-subheading a {
+    color: var(--km-ink, #18181b) !important;
+    font-weight: 500 !important;
+    text-decoration: none !important;
+}
+
+.fi-simple-header-subheading .fi-link:hover,
+.fi-simple-header-subheading a:hover {
+    color: var(--km-ink-strong, #3f3f46) !important;
+    text-decoration: underline !important;
+}
+
+/* Card & Form Rhythm */
+.fi-simple-page-content {
+    row-gap: 1.25rem !important;
+}
+
+.fi-simple-main .fi-sc-has-gap {
+    gap: 1rem !important;
+}
+
+/* Clean Operational Form Controls */
+.fi-simple-main .fi-fo-field-label {
+    font-size: 0.8125rem !important;
+    font-weight: 500 !important;
+    color: var(--km-ink, #18181b) !important;
+    margin-bottom: 0.25rem !important;
+}
+
+.dark .fi-simple-main .fi-fo-field-label {
+    color: var(--km-ink, #fafafa) !important;
+}
+
+.fi-simple-main .fi-fo-field-label-required-mark {
+    color: var(--km-ink-muted, #52525b) !important;
+    font-weight: 600 !important;
+}
+
+.fi-simple-main .fi-input-wrp {
+    border: 1px solid var(--km-border-strong, #d4d4d8) !important;
+    border-radius: 0.5rem !important;
+    background-color: var(--km-surface, #ffffff) !important;
+    box-shadow: none !important;
+    --tw-ring-shadow: 0 0 #0000 !important;
+    min-height: 2.5rem !important;
+}
+
+.fi-simple-main .fi-input-wrp:hover {
+    border-color: #a1a1aa !important;
+}
+
+.fi-simple-main .fi-input-wrp:focus-within {
+    border-color: var(--km-ink, #18181b) !important;
+    box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.12) !important;
+    outline: none !important;
+}
+
+.dark .fi-simple-main .fi-input-wrp {
+    background-color: #111114 !important;
+    border-color: var(--km-border-strong, #3a3a45) !important;
+}
+
+.dark .fi-simple-main .fi-input-wrp:hover {
+    border-color: #52525b !important;
+}
+
+.dark .fi-simple-main .fi-input-wrp:focus-within {
+    border-color: var(--km-ink, #fafafa) !important;
+    box-shadow: 0 0 0 3px rgba(250, 250, 250, 0.16) !important;
+    outline: none !important;
+}
+
+.fi-simple-main .fi-input,
+.fi-simple-main .fi-select-input {
+    padding: 0.5rem 0.75rem !important;
+    font-size: 0.875rem !important;
+    line-height: 1.375rem !important;
+    color: var(--km-ink, #18181b) !important;
+    background-color: transparent !important;
+}
+
+.fi-simple-main .fi-select-input {
+    padding-right: 2rem !important;
+    cursor: pointer !important;
+}
+
+.dark .fi-simple-main .fi-input,
+.dark .fi-simple-main .fi-select-input {
+    color: var(--km-ink, #fafafa) !important;
+}
+
+.dark .fi-simple-main .fi-select-input option {
+    background-color: #18181b;
+    color: #fafafa;
+}
+
+.fi-simple-main .fi-input-wrp-suffix {
+    padding-inline-end: 0.5rem !important;
+    display: flex !important;
+    align-items: center !important;
+}
+
+.fi-simple-main .fi-checkbox-input {
+    width: 1rem !important;
+    height: 1rem !important;
+    border-radius: 0.25rem !important;
+    border: 1px solid var(--km-border-strong, #d4d4d8) !important;
+    accent-color: var(--km-ink, #18181b) !important;
+    cursor: pointer !important;
+}
+
+/* Solid Flat Brand Primary Button */
+.fi-simple-main .fi-ac-btn-action,
+.fi-simple-main button[type="submit"] {
+    width: 100% !important;
+    height: 2.625rem !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background-color: var(--km-brand, #18181b) !important;
+    background-image: none !important;
+    border: 1px solid var(--km-brand-aa, #27272a) !important;
+    border-radius: 0.5rem !important;
+    color: #ffffff !important;
+    font-size: 0.875rem !important;
+    font-weight: 600 !important;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05) !important;
+    cursor: pointer !important;
+    transition: background-color 0.1s ease !important;
+    margin-top: 0.25rem !important;
+}
+
+.fi-simple-main .fi-ac-btn-action:hover,
+.fi-simple-main button[type="submit"]:hover {
+    background-color: var(--km-brand-aa, #27272a) !important;
+    background-image: none !important;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05) !important;
+    transform: none !important;
+}
+
+.fi-simple-main .fi-ac-btn-action:active,
+.fi-simple-main button[type="submit"]:active {
+    transform: scale(0.985) !important;
+}
+

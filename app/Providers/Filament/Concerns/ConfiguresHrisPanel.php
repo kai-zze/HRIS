@@ -3,6 +3,7 @@
 namespace App\Providers\Filament\Concerns;
 
 use App\Filament\Admin\Pages\Login;
+use App\Filament\Pages\Register;
 use App\Http\Middleware\Authenticate;
 use App\Http\Middleware\AutoLoginSuperAdmin;
 use Filament\FontProviders\LocalFontProvider;
@@ -26,35 +27,24 @@ trait ConfiguresHrisPanel
         return $panel
             ->spa(hasPrefetching: true)
             ->unsavedChangesAlerts()
-            ->brandName('KM100 Group')
+            ->brandName('')
             ->brandLogo(fn () => view('filament.admin.components.brand-logo'))
             ->brandLogoHeight('5.25rem')
             ->favicon(asset('favicon.svg'))
             ->viteTheme('resources/css/filament/admin/theme.css')
             ->login(Login::class)
+            ->registration(Register::class)
             ->sidebarCollapsibleOnDesktop()
             ->maxContentWidth(Width::Full)
             ->font('Inter', provider: LocalFontProvider::class)
             ->monoFont('JetBrains Mono', provider: LocalFontProvider::class)
             ->colors([
-                'primary' => [
-                    50 => '#FEF2F2',
-                    100 => '#FEE2E2',
-                    200 => '#FECACA',
-                    300 => '#FCA5A5',
-                    400 => '#F87171',
-                    500 => '#EF4444',
-                    600 => '#DC2626',
-                    700 => '#B91C1C',
-                    800 => '#991B1B',
-                    900 => '#7F1D1D',
-                    950 => '#450A0A',
-                ],
+                'primary' => Color::Zinc,
                 'gray' => Color::Zinc,
-                'success' => Color::Emerald,
-                'warning' => Color::Amber,
-                'danger' => Color::Rose,
-                'info' => Color::Sky,
+                'success' => Color::Zinc,
+                'warning' => Color::Zinc,
+                'danger' => Color::Zinc,
+                'info' => Color::Zinc,
             ])
             ->middleware([
                 EncryptCookies::class,

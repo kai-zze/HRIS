@@ -6,7 +6,7 @@
                 <div class="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
                     <div>
                         <div class="flex items-center gap-2">
-                            <span class="inline-flex items-center rounded-md bg-primary-100 px-2.5 py-0.5 text-xs font-bold text-primary-700 dark:bg-primary-950/60 dark:text-primary-300">
+                            <span class="inline-flex items-center rounded-md bg-zinc-200 px-2.5 py-0.5 text-xs font-bold text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
                                 {{ $ranking->evaluationPeriod?->name ?? 'Current Evaluation Cycle' }}
                             </span>
                             <span class="text-xs text-zinc-400">
@@ -24,7 +24,7 @@
                     <div class="flex items-center gap-4">
                         <div class="text-right">
                             <span class="block text-xs font-semibold uppercase text-zinc-400">Final Weighted Score</span>
-                            <span class="text-3xl font-extrabold text-primary-600 dark:text-primary-400">
+                            <span class="text-3xl font-extrabold text-zinc-900 dark:text-zinc-100">
                                 {{ number_format($ranking->final_score, 1) }}<span class="text-sm font-medium text-zinc-400">/100</span>
                             </span>
                         </div>
@@ -45,7 +45,7 @@
                             <span class="font-bold text-zinc-800 dark:text-zinc-200">{{ number_format($ranking->evaluation_score, 1) }}</span>
                         </div>
                         <div class="mt-2 h-1.5 w-full rounded-full bg-zinc-200 dark:bg-zinc-700 overflow-hidden">
-                            <div class="h-full bg-primary-500" style="width: {{ $ranking->evaluation_score }}%"></div>
+                            <div class="h-full bg-zinc-700 dark:bg-zinc-400" style="width: {{ $ranking->evaluation_score }}%"></div>
                         </div>
                     </div>
 
@@ -55,7 +55,7 @@
                             <span class="font-bold text-zinc-800 dark:text-zinc-200">{{ number_format($ranking->attendance_score, 1) }}</span>
                         </div>
                         <div class="mt-2 h-1.5 w-full rounded-full bg-zinc-200 dark:bg-zinc-700 overflow-hidden">
-                            <div class="h-full bg-emerald-500" style="width: {{ $ranking->attendance_score }}%"></div>
+                            <div class="h-full bg-zinc-600 dark:bg-zinc-500" style="width: {{ $ranking->attendance_score }}%"></div>
                         </div>
                     </div>
 
@@ -65,7 +65,7 @@
                             <span class="font-bold text-zinc-800 dark:text-zinc-200">{{ number_format($ranking->training_score, 1) }}</span>
                         </div>
                         <div class="mt-2 h-1.5 w-full rounded-full bg-zinc-200 dark:bg-zinc-700 overflow-hidden">
-                            <div class="h-full bg-sky-500" style="width: {{ $ranking->training_score }}%"></div>
+                            <div class="h-full bg-zinc-500" style="width: {{ $ranking->training_score }}%"></div>
                         </div>
                     </div>
 
@@ -75,7 +75,7 @@
                             <span class="font-bold text-zinc-800 dark:text-zinc-200">{{ number_format($ranking->discipline_score, 1) }}</span>
                         </div>
                         <div class="mt-2 h-1.5 w-full rounded-full bg-zinc-200 dark:bg-zinc-700 overflow-hidden">
-                            <div class="h-full bg-purple-500" style="width: {{ $ranking->discipline_score }}%"></div>
+                            <div class="h-full bg-zinc-400 dark:bg-zinc-600" style="width: {{ $ranking->discipline_score }}%"></div>
                         </div>
                     </div>
 
@@ -85,14 +85,14 @@
                             <span class="font-bold text-zinc-800 dark:text-zinc-200">{{ number_format($ranking->commendation_score, 1) }}</span>
                         </div>
                         <div class="mt-2 h-1.5 w-full rounded-full bg-zinc-200 dark:bg-zinc-700 overflow-hidden">
-                            <div class="h-full bg-amber-500" style="width: {{ $ranking->commendation_score }}%"></div>
+                            <div class="h-full bg-zinc-300 dark:bg-zinc-600" style="width: {{ $ranking->commendation_score }}%"></div>
                         </div>
                     </div>
                 </div>
 
                 @if ($ranking->manual_adjustment_score != 0)
-                    <div class="mt-4 rounded-lg bg-amber-50/70 p-3 text-xs text-amber-900 border border-amber-200 dark:bg-amber-950/30 dark:border-amber-900 dark:text-amber-200 flex items-start gap-2">
-                        <x-heroicon-m-information-circle class="h-4 w-4 text-amber-600 mt-0.5 shrink-0" />
+                    <div class="mt-4 rounded-lg bg-zinc-50 p-3 text-xs text-zinc-800 border border-zinc-200 dark:bg-zinc-800/30 dark:border-zinc-700 dark:text-zinc-200 flex items-start gap-2">
+                        <x-heroicon-m-information-circle class="h-4 w-4 text-zinc-500 mt-0.5 shrink-0" />
                         <div>
                             <strong>HR Management Adjustment ({{ sprintf('%+0.1f pts', $ranking->manual_adjustment_score) }}):</strong>
                             {{ $ranking->manual_adjustment_reason ?: 'Management calibration.' }}
@@ -106,7 +106,7 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div class="rounded-xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
                         <h3 class="font-semibold text-sm text-zinc-900 dark:text-white flex items-center gap-2">
-                            <x-heroicon-m-hand-thumb-up class="h-4 w-4 text-emerald-500" />
+                            <x-heroicon-m-hand-thumb-up class="h-4 w-4 text-zinc-500" />
                             Key Strengths & Commendations
                         </h3>
                         <p class="mt-3 text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
@@ -116,7 +116,7 @@
 
                     <div class="rounded-xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
                         <h3 class="font-semibold text-sm text-zinc-900 dark:text-white flex items-center gap-2">
-                            <x-heroicon-m-arrow-trending-up class="h-4 w-4 text-primary-500" />
+                            <x-heroicon-m-arrow-trending-up class="h-4 w-4 text-zinc-500" />
                             Development & Action Plan
                         </h3>
                         <p class="mt-3 text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">

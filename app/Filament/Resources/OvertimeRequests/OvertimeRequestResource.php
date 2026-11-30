@@ -25,7 +25,7 @@ class OvertimeRequestResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClock;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Time & Attendance';
+    protected static string|UnitEnum|null $navigationGroup = 'Time & Leave';
 
     protected static ?int $navigationSort = 2;
 

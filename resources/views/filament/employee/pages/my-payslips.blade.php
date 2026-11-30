@@ -4,7 +4,7 @@
         <div class="rounded-xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
             <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                 <div class="flex items-center gap-4">
-                    <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-orange-50 text-orange-600 dark:bg-orange-950/40 dark:text-orange-400">
+                    <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
                         <x-heroicon-o-banknotes class="h-6 w-6" />
                     </div>
                     <div>
@@ -60,16 +60,16 @@
                                     <td class="px-6 py-4 text-right font-medium text-zinc-900 dark:text-zinc-100">
                                         ₱{{ number_format($item->gross_pay, 2) }}
                                     </td>
-                                    <td class="px-6 py-4 text-right font-medium text-rose-600 dark:text-rose-400">
+                                    <td class="px-6 py-4 text-right font-medium text-zinc-600 dark:text-zinc-400">
                                         -₱{{ number_format($item->total_deductions, 2) }}
                                     </td>
-                                    <td class="px-6 py-4 text-right font-bold text-sm text-emerald-600 dark:text-emerald-400">
+                                    <td class="px-6 py-4 text-right font-bold text-sm text-zinc-900 dark:text-zinc-100">
                                         ₱{{ number_format($item->net_pay, 2) }}
                                     </td>
                                     <td class="px-6 py-4 text-center">
                                         <button
                                             wire:click="downloadPayslip({{ $item->id }})"
-                                            class="inline-flex items-center gap-1.5 rounded-lg bg-orange-50 px-3 py-1.5 text-xs font-semibold text-[var(--km-brand-orange-aa)] hover:bg-orange-100 transition border border-orange-200 dark:bg-orange-950/40 dark:border-orange-800/60 dark:text-[var(--km-brand-orange)] dark:hover:bg-orange-900/60"
+                                            class="inline-flex items-center gap-1.5 rounded-lg bg-zinc-100 px-3 py-1.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-200 transition border border-zinc-200 dark:bg-zinc-800 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-700"
                                         >
                                             <x-heroicon-o-document-arrow-down class="h-4 w-4" />
                                             <span>Download PDF</span>

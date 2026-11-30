@@ -45,12 +45,12 @@ class MonthlyPayrollExpensesChartWidget extends ChartWidget
                     [
                         'label' => 'Total Gross Earnings (₱)',
                         'data' => $grossData,
-                        'backgroundColor' => '#3B3B3D',
+                        'backgroundColor' => '#18181B',
                     ],
                     [
                         'label' => 'Total Net Disbursed (₱)',
                         'data' => $netData,
-                        'backgroundColor' => '#F2851D',
+                        'backgroundColor' => '#71717A',
                     ],
                 ],
                 'labels' => $labels,

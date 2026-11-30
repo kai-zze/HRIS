@@ -13,6 +13,7 @@ class EntitySeeder extends Seeder
         $entities = [
             [
                 'code' => EntityCode::Stc->value,
+                'passkey' => 'STC-2026-HR',
                 'name' => EntityCode::Stc->defaultName(),
                 'short_name' => EntityCode::Stc->shortName(),
                 'logo_path' => 'entity-logos/km100-stc.png',
@@ -27,6 +28,7 @@ class EntitySeeder extends Seeder
             ],
             [
                 'code' => EntityCode::KnoahMari->value,
+                'passkey' => 'KNOAH-2026-HR',
                 'name' => EntityCode::KnoahMari->defaultName(),
                 'short_name' => EntityCode::KnoahMari->shortName(),
                 'logo_path' => 'entity-logos/knoah-mari.png',
@@ -41,6 +43,7 @@ class EntitySeeder extends Seeder
             ],
             [
                 'code' => EntityCode::RedGoose->value,
+                'passkey' => 'REDGOOSE-2026-HR',
                 'name' => EntityCode::RedGoose->defaultName(),
                 'short_name' => EntityCode::RedGoose->shortName(),
                 'logo_path' => 'entity-logos/red-goose.png',
@@ -55,8 +58,9 @@ class EntitySeeder extends Seeder
             ],
             [
                 'code' => EntityCode::Petc->value,
-                'name' => EntityCode::Petc->defaultName(),
-                'short_name' => EntityCode::Petc->shortName(),
+                'passkey' => 'PETC-2026-HR',
+                'name' => 'KM100 Private Emission Testing Center',
+                'short_name' => 'PETC',
                 'logo_path' => 'entity-logos/km100-petc.png',
                 'tin' => '010-519-008-000',
                 'sss_employer_number' => '03-5519824-3',

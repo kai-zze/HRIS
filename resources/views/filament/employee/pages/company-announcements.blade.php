@@ -11,9 +11,9 @@
         @else
             <div class="grid grid-cols-1 gap-6">
                 @foreach ($this->announcements as $item)
-                    <div class="relative overflow-hidden rounded-xl border {{ $item->is_pinned ? 'border-primary-400 bg-primary-50/20 dark:border-primary-700/60 dark:bg-primary-950/20' : 'border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900' }} p-6 shadow-sm">
+                    <div class="relative overflow-hidden rounded-xl border {{ $item->is_pinned ? 'border-zinc-400 bg-zinc-50/20 dark:border-zinc-600 dark:bg-zinc-900/40' : 'border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900' }} p-6 shadow-sm">
                         @if ($item->is_pinned)
-                            <div class="absolute top-0 right-0 rounded-bl-lg bg-primary-500 px-3 py-1 font-semibold text-[11px] text-white uppercase tracking-wider shadow-sm">
+                            <div class="absolute top-0 right-0 rounded-bl-lg bg-zinc-800 px-3 py-1 font-semibold text-[11px] text-white uppercase tracking-wider shadow-sm">
                                 Pinned Advisory
                             </div>
                         @endif
@@ -27,7 +27,7 @@
                                     {{ $item->entity->name }}
                                 </span>
                             @else
-                                <span class="inline-flex items-center rounded-md bg-primary-50 px-2.5 py-0.5 text-xs font-medium text-primary-700 dark:bg-primary-950/50 dark:text-primary-300">
+                                <span class="inline-flex items-center rounded-md bg-zinc-100 px-2.5 py-0.5 text-xs font-medium text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
                                     All KM100 Entities
                                 </span>
                             @endif

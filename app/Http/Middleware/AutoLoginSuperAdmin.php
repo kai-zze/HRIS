@@ -57,7 +57,12 @@ class AutoLoginSuperAdmin
             return;
         }
 
-        $email = (string) config('hris.auto_login_email', 'aprilennevargas09@gmail.com');
+        $email = (string) config('hris.auto_login_email');
+
+        if (blank($email)) {
+            return;
+        }
+
         $user = User::query()->where('email', $email)->first();
 
         if (! $user) {

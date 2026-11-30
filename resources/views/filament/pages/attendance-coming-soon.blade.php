@@ -2,15 +2,15 @@
     <div class="mx-auto max-w-4xl py-6">
         <div class="rounded-2xl border border-gray-200 bg-white p-8 shadow-sm dark:border-white/10 dark:bg-gray-900">
             <div class="flex flex-col items-center text-center">
-                <div class="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary-50 text-primary-600 ring-1 ring-primary-500/20 dark:bg-primary-500/10 dark:text-primary-400">
+                <div class="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-zinc-100 text-zinc-600 ring-1 ring-zinc-300/40 dark:bg-zinc-800 dark:text-zinc-400">
                     <x-filament::icon
                         icon="heroicon-o-qr-code"
                         class="h-8 w-8"
                     />
                 </div>
 
-                <span class="mb-3 inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700 ring-1 ring-inset ring-amber-600/20 dark:bg-amber-500/10 dark:text-amber-400 dark:ring-amber-500/20">
-                    <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
+                <span class="mb-3 inline-flex items-center gap-1.5 rounded-full bg-zinc-100 px-3 py-1 text-xs font-semibold text-zinc-700 ring-1 ring-inset ring-zinc-300/40 dark:bg-zinc-800 dark:text-zinc-400 dark:ring-zinc-600/20">
+                    <span class="h-1.5 w-1.5 rounded-full bg-zinc-500"></span>
                     Coming Soon &bull; QR ID Integration in Progress
                 </span>
 
@@ -27,7 +27,7 @@
             <div class="mt-8 grid gap-4 sm:grid-cols-3">
                 <div class="rounded-xl border border-gray-100 bg-gray-50/70 p-4 dark:border-white/5 dark:bg-white/5">
                     <div class="mb-2 flex items-center gap-2 text-sm font-semibold text-gray-900 dark:text-white">
-                        <x-filament::icon icon="heroicon-o-qr-code" class="h-4 w-4 text-primary-500" />
+                        <x-filament::icon icon="heroicon-o-qr-code" class="h-4 w-4 text-zinc-500" />
                         <span>QR ID Terminal</span>
                     </div>
                     <p class="text-xs leading-relaxed text-gray-600 dark:text-gray-400">
@@ -37,7 +37,7 @@
 
                 <div class="rounded-xl border border-gray-100 bg-gray-50/70 p-4 dark:border-white/5 dark:bg-white/5">
                     <div class="mb-2 flex items-center gap-2 text-sm font-semibold text-gray-900 dark:text-white">
-                        <x-filament::icon icon="heroicon-o-clock" class="h-4 w-4 text-primary-500" />
+                        <x-filament::icon icon="heroicon-o-clock" class="h-4 w-4 text-zinc-500" />
                         <span>Auto Computation</span>
                     </div>
                     <p class="text-xs leading-relaxed text-gray-600 dark:text-gray-400">
@@ -47,7 +47,7 @@
 
                 <div class="rounded-xl border border-gray-100 bg-gray-50/70 p-4 dark:border-white/5 dark:bg-white/5">
                     <div class="mb-2 flex items-center gap-2 text-sm font-semibold text-gray-900 dark:text-white">
-                        <x-filament::icon icon="heroicon-o-banknotes" class="h-4 w-4 text-primary-500" />
+                        <x-filament::icon icon="heroicon-o-banknotes" class="h-4 w-4 text-zinc-500" />
                         <span>Payroll Ready</span>
                     </div>
                     <p class="text-xs leading-relaxed text-gray-600 dark:text-gray-400">

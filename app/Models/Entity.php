@@ -27,6 +27,7 @@ class Entity extends Model implements HasMedia
 
     protected $fillable = [
         'code',
+        'passkey',
         'name',
         'short_name',
         'logo_path',

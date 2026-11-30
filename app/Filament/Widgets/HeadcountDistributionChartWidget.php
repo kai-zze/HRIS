@@ -47,11 +47,11 @@ class HeadcountDistributionChartWidget extends ChartWidget
                         'label' => 'Active Employees',
                         'data' => $data,
                         'backgroundColor' => [
-                            '#F2851D', // KM100 Orange
-                            '#C2510A', // Dark Orange
-                            '#3B3B3D', // Charcoal
-                            '#52525B', // Zinc 600
+                            '#18181B', // Zinc 900
+                            '#3F3F46', // Zinc 700
+                            '#71717A', // Zinc 500
                             '#A1A1AA', // Zinc 400
+                            '#D4D4D8', // Zinc 300
                         ],
                     ],
                 ],

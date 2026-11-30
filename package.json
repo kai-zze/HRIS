@@ -4,7 +4,9 @@
     "type": "module",
     "scripts": {
         "build": "vite build",
-        "dev": "vite"
+        "dev": "vite",
+        "bundle:codebase": "node scripts/bundle-codebase.js",
+        "watch:codebase": "node scripts/watch-codebase.js"
     },
     "devDependencies": {
         "@tailwindcss/vite": "^4.3.5",

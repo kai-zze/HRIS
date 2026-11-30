@@ -19,11 +19,11 @@ class ActivityLogResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-shield-check';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Security & Audit';
+    protected static string|UnitEnum|null $navigationGroup = 'System & Compliance';
 
     protected static ?string $navigationLabel = 'Audit Trail Logs';
 
-    protected static ?int $navigationSort = 99;
+    protected static ?int $navigationSort = 4;
 
     public static function getEloquentQuery(): Builder
     {

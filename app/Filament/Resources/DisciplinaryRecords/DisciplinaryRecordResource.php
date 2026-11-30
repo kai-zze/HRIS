@@ -22,9 +22,9 @@ class DisciplinaryRecordResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-shield-exclamation';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Discipline & Employee Relations';
+    protected static string|UnitEnum|null $navigationGroup = 'Core HR';
 
-    protected static ?int $navigationSort = 1;
+    protected static ?int $navigationSort = 3;
 
     public static function form(Schema $schema): Schema
     {

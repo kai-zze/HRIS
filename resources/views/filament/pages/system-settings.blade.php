@@ -72,14 +72,14 @@
         </div>
 
         {{-- Data Privacy Act (RA 10173) Governance Card --}}
-        <div class="rounded-xl border border-emerald-200 bg-emerald-50/40 p-6 dark:border-emerald-900/60 dark:bg-emerald-950/20">
+        <div class="rounded-xl border border-zinc-200 bg-zinc-50/40 p-6 dark:border-zinc-700 dark:bg-zinc-800/20">
             <div class="flex items-start gap-3">
-                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-400">
+                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-400">
                     <x-heroicon-o-shield-check class="h-6 w-6" />
                 </div>
                 <div>
-                    <h3 class="font-bold text-sm text-emerald-950 dark:text-emerald-200">Data Privacy Act Compliance (RA 10173)</h3>
-                    <p class="text-xs text-emerald-800 dark:text-emerald-300 mt-1 leading-relaxed">
+                    <h3 class="font-bold text-sm text-zinc-900 dark:text-zinc-200">Data Privacy Act Compliance (RA 10173)</h3>
+                    <p class="text-xs text-zinc-700 dark:text-zinc-300 mt-1 leading-relaxed">
                         All government-issued identification numbers (<strong>TIN</strong>, <strong>SSS</strong>, <strong>PhilHealth</strong>, <strong>Pag-IBIG</strong>) and employee bank account numbers are protected with <strong>AES-256-CBC encryption</strong> at rest in the database. Records are dynamically masked with asterisks in all UI table views and only unmasked upon explicit individual inspection by authorized personnel.
                     </p>
                 </div>
@@ -89,7 +89,7 @@
         <div class="flex justify-end">
             <button
                 wire:click="saveSettings"
-                class="inline-flex items-center gap-2 rounded-lg bg-[var(--km-brand-orange-aa)] hover:opacity-95 text-white px-5 py-2.5 text-xs font-bold transition shadow-sm"
+                class="inline-flex items-center gap-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-700 dark:hover:bg-zinc-600 text-white px-5 py-2.5 text-xs font-bold transition shadow-sm"
             >
                 <x-heroicon-o-check class="h-4 w-4" />
                 <span>Save Configuration</span>

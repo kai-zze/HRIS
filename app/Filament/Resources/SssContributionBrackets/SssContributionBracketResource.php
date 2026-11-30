@@ -18,6 +18,8 @@ class SssContributionBracketResource extends Resource
 {
     protected static ?string $model = SssContributionBracket::class;
 
+    protected static bool $shouldRegisterNavigation = false;
+
     protected static string|array $routeMiddleware = [];
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-table-cells';

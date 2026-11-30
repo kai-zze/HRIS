@@ -12,7 +12,7 @@ return [
     |
     */
     'auto_login' => (bool) env('HRIS_AUTO_LOGIN', true),
-    'auto_login_email' => env('HRIS_AUTO_LOGIN_EMAIL', 'aprilennevargas09@gmail.com'),
+    'auto_login_email' => env('HRIS_AUTO_LOGIN_EMAIL'),
 
     /*
     |--------------------------------------------------------------------------

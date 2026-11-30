@@ -15,7 +15,7 @@ class ReportsCenter extends Page
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-chart-bar-square';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Reports & Compliance';
+    protected static string|UnitEnum|null $navigationGroup = 'System & Compliance';
 
     protected static ?string $navigationLabel = 'Reports Center';
 

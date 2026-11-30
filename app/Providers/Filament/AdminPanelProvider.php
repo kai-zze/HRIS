@@ -11,7 +11,6 @@ use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
 use Filament\View\PanelsRenderHook;
 use Filament\Widgets\AccountWidget;
-use Filament\Widgets\FilamentInfoWidget;
 use Illuminate\Support\Facades\Blade;
 
 class AdminPanelProvider extends PanelProvider
@@ -21,17 +20,16 @@ class AdminPanelProvider extends PanelProvider
     public function panel(Panel $panel): Panel
     {
         return $this->configureHrisPanel($panel)
+            ->default()
             ->id('admin')
             ->path('admin')
             ->navigationGroups([
                 NavigationGroup::make('Core HR'),
-                NavigationGroup::make('Recruitment & Talent'),
-                NavigationGroup::make('Performance & Growth'),
-                NavigationGroup::make('Discipline & Employee Relations'),
-                NavigationGroup::make('Time & Attendance'),
-                NavigationGroup::make('Leave Management'),
+                NavigationGroup::make('Time & Leave'),
+                NavigationGroup::make('Payroll & Compensation'),
+                NavigationGroup::make('Performance & Talent'),
                 NavigationGroup::make('Organization'),
-                NavigationGroup::make('Access Control'),
+                NavigationGroup::make('System & Compliance'),
             ])
             ->userMenuItems([
                 MenuItem::make()
@@ -50,7 +48,6 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->widgets([
                 AccountWidget::class,
-                FilamentInfoWidget::class,
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets');
     }

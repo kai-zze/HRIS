@@ -2,6 +2,23 @@ import { defineConfig } from 'vite';
 import laravel from 'laravel-vite-plugin';
 import { bunny } from 'laravel-vite-plugin/fonts';
 import tailwindcss from '@tailwindcss/vite';
+import { bundleCodebase } from './scripts/bundle-codebase.js';
+
+function codebaseSyncPlugin() {
+    let debounceTimer;
+    return {
+        name: 'vite-plugin-codebase-sync',
+        buildStart() {
+            bundleCodebase();
+        },
+        handleHotUpdate() {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(() => {
+                bundleCodebase();
+            }, 600);
+        },
+    };
+}
 
 export default defineConfig({
     plugins: [
@@ -22,6 +39,7 @@ export default defineConfig({
             ],
         }),
         tailwindcss(),
+        codebaseSyncPlugin(),
     ],
     server: {
         watch: {

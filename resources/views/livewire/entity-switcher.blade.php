@@ -20,9 +20,7 @@
         </div>
     @elseif ($lockedEntity)
         <div class="flex items-center text-xs text-zinc-600 dark:text-zinc-300">
-            <span class="rounded-md border border-zinc-200 bg-zinc-50 px-2.5 py-1 font-semibold text-zinc-800 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
-                {{ $lockedEntity->short_name }}
-            </span>
+            <!-- Business name removed - logo only -->
         </div>
     @endif
 </div>

@@ -61,22 +61,22 @@ class AttendanceTrendChartWidget extends ChartWidget
                     [
                         'label' => 'Present on Time',
                         'data' => $onTime,
-                        'borderColor' => '#10B981', // Emerald
-                        'backgroundColor' => 'rgba(16, 185, 129, 0.1)',
+                        'borderColor' => '#18181B',
+                        'backgroundColor' => 'rgba(24, 24, 27, 0.08)',
                         'fill' => true,
                     ],
                     [
                         'label' => 'Tardy / Late',
                         'data' => $late,
-                        'borderColor' => '#F2851D', // KM100 Orange
-                        'backgroundColor' => 'rgba(242, 133, 29, 0.1)',
+                        'borderColor' => '#71717A',
+                        'backgroundColor' => 'rgba(113, 113, 122, 0.08)',
                         'fill' => true,
                     ],
                     [
                         'label' => 'Absences',
                         'data' => $absent,
-                        'borderColor' => '#EF4444', // Red
-                        'backgroundColor' => 'rgba(239, 68, 68, 0.1)',
+                        'borderColor' => '#A1A1AA',
+                        'backgroundColor' => 'rgba(161, 161, 170, 0.08)',
                         'fill' => true,
                     ],
                 ],

@@ -18,7 +18,7 @@
                     <label class="text-xs font-semibold text-zinc-600 dark:text-zinc-400">Filter Entity:</label>
                     <select
                         wire:model.live="selectedEntityId"
-                        class="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs text-zinc-800 focus:border-orange-500 focus:ring-orange-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                        class="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs text-zinc-800 focus:border-zinc-500 focus:ring-zinc-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
                     >
                         <option value="">All Operating Entities</option>
                         @foreach(\App\Models\Entity::cachedActiveRows() as $ent)

@@ -8,18 +8,18 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         :root {
-            --primary: #dc2626;
-            --primary-light: #ef4444;
-            --primary-dark: #b91c1c;
-            --secondary: #059669;
-            --accent: #f59e0b;
+            --primary: #09090b;
+            --primary-light: #27272a;
+            --primary-dark: #000000;
+            --secondary: #18181b;
+            --accent: #52525b;
             --bg: #fafafa;
             --card-bg: #ffffff;
-            --text: #18181b;
+            --text: #09090b;
             --text-muted: #52525b;
             --border: #e4e4e7;
-            --error: #dc2626;
-            --success: #16a34a;
+            --error: #18181b;
+            --success: #18181b;
         }
         
         * {
@@ -46,7 +46,7 @@
         .login-card {
             background: var(--card-bg);
             border-radius: 16px;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -2px rgba(0, 0, 0, 0.06);
             border: 1px solid var(--border);
             padding: 2.5rem;
         }
@@ -65,7 +65,7 @@
             align-items: center;
             justify-content: center;
             margin: 0 auto 1rem;
-            box-shadow: 0 4px 14px rgba(220, 38, 38, 0.3);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
         }
         
         .logo img {
@@ -94,7 +94,7 @@
         
         .entity-badge {
             display: inline-block;
-            background: #fef2f2;
+            background: #f4f4f5;
             color: var(--primary);
             padding: 0.375rem 0.75rem;
             border-radius: 9999px;
@@ -144,11 +144,11 @@
         .form-input:focus {
             outline: none;
             border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.15);
+            box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.1);
         }
         
         .form-input::placeholder {
-            color: #cbd5e1;
+            color: #a1a1aa;
         }
         
         .form-input.error {
@@ -156,12 +156,13 @@
         }
         
         .form-input.error:focus {
-            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15);
+            box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.15);
         }
         
         .error-message {
             color: var(--error);
             font-size: 0.75rem;
+            font-weight: 500;
             margin-top: 0.375rem;
             display: none;
         }
@@ -206,15 +207,15 @@
         }
         
         .forgot-link:hover {
-            color: var(--primary-dark);
+            color: var(--text-muted);
             text-decoration: underline;
         }
         
         .btn-primary {
             width: 100%;
             padding: 1rem;
-            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
-            color: white;
+            background: var(--primary);
+            color: #ffffff;
             border: none;
             border-radius: 10px;
             font-size: 1rem;
@@ -228,8 +229,9 @@
         }
         
         .btn-primary:hover {
+            background: var(--primary-light);
             transform: translateY(-1px);
-            box-shadow: 0 6px 20px rgba(30, 64, 175, 0.3);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
         }
         
         .btn-primary:active {
@@ -245,8 +247,8 @@
         .btn-primary .spinner {
             width: 20px;
             height: 20px;
-            border: 2px solid rgba(255,255,255,0.3);
-            border-top-color: white;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #ffffff;
             border-radius: 50%;
             animation: spin 0.8s linear infinite;
             display: none;
@@ -314,19 +316,19 @@
         }
         
         .alert-error {
-            background: #fef2f2;
-            color: var(--error);
-            border: 1px solid #fecaca;
+            background: #f4f4f5;
+            color: var(--text);
+            border: 1px solid #d4d4d8;
         }
         
         .alert-success {
-            background: #f0fdf4;
-            color: var(--success);
-            border: 1px solid #bbf7d0;
+            background: #f4f4f5;
+            color: var(--text);
+            border: 1px solid #d4d4d8;
         }
         
         .entities-info {
-            background: #f8fafc;
+            background: #fafafa;
             border: 1px solid var(--border);
             border-radius: 8px;
             padding: 1rem;
@@ -347,7 +349,7 @@
         }
         
         .entity-tag {
-            background: white;
+            background: #ffffff;
             border: 1px solid var(--border);
             padding: 0.25rem 0.625rem;
             border-radius: 6px;
@@ -369,17 +371,10 @@
 <body>
     <div class="login-container">
         <div class="login-card">
-            <!-- Logo & Header -->
+            <!-- Header -->
             <div class="login-header">
-                <div class="logo" aria-hidden="true">
-                    <img src="{{ asset('images/entities/red-goose.png') }}" alt="Red Goose" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="display: none;">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3v11.25A2.25 2.25 0 0 0 6 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m-1.5 0h1.5m-16.5 0a2.25 2.25 0 0 0-2.25 2.25v11.25A2.25 2.25 0 0 0 6 16.5h2.25m0 0H18a2.25 2.25 0 0 0 2.25-2.25V5.25A2.25 2.25 0 0 0 18 3H6m0 0h18M12 18.75h.008v.008H12V18.75ZM12 15h.008v.008H12V15ZM12 11.25h.008v.008H12V11.25ZM9.75 15h.008v.008H9.75V15ZM9.75 11.25h.008v.008H9.75V11.25ZM14.25 15h.008v.008H14.25V15ZM14.25 11.25h.008v.008H14.25V11.25Z" />
-                    </svg>
-                </div>
-                <h1>Red Goose HRIS</h1>
+                <h1>KM100 HRIS</h1>
                 <p>Human Resource Information System</p>
-                <span class="entity-badge">{{ config('app.name', 'Red Goose Group') }}</span>
             </div>
 
             <!-- Entities Info (for Super Admin) -->
@@ -493,6 +488,10 @@
                     Don't have access? 
                     <a href="mailto:hr@redgoose.ph">Contact HR</a> 
                     or your system administrator.
+                </p>
+                <p style="margin-top: 1rem;">
+                    Need to register a new company? 
+                    <a href="{{ route('filament.admin.auth.register') }}" style="font-weight: 600;">Create Account</a>
                 </p>
             </div>
         </div>
