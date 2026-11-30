@@ -68,6 +68,16 @@ p, .fi-ta-text, .text-xs, .text-sm {
     border-inline-end: 1px solid var(--km-border);
 }
 
+.fi-sidebar-header {
+    min-height: 4.75rem;
+}
+
+.fi-sidebar-header .fi-logo {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: auto !important;
+}
+
 .fi-sidebar-item-active > .fi-sidebar-item-btn {
     background-color: var(--km-surface);
     border: 1px solid var(--km-border);

@@ -27,7 +27,7 @@ trait ConfiguresHrisPanel
             ->unsavedChangesAlerts()
             ->brandName('KM100 Group')
             ->brandLogo(fn () => view('filament.admin.components.brand-logo'))
-            ->brandLogoHeight('3.5rem')
+            ->brandLogoHeight('4.5rem')
             ->favicon(asset('favicon.svg'))
             ->viteTheme('resources/css/filament/admin/theme.css')
             ->login()
