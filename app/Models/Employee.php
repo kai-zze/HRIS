@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\CivilStatus;
 use App\Enums\EmploymentStatus;
 use App\Enums\Gender;
+use App\Enums\RoleName;
 use App\Models\Concerns\BelongsToEntity;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -14,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 use Spatie\MediaLibrary\HasMedia;
@@ -344,5 +346,31 @@ class Employee extends Model implements HasMedia
         return $query->whereNotNull('regularization_date')
             ->where('regularization_date', '<=', now()->addDays($days))
             ->where('regularization_date', '>=', now());
+    }
+
+    /**
+     * Provision a linked Employee Portal user account in a single transaction.
+     */
+    public function provisionPortalAccount(string $email, string $plainPassword): User
+    {
+        return DB::transaction(function () use ($email, $plainPassword): User {
+            $user = User::query()->create([
+                'entity_id' => $this->entity_id,
+                'name' => $this->full_name,
+                'email' => $email,
+                'password' => Hash::make($plainPassword),
+                'is_active' => true,
+            ]);
+
+            $user->forceFill(['email_verified_at' => now()])->save();
+            $user->syncRoles([RoleName::Employee->value]);
+
+            $this->forceFill([
+                'user_id' => $user->id,
+                'email' => $this->email ?: $email,
+            ])->save();
+
+            return $user;
+        });
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\JobApplicants;
 
+use App\Filament\Concerns\RestrictsToHrAndSuperAdmin;
 use App\Filament\Resources\JobApplicants\Pages\CreateJobApplicant;
 use App\Filament\Resources\JobApplicants\Pages\EditJobApplicant;
 use App\Filament\Resources\JobApplicants\Pages\ListJobApplicants;
@@ -16,6 +17,8 @@ use UnitEnum;
 
 class JobApplicantResource extends Resource
 {
+    use RestrictsToHrAndSuperAdmin;
+
     protected static ?string $model = JobApplicant::class;
 
     protected static string|array $routeMiddleware = [];

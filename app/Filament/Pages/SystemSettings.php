@@ -3,9 +3,11 @@
 namespace App\Filament\Pages;
 
 use App\Models\Setting;
+use App\Models\User;
 use BackedEnum;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
+use Illuminate\Support\Facades\Auth;
 use UnitEnum;
 
 class SystemSettings extends Page
@@ -21,6 +23,13 @@ class SystemSettings extends Page
     protected static ?int $navigationSort = 2;
 
     protected string $view = 'filament.pages.system-settings';
+
+    public static function canAccess(): bool
+    {
+        $user = Auth::user();
+
+        return $user instanceof User && $user->isSuperAdmin();
+    }
 
     public string $companyName = '';
 

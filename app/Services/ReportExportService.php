@@ -2,14 +2,20 @@
 
 namespace App\Services;
 
+use App\Enums\EntityCode;
 use App\Enums\RoleName;
+use App\Exports\GenericReportExport;
 use App\Models\DailyTimeRecord;
 use App\Models\Employee;
+use App\Models\Entity;
 use App\Models\LeaveCredit;
 use App\Models\PayrollItem;
 use App\Models\User;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
+use Maatwebsite\Excel\Facades\Excel;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ReportExportService
@@ -21,248 +27,347 @@ class ReportExportService
     /**
      * 1. Export Headcount & Workforce Demographics Report
      */
-    public function exportHeadcountReport(?int $entityId = null): StreamedResponse
+    public function exportHeadcountReport(?int $entityId = null, string $format = 'csv'): StreamedResponse|BinaryFileResponse
     {
-        $filename = 'KM100-Headcount-Report-'.date('Ymd-His').'.csv';
         $entityId = $this->resolveEntityId($entityId);
+        $baseName = 'KM100-Headcount-Report-'.date('Ymd-His');
 
-        return $this->streamCsv($filename, function ($handle) use ($entityId): void {
-            $this->writeRow($handle, [
-                'Entity Code',
-                'Entity Name',
-                'Employee Number',
-                'Last Name',
-                'First Name',
-                'Department',
-                'Position',
-                'Employment Status',
-                'Sex / Gender',
-                'Civil Status',
-                'Date Hired',
-                'Regularization Date',
-                'Monthly Basic Salary (PHP)',
-                'Daily Rate (PHP)',
-            ]);
+        $headers = [
+            'Entity Code',
+            'Entity Name',
+            'Employee Number',
+            'Last Name',
+            'First Name',
+            'Department',
+            'Position',
+            'Employment Status',
+            'Sex / Gender',
+            'Civil Status',
+            'Date Hired',
+            'Regularization Date',
+            'Monthly Basic Salary (PHP)',
+            'Daily Rate (PHP)',
+        ];
 
-            $query = Employee::withoutGlobalScopes()
-                ->with(['entity', 'department', 'position', 'salaryStructure'])
-                ->orderBy('id');
+        $query = Employee::withoutGlobalScopes()
+            ->with(['entity', 'department', 'position', 'salaryStructure'])
+            ->orderBy('id');
 
-            if ($entityId) {
-                $query->where('entity_id', $entityId);
+        if ($entityId) {
+            $query->where('entity_id', $entityId);
+        }
+
+        $rows = [];
+        $query->chunkById(500, function ($employees) use (&$rows): void {
+            foreach ($employees as $emp) {
+                $rows[] = [
+                    $emp->entity->code ?? '',
+                    $emp->entity->name ?? '',
+                    $emp->employee_number,
+                    $emp->last_name,
+                    $emp->first_name,
+                    $emp->department->name ?? 'N/A',
+                    $emp->position->title ?? 'N/A',
+                    $emp->employment_status?->getLabel() ?? '',
+                    $emp->sex?->value ?? '',
+                    $emp->civil_status?->value ?? '',
+                    $emp->date_hired?->format('Y-m-d') ?? '',
+                    $emp->regularization_date?->format('Y-m-d') ?? '',
+                    number_format((float) $emp->basic_salary, 2, '.', ''),
+                    number_format((float) ($emp->salaryStructure?->daily_rate ?? round(($emp->basic_salary * 12) / 261, 2)), 2, '.', ''),
+                ];
             }
-
-            $query->chunkById(500, function ($employees) use ($handle): void {
-                foreach ($employees as $emp) {
-                    $this->writeRow($handle, [
-                        $emp->entity->code ?? '',
-                        $emp->entity->name ?? '',
-                        $emp->employee_number,
-                        $emp->last_name,
-                        $emp->first_name,
-                        $emp->department->name ?? 'N/A',
-                        $emp->position->title ?? 'N/A',
-                        $emp->employment_status?->getLabel() ?? '',
-                        $emp->sex?->value ?? '',
-                        $emp->civil_status?->value ?? '',
-                        $emp->date_hired?->format('Y-m-d') ?? '',
-                        $emp->regularization_date?->format('Y-m-d') ?? '',
-                        number_format((float) $emp->basic_salary, 2, '.', ''),
-                        number_format((float) ($emp->salaryStructure?->daily_rate ?? round(($emp->basic_salary * 12) / 261, 2)), 2, '.', ''),
-                    ]);
-                }
-            });
         });
+
+        return $this->dispatchExport(
+            $format,
+            $baseName,
+            'Headcount & Workforce Demographics',
+            $this->entitySubtitle($entityId),
+            $headers,
+            $rows,
+            $this->entityBrandHex($entityId),
+        );
     }
 
     /**
      * 2. Export Attendance, Tardiness & Overtime Summary Report
      */
-    public function exportAttendanceReport(string $startDate, string $endDate, ?int $entityId = null): StreamedResponse
+    public function exportAttendanceReport(string $startDate, string $endDate, ?int $entityId = null, string $format = 'csv'): StreamedResponse|BinaryFileResponse
     {
-        $filename = "KM100-Attendance-Report-{$startDate}-to-{$endDate}.csv";
         $entityId = $this->resolveEntityId($entityId);
+        $baseName = "KM100-Attendance-Report-{$startDate}-to-{$endDate}";
 
-        return $this->streamCsv($filename, function ($handle) use ($startDate, $endDate, $entityId): void {
-            $this->writeRow($handle, [
-                'Entity',
-                'Emp #',
-                'Employee Name',
-                'Date',
-                'Day',
-                'Time In',
-                'Time Out',
-                'Status',
-                'Late (mins)',
-                'Undertime (mins)',
-                'Regular Hours',
-                'Regular OT Hours',
-                'Night Diff Hours',
-            ]);
+        $headers = [
+            'Entity',
+            'Emp #',
+            'Employee Name',
+            'Date',
+            'Day',
+            'Time In',
+            'Time Out',
+            'Status',
+            'Late (mins)',
+            'Undertime (mins)',
+            'Regular Hours',
+            'Regular OT Hours',
+            'Night Diff Hours',
+        ];
 
-            $query = DailyTimeRecord::withoutGlobalScopes()
-                ->with(['employee', 'employee.entity'])
-                ->whereBetween('record_date', [$startDate, $endDate])
-                ->orderBy('id');
+        $query = DailyTimeRecord::withoutGlobalScopes()
+            ->with(['employee', 'employee.entity'])
+            ->whereBetween('record_date', [$startDate, $endDate])
+            ->orderBy('id');
 
-            if ($entityId) {
-                $query->where('entity_id', $entityId);
+        if ($entityId) {
+            $query->where('entity_id', $entityId);
+        }
+
+        $rows = [];
+        $query->chunkById(500, function ($records) use (&$rows): void {
+            foreach ($records as $dtr) {
+                $rows[] = [
+                    $dtr->employee->entity->code ?? '',
+                    $dtr->employee->employee_number,
+                    sprintf('%s, %s', $dtr->employee->last_name, $dtr->employee->first_name),
+                    $dtr->record_date->format('Y-m-d'),
+                    $dtr->record_date->format('D'),
+                    $dtr->time_in ?? '—',
+                    $dtr->time_out ?? '—',
+                    strtoupper((string) ($dtr->status?->value ?? $dtr->status)),
+                    $dtr->late_minutes,
+                    $dtr->undertime_minutes,
+                    number_format((float) $dtr->regular_hours, 2, '.', ''),
+                    number_format((float) $dtr->overtime_hours, 2, '.', ''),
+                    number_format((float) $dtr->night_diff_hours, 2, '.', ''),
+                ];
             }
-
-            $query->chunkById(500, function ($records) use ($handle): void {
-                foreach ($records as $dtr) {
-                    $this->writeRow($handle, [
-                        $dtr->employee->entity->code ?? '',
-                        $dtr->employee->employee_number,
-                        sprintf('%s, %s', $dtr->employee->last_name, $dtr->employee->first_name),
-                        $dtr->record_date->format('Y-m-d'),
-                        $dtr->record_date->format('D'),
-                        $dtr->time_in ?? '—',
-                        $dtr->time_out ?? '—',
-                        strtoupper((string) ($dtr->status?->value ?? $dtr->status)),
-                        $dtr->late_minutes,
-                        $dtr->undertime_minutes,
-                        number_format((float) $dtr->regular_hours, 2, '.', ''),
-                        number_format((float) $dtr->overtime_hours, 2, '.', ''),
-                        number_format((float) $dtr->night_diff_hours, 2, '.', ''),
-                    ]);
-                }
-            });
         });
+
+        return $this->dispatchExport(
+            $format,
+            $baseName,
+            'Attendance, Tardiness & Overtime',
+            "{$this->entitySubtitle($entityId)} - {$startDate} to {$endDate}",
+            $headers,
+            $rows,
+            $this->entityBrandHex($entityId),
+        );
     }
 
     /**
      * 3. Export Statutory Remittance Summary Report (SSS, PhilHealth, Pag-IBIG, BIR)
      */
-    public function exportStatutoryRemittanceReport(int $year, ?int $month = null, ?int $entityId = null): StreamedResponse
+    public function exportStatutoryRemittanceReport(int $year, ?int $month = null, ?int $entityId = null, string $format = 'csv'): StreamedResponse|BinaryFileResponse
     {
         $monthLabel = $month ? "M{$month}" : 'FullYear';
-        $filename = "KM100-Statutory-Remittance-{$year}-{$monthLabel}.csv";
+        $baseName = "KM100-Statutory-Remittance-{$year}-{$monthLabel}";
         $entityId = $this->resolveEntityId($entityId);
 
-        return $this->streamCsv($filename, function ($handle) use ($year, $month, $entityId): void {
-            $this->writeRow($handle, [
-                'Entity',
-                'Emp #',
-                'Employee Name',
-                'TIN',
-                'SSS Number',
-                'PhilHealth Number',
-                'Pag-IBIG Number',
-                'Basic Salary',
-                'Gross Pay',
-                'SSS EE',
-                'SSS ER',
-                'SSS EC',
-                'SSS WISP EE',
-                'SSS WISP ER',
-                'Total SSS Remittance',
-                'PhilHealth EE',
-                'PhilHealth ER',
-                'Total PhilHealth Remittance',
-                'Pag-IBIG EE',
-                'Pag-IBIG ER',
-                'Total Pag-IBIG Remittance',
-                'Withholding Tax (BIR)',
-                'Net Take-Home Pay',
-            ]);
+        $headers = [
+            'Entity',
+            'Emp #',
+            'Employee Name',
+            'TIN',
+            'SSS Number',
+            'PhilHealth Number',
+            'Pag-IBIG Number',
+            'Basic Salary',
+            'Gross Pay',
+            'SSS EE',
+            'SSS ER',
+            'SSS EC',
+            'SSS WISP EE',
+            'SSS WISP ER',
+            'Total SSS Remittance',
+            'PhilHealth EE',
+            'PhilHealth ER',
+            'Total PhilHealth Remittance',
+            'Pag-IBIG EE',
+            'Pag-IBIG ER',
+            'Total Pag-IBIG Remittance',
+            'Withholding Tax (BIR)',
+            'Net Take-Home Pay',
+        ];
 
-            $query = PayrollItem::with(['employee', 'employee.entity', 'payrollRun'])
-                ->whereHas('payrollRun', function ($q) use ($year, $month, $entityId): void {
-                    $q->where('year', $year)
-                        ->whereIn('status', ['approved', 'locked']);
-                    if ($month) {
-                        $q->where('month', $month);
-                    }
-                    if ($entityId) {
-                        $q->where('entity_id', $entityId);
-                    }
-                })
-                ->orderBy('id');
-
-            $query->chunkById(500, function ($items) use ($handle): void {
-                foreach ($items as $item) {
-                    $totalSss = $item->sss_ee + $item->sss_er + $item->sss_ec + $item->sss_wisp_ee + $item->sss_wisp_er;
-                    $totalPh = $item->philhealth_ee + $item->philhealth_er;
-                    $totalHdmf = $item->pagibig_ee + $item->pagibig_er;
-
-                    $this->writeRow($handle, [
-                        $item->employee->entity->code ?? '',
-                        $item->employee->employee_number,
-                        sprintf('%s, %s', $item->employee->last_name, $item->employee->first_name),
-                        $item->employee->masked_tin,
-                        $item->employee->masked_sss,
-                        $item->employee->masked_philhealth,
-                        $item->employee->masked_pagibig,
-                        number_format((float) $item->basic_salary, 2, '.', ''),
-                        number_format((float) $item->gross_pay, 2, '.', ''),
-                        number_format((float) $item->sss_ee, 2, '.', ''),
-                        number_format((float) $item->sss_er, 2, '.', ''),
-                        number_format((float) $item->sss_ec, 2, '.', ''),
-                        number_format((float) $item->sss_wisp_ee, 2, '.', ''),
-                        number_format((float) $item->sss_wisp_er, 2, '.', ''),
-                        number_format((float) $totalSss, 2, '.', ''),
-                        number_format((float) $item->philhealth_ee, 2, '.', ''),
-                        number_format((float) $item->philhealth_er, 2, '.', ''),
-                        number_format((float) $totalPh, 2, '.', ''),
-                        number_format((float) $item->pagibig_ee, 2, '.', ''),
-                        number_format((float) $item->pagibig_er, 2, '.', ''),
-                        number_format((float) $totalHdmf, 2, '.', ''),
-                        number_format((float) $item->withholding_tax, 2, '.', ''),
-                        number_format((float) $item->net_pay, 2, '.', ''),
-                    ]);
+        $query = PayrollItem::with(['employee', 'employee.entity', 'payrollRun'])
+            ->whereHas('payrollRun', function ($q) use ($year, $month, $entityId): void {
+                $q->where('year', $year)
+                    ->whereIn('status', ['approved', 'locked']);
+                if ($month) {
+                    $q->where('month', $month);
                 }
-            });
+                if ($entityId) {
+                    $q->where('entity_id', $entityId);
+                }
+            })
+            ->orderBy('id');
+
+        $rows = [];
+        $query->chunkById(500, function ($items) use (&$rows): void {
+            foreach ($items as $item) {
+                $totalSss = $item->sss_ee + $item->sss_er + $item->sss_ec + $item->sss_wisp_ee + $item->sss_wisp_er;
+                $totalPh = $item->philhealth_ee + $item->philhealth_er;
+                $totalHdmf = $item->pagibig_ee + $item->pagibig_er;
+
+                $rows[] = [
+                    $item->employee->entity->code ?? '',
+                    $item->employee->employee_number,
+                    sprintf('%s, %s', $item->employee->last_name, $item->employee->first_name),
+                    $item->employee->masked_tin,
+                    $item->employee->masked_sss,
+                    $item->employee->masked_philhealth,
+                    $item->employee->masked_pagibig,
+                    number_format((float) $item->basic_salary, 2, '.', ''),
+                    number_format((float) $item->gross_pay, 2, '.', ''),
+                    number_format((float) $item->sss_ee, 2, '.', ''),
+                    number_format((float) $item->sss_er, 2, '.', ''),
+                    number_format((float) $item->sss_ec, 2, '.', ''),
+                    number_format((float) $item->sss_wisp_ee, 2, '.', ''),
+                    number_format((float) $item->sss_wisp_er, 2, '.', ''),
+                    number_format((float) $totalSss, 2, '.', ''),
+                    number_format((float) $item->philhealth_ee, 2, '.', ''),
+                    number_format((float) $item->philhealth_er, 2, '.', ''),
+                    number_format((float) $totalPh, 2, '.', ''),
+                    number_format((float) $item->pagibig_ee, 2, '.', ''),
+                    number_format((float) $item->pagibig_er, 2, '.', ''),
+                    number_format((float) $totalHdmf, 2, '.', ''),
+                    number_format((float) $item->withholding_tax, 2, '.', ''),
+                    number_format((float) $item->net_pay, 2, '.', ''),
+                ];
+            }
         });
+
+        $period = $month ? date('F', mktime(0, 0, 0, $month, 1))." {$year}" : (string) $year;
+
+        return $this->dispatchExport(
+            $format,
+            $baseName,
+            'Statutory Remittance Schedule',
+            "{$this->entitySubtitle($entityId)} - {$period}",
+            $headers,
+            $rows,
+            $this->entityBrandHex($entityId),
+        );
     }
 
     /**
      * 4. Export Leave Utilization & Balance Report
      */
-    public function exportLeaveUtilizationReport(int $year, ?int $entityId = null): StreamedResponse
+    public function exportLeaveUtilizationReport(int $year, ?int $entityId = null, string $format = 'csv'): StreamedResponse|BinaryFileResponse
     {
-        $filename = "KM100-Leave-Utilization-{$year}.csv";
+        $baseName = "KM100-Leave-Utilization-{$year}";
         $entityId = $this->resolveEntityId($entityId);
 
-        return $this->streamCsv($filename, function ($handle) use ($year, $entityId): void {
-            $this->writeRow($handle, [
-                'Entity',
-                'Emp #',
-                'Employee Name',
-                'Department',
-                'Leave Type',
-                'Year',
-                'Allocated Credits',
-                'Used Days',
-                'Pending Days',
-                'Remaining Balance',
-            ]);
+        $headers = [
+            'Entity',
+            'Emp #',
+            'Employee Name',
+            'Department',
+            'Leave Type',
+            'Year',
+            'Allocated Credits',
+            'Used Days',
+            'Pending Days',
+            'Remaining Balance',
+        ];
 
-            $query = LeaveCredit::with(['employee', 'employee.entity', 'employee.department', 'leaveType'])
-                ->where('year', $year)
-                ->orderBy('id');
+        $query = LeaveCredit::with(['employee', 'employee.entity', 'employee.department', 'leaveType'])
+            ->where('year', $year)
+            ->orderBy('id');
 
-            if ($entityId) {
-                $query->whereHas('employee', fn (Builder $q) => $q->where('entity_id', $entityId));
+        if ($entityId) {
+            $query->whereHas('employee', fn (Builder $q) => $q->where('entity_id', $entityId));
+        }
+
+        $rows = [];
+        $query->chunkById(500, function ($credits) use (&$rows): void {
+            foreach ($credits as $credit) {
+                $rows[] = [
+                    $credit->employee->entity->code ?? '',
+                    $credit->employee->employee_number,
+                    sprintf('%s, %s', $credit->employee->last_name, $credit->employee->first_name),
+                    $credit->employee->department->name ?? 'N/A',
+                    $credit->leaveType->name ?? 'N/A',
+                    $credit->year,
+                    number_format((float) $credit->allocated_days, 1, '.', ''),
+                    number_format((float) $credit->used_days, 1, '.', ''),
+                    number_format((float) $credit->pending_days, 1, '.', ''),
+                    number_format((float) $credit->remaining_days, 1, '.', ''),
+                ];
             }
-
-            $query->chunkById(500, function ($credits) use ($handle): void {
-                foreach ($credits as $credit) {
-                    $this->writeRow($handle, [
-                        $credit->employee->entity->code ?? '',
-                        $credit->employee->employee_number,
-                        sprintf('%s, %s', $credit->employee->last_name, $credit->employee->first_name),
-                        $credit->employee->department->name ?? 'N/A',
-                        $credit->leaveType->name ?? 'N/A',
-                        $credit->year,
-                        number_format((float) $credit->allocated_days, 1, '.', ''),
-                        number_format((float) $credit->used_days, 1, '.', ''),
-                        number_format((float) $credit->pending_days, 1, '.', ''),
-                        number_format((float) $credit->remaining_days, 1, '.', ''),
-                    ]);
-                }
-            });
         });
+
+        return $this->dispatchExport(
+            $format,
+            $baseName,
+            'Leave Balances & Utilization',
+            "{$this->entitySubtitle($entityId)} - Year {$year}",
+            $headers,
+            $rows,
+            $this->entityBrandHex($entityId),
+        );
+    }
+
+    /**
+     * @param  array<int, string>  $headers
+     * @param  array<int, array<int, mixed>>  $rows
+     */
+    private function dispatchExport(
+        string $format,
+        string $baseName,
+        string $title,
+        string $subtitle,
+        array $headers,
+        array $rows,
+        string $brandHex = '#18181B',
+    ): StreamedResponse|BinaryFileResponse {
+        return match (strtolower($format)) {
+            'xlsx' => Excel::download(
+                new GenericReportExport($title, $subtitle, $headers, $rows),
+                "{$baseName}.xlsx",
+            ),
+            'pdf' => response()->streamDownload(
+                function () use ($title, $subtitle, $headers, $rows): void {
+                    $pdf = Pdf::loadView('pdf.report-table', [
+                        'title' => $title,
+                        'subtitle' => $subtitle,
+                        'headers' => $headers,
+                        'rows' => $rows,
+                    ])->setPaper('a4', 'landscape');
+
+                    echo $pdf->output();
+                },
+                "{$baseName}.pdf",
+                ['Content-Type' => 'application/pdf'],
+            ),
+            default => $this->streamCsv("{$baseName}.csv", function ($handle) use ($headers, $rows): void {
+                $this->writeRow($handle, $headers);
+                foreach ($rows as $row) {
+                    $this->writeRow($handle, $row);
+                }
+            }),
+        };
+    }
+
+    private function entityBrandHex(?int $entityId): string
+    {
+        if (! $entityId || $entityId < 1) {
+            return '#18181B';
+        }
+
+        $code = Entity::query()->whereKey($entityId)->value('code');
+
+        return EntityCode::tryFrom((string) $code)?->brandHex() ?? '#18181B';
+    }
+
+    private function entitySubtitle(?int $entityId): string
+    {
+        if (! $entityId || $entityId < 1) {
+            return 'All Operating Entities';
+        }
+
+        return Entity::query()->whereKey($entityId)->value('name') ?? 'Company Report';
     }
 
     /**

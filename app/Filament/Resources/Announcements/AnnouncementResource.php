@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Announcements;
 
+use App\Filament\Concerns\RestrictsToHrAndSuperAdmin;
 use App\Filament\Resources\Announcements\Pages\CreateAnnouncement;
 use App\Filament\Resources\Announcements\Pages\EditAnnouncement;
 use App\Filament\Resources\Announcements\Pages\ListAnnouncements;
@@ -16,6 +17,8 @@ use UnitEnum;
 
 class AnnouncementResource extends Resource
 {
+    use RestrictsToHrAndSuperAdmin;
+
     protected static ?string $model = Announcement::class;
 
     protected static string|array $routeMiddleware = [];

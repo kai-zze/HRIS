@@ -2,7 +2,9 @@
 
 namespace App\Filament\Widgets;
 
+use App\Enums\EntityCode;
 use App\Models\DailyTimeRecord;
+use App\Services\EntityContextService;
 use Carbon\Carbon;
 use Filament\Widgets\ChartWidget;
 use Illuminate\Support\Facades\Cache;
@@ -23,12 +25,20 @@ class AttendanceTrendChartWidget extends ChartWidget
 
     protected function getData(): array
     {
+        $entity = app(EntityContextService::class)->activeEntity();
+        $code = EntityCode::tryFrom((string) ($entity?->code ?? ''));
+        $palette = $code?->chartPalette() ?? ['#18181B', '#71717A', '#A1A1AA', '#D4D4D8'];
+        $cacheKey = 'hris.widget.attendance_chart.'.($code?->value ?? 'all');
+
+        $entityId = $entity?->id;
+
         /** @var array<string, mixed> */
-        return Cache::remember('hris.widget.attendance_chart', 120, function (): array {
+        return Cache::remember($cacheKey, 120, function () use ($entityId): array {
             $startDate = Carbon::today()->subDays(6)->startOfDay();
             $endDate = Carbon::today()->endOfDay();
 
             $records = DailyTimeRecord::withoutGlobalScopes()
+                ->when($entityId, fn ($q) => $q->where('entity_id', $entityId))
                 ->whereBetween('record_date', [$startDate, $endDate])
                 ->selectRaw('DATE(record_date) as day, status, count(*) as count')
                 ->groupBy('day', 'status')
@@ -52,7 +62,7 @@ class AttendanceTrendChartWidget extends ChartWidget
                 $days[] = $date->format('M d (D)');
 
                 $onTime[] = $grouped[$dayKey]['present'] ?? 0;
-                $late[] = $grouped[$dayKey]['late'] ?? 0;
+                $late[] = ($grouped[$dayKey]['late'] ?? 0) + ($grouped[$dayKey]['late_and_undertime'] ?? 0);
                 $absent[] = $grouped[$dayKey]['absent'] ?? 0;
             }
 
@@ -61,22 +71,22 @@ class AttendanceTrendChartWidget extends ChartWidget
                     [
                         'label' => 'Present on Time',
                         'data' => $onTime,
-                        'borderColor' => '#18181B',
-                        'backgroundColor' => 'rgba(24, 24, 27, 0.08)',
+                        'borderColor' => '#10B981',
+                        'backgroundColor' => 'rgba(16, 185, 129, 0.12)',
                         'fill' => true,
                     ],
                     [
                         'label' => 'Tardy / Late',
                         'data' => $late,
-                        'borderColor' => '#71717A',
-                        'backgroundColor' => 'rgba(113, 113, 122, 0.08)',
+                        'borderColor' => '#F59E0B',
+                        'backgroundColor' => 'rgba(245, 158, 11, 0.12)',
                         'fill' => true,
                     ],
                     [
                         'label' => 'Absences',
                         'data' => $absent,
-                        'borderColor' => '#A1A1AA',
-                        'backgroundColor' => 'rgba(161, 161, 170, 0.08)',
+                        'borderColor' => '#EF4444',
+                        'backgroundColor' => 'rgba(239, 68, 68, 0.12)',
                         'fill' => true,
                     ],
                 ],
@@ -88,5 +98,19 @@ class AttendanceTrendChartWidget extends ChartWidget
     protected function getType(): string
     {
         return 'line';
+    }
+
+    protected function getOptions(): array
+    {
+        return [
+            'scales' => [
+                'y' => [
+                    'beginAtZero' => true,
+                    'ticks' => [
+                        'precision' => 0,
+                    ],
+                ],
+            ],
+        ];
     }
 }

@@ -4,10 +4,8 @@ namespace App\Filament\Employee\Resources\MyDailyTimeRecords\Tables;
 
 use App\Enums\AttendanceStatus;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
 
 class MyDailyTimeRecordsTable
 {
@@ -51,28 +49,12 @@ class MyDailyTimeRecordsTable
                     ->weight('medium'),
                 TextColumn::make('status')
                     ->label('Status')
-                    ->color(fn (AttendanceStatus $state): string => match ($state) {
-                        AttendanceStatus::Present => 'success',
-                        AttendanceStatus::Late => 'danger',
-                        AttendanceStatus::Undertime => 'warning',
-                        AttendanceStatus::Overtime => 'info',
-                        AttendanceStatus::Absent => 'danger',
-                        AttendanceStatus::OnLeave => 'primary',
-                        AttendanceStatus::Holiday => 'gray',
-                        AttendanceStatus::RestDay => 'gray',
-                    }),
+                    ->badge(),
             ])
             ->defaultSort('record_date', 'desc')
             ->filters([
                 SelectFilter::make('status')
                     ->options(AttendanceStatus::class),
-                Filter::make('current_month')
-                    ->label('Current Month')
-                    ->query(fn (Builder $query): Builder => $query->whereMonth('record_date', now()->month)->whereYear('record_date', now()->year))
-                    ->default(),
-                Filter::make('last_month')
-                    ->label('Previous Month')
-                    ->query(fn (Builder $query): Builder => $query->whereMonth('record_date', now()->subMonth()->month)->whereYear('record_date', now()->subMonth()->year)),
             ]);
     }
 }

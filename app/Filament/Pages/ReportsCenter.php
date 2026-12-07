@@ -2,15 +2,21 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\Concerns\RestrictsToHrAndSuperAdmin;
+use App\Models\User;
+use App\Services\EntityContextService;
 use App\Services\ReportExportService;
 use BackedEnum;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
+use Illuminate\Support\Facades\Auth;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use UnitEnum;
 
 class ReportsCenter extends Page
 {
+    use RestrictsToHrAndSuperAdmin;
     protected static string|array $routeMiddleware = [];
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-chart-bar-square';
@@ -25,6 +31,8 @@ class ReportsCenter extends Page
 
     public ?int $selectedEntityId = null;
 
+    public bool $canFilterEntities = false;
+
     public string $attendanceStartDate = '';
 
     public string $attendanceEndDate = '';
@@ -33,50 +41,73 @@ class ReportsCenter extends Page
 
     public int $statutoryMonth = 1;
 
+    public int $leaveYear = 0;
+
     public function mount(): void
     {
+        $user = Auth::user();
+        $this->canFilterEntities = $user instanceof User && $user->isSuperAdmin();
+        $this->selectedEntityId = $this->canFilterEntities
+            ? app(EntityContextService::class)->activeEntityId()
+            : ($user?->entity_id ?? -1);
+
         $this->attendanceStartDate = now()->startOfMonth()->format('Y-m-d');
         $this->attendanceEndDate = now()->format('Y-m-d');
         $this->statutoryYear = (int) date('Y');
         $this->statutoryMonth = (int) date('n');
+        $this->leaveYear = (int) date('Y');
     }
 
-    public function downloadHeadcountReport(): StreamedResponse
+    public function downloadHeadcountReport(string $format = 'xlsx'): StreamedResponse|BinaryFileResponse
     {
-        Notification::make()->title('Exporting Headcount Report')->info()->send();
+        Notification::make()->title('Exporting Headcount Report ('.strtoupper($format).')')->info()->send();
 
-        return app(ReportExportService::class)->exportHeadcountReport($this->selectedEntityId);
+        return app(ReportExportService::class)->exportHeadcountReport($this->effectiveEntityId(), $format);
     }
 
-    public function downloadAttendanceReport(): StreamedResponse
+    public function downloadAttendanceReport(string $format = 'xlsx'): StreamedResponse|BinaryFileResponse
     {
-        Notification::make()->title('Exporting Attendance Report')->info()->send();
+        Notification::make()->title('Exporting Attendance Report ('.strtoupper($format).')')->info()->send();
 
         return app(ReportExportService::class)->exportAttendanceReport(
             $this->attendanceStartDate,
             $this->attendanceEndDate,
-            $this->selectedEntityId
+            $this->effectiveEntityId(),
+            $format,
         );
     }
 
-    public function downloadStatutoryReport(): StreamedResponse
+    public function downloadStatutoryReport(string $format = 'xlsx'): StreamedResponse|BinaryFileResponse
     {
-        Notification::make()->title('Exporting Statutory Remittance Report')->info()->send();
+        Notification::make()->title('Exporting Statutory Remittance Report ('.strtoupper($format).')')->info()->send();
 
         return app(ReportExportService::class)->exportStatutoryRemittanceReport(
             $this->statutoryYear,
             $this->statutoryMonth,
-            $this->selectedEntityId
+            $this->effectiveEntityId(),
+            $format,
         );
     }
 
-    public function downloadLeaveUtilizationReport(): StreamedResponse
+    public function downloadLeaveUtilizationReport(string $format = 'xlsx'): StreamedResponse|BinaryFileResponse
     {
-        Notification::make()->title('Exporting Leave Utilization Report')->info()->send();
+        Notification::make()->title('Exporting Leave Utilization Report ('.strtoupper($format).')')->info()->send();
 
         return app(ReportExportService::class)->exportLeaveUtilizationReport(
-            $this->statutoryYear,
-            $this->selectedEntityId
+            $this->leaveYear,
+            $this->effectiveEntityId(),
+            $format,
         );
+    }
+
+    private function effectiveEntityId(): ?int
+    {
+        $user = Auth::user();
+
+        if ($user instanceof User && $user->isSuperAdmin()) {
+            return $this->selectedEntityId ?: null;
+        }
+
+        return $user?->entity_id ?? -1;
     }
 }

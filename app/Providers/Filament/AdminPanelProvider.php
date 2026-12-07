@@ -2,15 +2,17 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Admin\Pages\Login as AdminLogin;
+use App\Filament\Pages\EditProfile;
+use App\Filament\Pages\Register;
+use App\Models\User;
 use App\Providers\Filament\Concerns\ConfiguresHrisPanel;
 use Filament\Navigation\MenuItem;
 use Filament\Navigation\NavigationGroup;
 use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
-use Filament\Support\Colors\Color;
 use Filament\View\PanelsRenderHook;
-use Filament\Widgets\AccountWidget;
 use Illuminate\Support\Facades\Blade;
 
 class AdminPanelProvider extends PanelProvider
@@ -23,6 +25,10 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
+            ->login(AdminLogin::class)
+            ->registration(Register::class)
+            ->passwordReset()
+            ->profile(EditProfile::class, isSimple: false)
             ->navigationGroups([
                 NavigationGroup::make('Core HR'),
                 NavigationGroup::make('Time & Leave'),
@@ -32,6 +38,19 @@ class AdminPanelProvider extends PanelProvider
                 NavigationGroup::make('System & Compliance'),
             ])
             ->userMenuItems([
+                MenuItem::make()
+                    ->label(function (): string {
+                        $user = auth()->user();
+                        if (! $user instanceof User) {
+                            return 'Account';
+                        }
+                        $role = $user->getRoleNames()->first() ?? 'User';
+                        $entity = $user->entity?->short_name;
+
+                        return $entity ? "Role: {$role} ({$entity})" : "Role: {$role}";
+                    })
+                    ->icon('heroicon-o-identification')
+                    ->url(fn (): string => url('/admin/profile')),
                 MenuItem::make()
                     ->label('Employee Portal')
                     ->icon('heroicon-o-user')
@@ -45,9 +64,6 @@ class AdminPanelProvider extends PanelProvider
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([
                 Dashboard::class,
-            ])
-            ->widgets([
-                AccountWidget::class,
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets');
     }

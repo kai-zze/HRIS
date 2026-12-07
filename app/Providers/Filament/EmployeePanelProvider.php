@@ -3,10 +3,8 @@
 namespace App\Providers\Filament;
 
 use App\Enums\RoleName;
-use App\Filament\Employee\Widgets\EmployeeAnnouncementsWidget;
-use App\Filament\Employee\Widgets\EmployeeLeaveStatsWidget;
-use App\Filament\Employee\Widgets\EmployeeRecentDtrWidget;
-use App\Filament\Employee\Widgets\EmployeeWelcomeWidget;
+use App\Filament\Employee\Pages\Login as EmployeeLogin;
+use App\Models\User;
 use App\Providers\Filament\Concerns\ConfiguresHrisPanel;
 use Filament\Navigation\MenuItem;
 use Filament\Navigation\NavigationGroup;
@@ -23,12 +21,27 @@ class EmployeePanelProvider extends PanelProvider
         return $this->configureHrisPanel($panel)
             ->id('portal')
             ->path('portal')
+            ->login(EmployeeLogin::class)
+            ->passwordReset()
             ->navigationGroups([
                 NavigationGroup::make('My Self-Service'),
                 NavigationGroup::make('My Attendance & Leave'),
                 NavigationGroup::make('Company Info'),
             ])
             ->userMenuItems([
+                MenuItem::make()
+                    ->label(function (): string {
+                        $user = auth()->user();
+                        if (! $user instanceof User) {
+                            return 'Account';
+                        }
+                        $role = $user->getRoleNames()->first() ?? 'Employee';
+                        $entity = $user->entity?->short_name;
+
+                        return $entity ? "Role: {$role} ({$entity})" : "Role: {$role}";
+                    })
+                    ->icon('heroicon-o-identification')
+                    ->url(fn (): string => url('/portal/my-profile')),
                 MenuItem::make()
                     ->label('Admin / HR Panel')
                     ->icon('heroicon-o-shield-check')

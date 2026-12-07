@@ -4,18 +4,20 @@ import { bunny } from 'laravel-vite-plugin/fonts';
 import tailwindcss from '@tailwindcss/vite';
 import { bundleCodebase } from './scripts/bundle-codebase.js';
 
+function syncCodebaseSafely() {
+    Promise.resolve(bundleCodebase()).catch(() => {});
+}
+
 function codebaseSyncPlugin() {
     let debounceTimer;
     return {
         name: 'vite-plugin-codebase-sync',
         buildStart() {
-            bundleCodebase();
+            syncCodebaseSafely();
         },
         handleHotUpdate() {
             clearTimeout(debounceTimer);
-            debounceTimer = setTimeout(() => {
-                bundleCodebase();
-            }, 600);
+            debounceTimer = setTimeout(syncCodebaseSafely, 600);
         },
     };
 }
@@ -42,6 +44,7 @@ export default defineConfig({
         codebaseSyncPlugin(),
     ],
     server: {
+        host: '127.0.0.1',
         watch: {
             ignored: ['**/storage/framework/views/**'],
         },

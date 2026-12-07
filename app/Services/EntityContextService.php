@@ -11,6 +11,10 @@ class EntityContextService
 {
     public const SESSION_KEY = 'km100_active_entity_id';
 
+    private ?Entity $resolvedActiveEntity = null;
+
+    private bool $hasResolvedActiveEntity = false;
+
     public function activeEntityId(): ?int
     {
         $user = Auth::hasUser() ? Auth::user() : null;
@@ -34,13 +38,19 @@ class EntityContextService
 
     public function activeEntity(): ?Entity
     {
-        $entityId = $this->activeEntityId();
-
-        if (! $entityId || $entityId < 1) {
-            return null;
+        if ($this->hasResolvedActiveEntity) {
+            return $this->resolvedActiveEntity;
         }
 
-        return Entity::query()->find($entityId);
+        $entityId = $this->activeEntityId();
+
+        $this->hasResolvedActiveEntity = true;
+
+        if (! $entityId || $entityId < 1) {
+            return $this->resolvedActiveEntity = null;
+        }
+
+        return $this->resolvedActiveEntity = Entity::query()->find($entityId);
     }
 
     public function setActiveEntity(?int $entityId): void
@@ -50,6 +60,9 @@ class EntityContextService
         if (! $user instanceof User || ! $user->hasRole(RoleName::SuperAdmin->value)) {
             return;
         }
+
+        $this->hasResolvedActiveEntity = false;
+        $this->resolvedActiveEntity = null;
 
         if ($entityId === null || $entityId <= 0) {
             session()->forget(self::SESSION_KEY);

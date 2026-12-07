@@ -20,7 +20,10 @@ use App\Policies\PayrollRunPolicy;
 use App\Policies\PositionPolicy;
 use App\Policies\RolePolicy;
 use App\Policies\UserPolicy;
+use App\Services\EntityContextService;
+use Filament\Notifications\Notification;
 use Illuminate\Auth\Events\Login;
+use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
@@ -30,7 +33,37 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        // Resolve the active entity once per request instead of re-querying it
+        // from every panel component (brand logo, switcher, widgets, resources).
+        $this->app->singleton(EntityContextService::class);
+
+        // On Windows, PHP's rename() fails with "Access is denied" when the
+        // destination file is locked by another process (antivirus, OneDrive, etc.).
+        // We override Filesystem::replace() to fall back to copy+unlink on failure,
+        // which is safe for Blade's compiled view writes.
+        $this->app->extend(Filesystem::class, function (Filesystem $fs): Filesystem {
+            return new class($fs) extends Filesystem
+            {
+                public function replace($path, $content, $mode = null): void
+                {
+                    clearstatcache(true, $path);
+                    $path = realpath($path) ?: $path;
+                    $tempPath = tempnam(dirname($path), basename($path));
+
+                    if ($mode !== null) {
+                        chmod($tempPath, $mode);
+                    }
+
+                    file_put_contents($tempPath, $content);
+
+                    // Attempt atomic rename; fall back to copy+unlink on Windows lock errors.
+                    if (! @rename($tempPath, $path)) {
+                        copy($tempPath, $path);
+                        @unlink($tempPath);
+                    }
+                }
+            };
+        });
     }
 
     public function boot(): void
@@ -55,6 +88,7 @@ class AppServiceProvider extends ServiceProvider
             if ($user->hasRole(RoleName::HrAdmin->value)) {
                 return $entityId === null || $user->entity_id === $entityId;
             }
+
             return false;
         });
         Gate::define('view-entity-dashboard', function (User $user, ?int $entityId = null) {
@@ -67,12 +101,27 @@ class AppServiceProvider extends ServiceProvider
             if ($user->hasRole(RoleName::Manager->value)) {
                 return $entityId === null || $user->entity_id === $entityId;
             }
+
             return false;
         });
 
         Event::listen(Login::class, function (Login $event): void {
-            if ($event->user instanceof User && (! $event->user->last_login_at || $event->user->last_login_at->lt(now()->subMinutes(5)))) {
+            if (! $event->user instanceof User) {
+                return;
+            }
+
+            if (! $event->user->last_login_at || $event->user->last_login_at->lt(now()->subMinutes(5))) {
                 $event->user->forceFill(['last_login_at' => now()])->saveQuietly();
+            }
+
+            if (! app()->runningInConsole()) {
+                $roleLabel = $event->user->getRoleNames()->first() ?? 'User';
+
+                Notification::make()
+                    ->title('Signed in successfully')
+                    ->body("Welcome, {$event->user->name} ({$roleLabel}).")
+                    ->success()
+                    ->send();
             }
         });
 

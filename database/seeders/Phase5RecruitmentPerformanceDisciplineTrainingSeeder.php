@@ -26,7 +26,7 @@ class Phase5RecruitmentPerformanceDisciplineTrainingSeeder extends Seeder
         $km100 = Entity::where('code', 'STC')->first();
         $knoah = Entity::where('code', 'KNOAH')->first();
         $redGoose = Entity::where('code', 'REDGOOSE')->first();
-        $superAdmin = User::where('email', 'superadmin@km100group.ph')->first();
+        $superAdmin = User::where('email', 'superadmin@km100group.ph')->first() ?? User::query()->first();
 
         // 1. Job Postings
         $jobPosting1 = JobPosting::firstOrCreate(

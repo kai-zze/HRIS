@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\WorkSchedules;
 
+use App\Filament\Concerns\RestrictsToHrAndSuperAdmin;
 use App\Filament\Resources\WorkSchedules\Pages\CreateWorkSchedule;
 use App\Filament\Resources\WorkSchedules\Pages\EditWorkSchedule;
 use App\Filament\Resources\WorkSchedules\Pages\ListWorkSchedules;
@@ -24,6 +25,7 @@ use UnitEnum;
 
 class WorkScheduleResource extends Resource
 {
+    use RestrictsToHrAndSuperAdmin;
     protected static ?string $model = WorkSchedule::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCalendarDays;

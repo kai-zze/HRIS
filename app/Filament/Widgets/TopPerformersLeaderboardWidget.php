@@ -4,6 +4,7 @@ namespace App\Filament\Widgets;
 
 use App\Models\EmployeePerformanceRanking;
 use App\Models\EvaluationPeriod;
+use App\Services\EntityContextService;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget as BaseWidget;
@@ -11,9 +12,9 @@ use Illuminate\Support\Facades\Cache;
 
 class TopPerformersLeaderboardWidget extends BaseWidget
 {
-    protected static ?bool $isLazyLoaded = true;
+    protected static ?bool $isLazyLoaded = false;
 
-    protected static bool $isLazy = true;
+    protected static bool $isLazy = false;
 
     protected static ?int $sort = 7;
 
@@ -21,17 +22,26 @@ class TopPerformersLeaderboardWidget extends BaseWidget
 
     public function table(Table $table): Table
     {
-        $cacheKey = 'hris.widget.top_performers';
+        $context = app(EntityContextService::class);
+        $entityId = $context->activeEntityId();
+        $isGroupView = ! $context->isScopedToSingleEntity();
+
+        // Build a per-entity cache key so each entity gets its own cached result
+        $cacheKey = 'hris.widget.top_performers'.($entityId ? ".entity_{$entityId}" : '');
 
         /** @var array<int, array{rank_overall: int, employee: array, entity: array, department: array, evaluation_score: float, attendance_score: float, final_score: float}> $cachedData */
-        $cachedData = Cache::remember($cacheKey, 300, function (): array {
+        $cachedData = Cache::remember($cacheKey, 300, function () use ($entityId): array {
             $latestPeriodId = Cache::remember(
-                'hris.widget.latest_eval_period_id',
+                'hris.widget.latest_eval_period_id'.($entityId ? ".entity_{$entityId}" : ''),
                 120,
-                fn () => EvaluationPeriod::query()->latest('start_date')->value('id')
+                fn () => EvaluationPeriod::withoutGlobalScopes()
+                    ->when($entityId && $entityId > 0, fn ($q) => $q->where('entity_id', $entityId))
+                    ->latest('start_date')
+                    ->value('id')
             );
 
             return EmployeePerformanceRanking::withoutGlobalScopes()
+                ->when($entityId && $entityId > 0, fn ($q) => $q->where('entity_id', $entityId))
                 ->when($latestPeriodId, fn ($q) => $q->where('evaluation_period_id', $latestPeriodId))
                 ->with(['employee', 'entity', 'department'])
                 ->orderBy('rank_overall')
@@ -41,9 +51,14 @@ class TopPerformersLeaderboardWidget extends BaseWidget
         });
 
         return $table
-            ->heading('Group Top Performers Leaderboard')
-            ->description('Top ranked employees across all operating companies based on the 5-factor weighted index.')
-            ->query(fn () => EmployeePerformanceRanking::withoutGlobalScopes()->whereKey(array_column($cachedData, 'id'))->with(['employee', 'entity', 'department'])->orderBy('rank_overall'))
+            ->heading($isGroupView ? 'Group Top Performers Leaderboard' : 'Top Performers Leaderboard')
+            ->description($isGroupView
+                ? 'Top ranked employees across all operating companies based on the 5-factor weighted index.'
+                : 'Top ranked employees within your company based on the 5-factor weighted index.')
+            ->query(fn () => EmployeePerformanceRanking::withoutGlobalScopes()
+                ->whereKey(array_column($cachedData, 'id'))
+                ->with(['employee', 'entity', 'department'])
+                ->orderBy('rank_overall'))
             ->paginated(false)
             ->columns([
                 TextColumn::make('rank_overall')
@@ -66,7 +81,8 @@ class TopPerformersLeaderboardWidget extends BaseWidget
                     ->description(fn ($record) => $record->employee?->employee_number),
 
                 TextColumn::make('entity.name')
-                    ->label('Company'),
+                    ->label('Company')
+                    ->visible(fn (): bool => ! app(EntityContextService::class)->isScopedToSingleEntity()),
 
                 TextColumn::make('department.name')
                     ->label('Department'),

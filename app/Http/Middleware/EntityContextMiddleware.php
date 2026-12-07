@@ -2,10 +2,13 @@
 
 namespace App\Http\Middleware;
 
+use App\Enums\EntityCode;
 use App\Enums\RoleName;
 use App\Models\User;
 use App\Services\EntityContextService;
 use Closure;
+use Filament\Support\Colors\Color;
+use Filament\Support\Facades\FilamentColor;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
@@ -23,21 +26,26 @@ class EntityContextMiddleware
         $entityContext = app(EntityContextService::class);
 
         if ($user->hasRole(RoleName::SuperAdmin->value)) {
-            $entityId = $request->session()->get(EntityContextService::SESSION_KEY);
+            $justSwitched = $request->session()->pull('km100_just_switched_entity', false);
 
-            if (! $entityId) {
-                $firstEntity = $user->entity_id ?? \App\Models\Entity::query()
-                    ->where('is_active', true)
-                    ->orderBy('id')
-                    ->value('id');
-
-                if ($firstEntity) {
-                    $entityContext->setActiveEntity($firstEntity);
-                }
+            if (! $justSwitched && $request->isMethod('GET') && ! $request->hasHeader('X-Livewire') && ! $request->hasHeader('X-Livewire-Navigate')) {
+                $entityContext->setActiveEntity(null);
             }
         } else {
             $entityContext->setActiveEntity($user->entity_id);
         }
+
+        $activeEntity = $entityContext->activeEntity();
+        $code = EntityCode::tryFrom((string) ($activeEntity?->code ?? ''));
+
+        FilamentColor::register([
+            'primary' => $code ? $code->filamentPrimary() : Color::Zinc,
+            'gray' => Color::Zinc,
+            'success' => Color::Emerald,
+            'warning' => Color::Amber,
+            'danger' => Color::Rose,
+            'info' => $code ? Color::hex($code->brandAccessibleHex()) : Color::Sky,
+        ]);
 
         return $next($request);
     }

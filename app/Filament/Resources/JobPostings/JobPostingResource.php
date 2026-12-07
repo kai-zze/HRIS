@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\JobPostings;
 
+use App\Filament\Concerns\RestrictsToHrAndSuperAdmin;
 use App\Filament\Resources\JobPostings\Pages\CreateJobPosting;
 use App\Filament\Resources\JobPostings\Pages\EditJobPosting;
 use App\Filament\Resources\JobPostings\Pages\ListJobPostings;
@@ -16,6 +17,7 @@ use UnitEnum;
 
 class JobPostingResource extends Resource
 {
+    use RestrictsToHrAndSuperAdmin;
     protected static ?string $model = JobPosting::class;
 
     protected static string|array $routeMiddleware = [];

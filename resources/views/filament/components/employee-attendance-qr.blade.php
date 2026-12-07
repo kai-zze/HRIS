@@ -1,58 +1,156 @@
-<div class="flex flex-col items-center justify-center p-4 text-center">
-    <div class="w-full max-w-sm rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-        {{-- Entity Header --}}
-        <div class="flex items-center justify-between border-b border-zinc-100 pb-4 dark:border-zinc-800">
-            <div class="flex items-center gap-2.5 text-left">
-                @if ($employee->entity?->logo_path && file_exists(public_path($employee->entity->logo_path)))
-                    <img src="{{ asset($employee->entity->logo_path) }}" alt="{{ $employee->entity->short_name }}" class="h-8 w-8 rounded-md object-contain" />
+@php
+    $logoUrl = null;
+    $rawLogo = $employee->entity?->logo_path;
+    if ($rawLogo) {
+        if (file_exists(public_path($rawLogo))) {
+            $logoUrl = asset($rawLogo);
+        } elseif (file_exists(public_path('storage/'.$rawLogo))) {
+            $logoUrl = asset('storage/'.$rawLogo);
+        } elseif (file_exists(public_path('images/entities/'.basename($rawLogo)))) {
+            $logoUrl = asset('images/entities/'.basename($rawLogo));
+        }
+    }
+
+    $photoUrl = $employee->getFirstMediaUrl('avatar', 'optimized')
+        ?: $employee->getFirstMediaUrl('avatar');
+    if (! $photoUrl && $employee->photo_path) {
+        if (file_exists(public_path($employee->photo_path))) {
+            $photoUrl = asset($employee->photo_path);
+        } elseif (file_exists(public_path('storage/'.$employee->photo_path))) {
+            $photoUrl = asset('storage/'.$employee->photo_path);
+        }
+    }
+
+    $initials = strtoupper(substr($employee->first_name ?? '', 0, 1).substr($employee->last_name ?? '', 0, 1));
+    $roleLabel = $employee->position?->name
+        ?? $employee->user?->getRoleNames()->first()
+        ?? 'Employee';
+@endphp
+
+<style>
+    #id-badge-print-host {
+        display: none;
+    }
+
+    @media print {
+        @page {
+            size: 54mm 85.6mm;
+            margin: 0;
+        }
+
+        html,
+        body {
+            margin: 0 !important;
+            padding: 0 !important;
+            background: #ffffff !important;
+        }
+
+        body > * {
+            display: none !important;
+        }
+
+        body > #id-badge-print-host {
+            display: block !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+        #id-badge-print-host > div {
+            width: 54mm !important;
+            height: 85.6mm !important;
+            min-height: 0 !important;
+            margin: 0 !important;
+            border: 1px solid #d4d4d8 !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+            background: #ffffff !important;
+        }
+
+        #id-badge-print-host,
+        #id-badge-print-host * {
+            color: #18181b !important;
+            background-color: transparent !important;
+            border-color: #d4d4d8 !important;
+            box-shadow: none !important;
+        }
+    }
+</style>
+
+<div class="flex flex-col items-center justify-center p-2 text-center">
+    {{-- Standard Portrait ID Card Size (CR80: 54mm x 85.6mm) --}}
+    <div
+        id="employee-id-badge"
+        class="mx-auto flex h-[85.6mm] w-[54mm] shrink-0 flex-col overflow-hidden rounded-xl border border-zinc-300 bg-white shadow-sm dark:border-zinc-700 dark:bg-zinc-900"
+    >
+        {{-- 1. Top: Employee's Company Logo (Left) & Company Name (Right, 1 line) --}}
+        <div class="flex items-center justify-between gap-1.5 border-b border-zinc-200 bg-zinc-50 px-2 py-1.5 text-left dark:border-zinc-800 dark:bg-zinc-800/70">
+            @if ($logoUrl)
+                <img src="{{ $logoUrl }}" alt="{{ $employee->entity?->short_name }}" class="h-6 w-6 shrink-0 object-contain" />
+            @else
+                <div class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-zinc-900 text-[8px] font-bold text-white">
+                    {{ substr($employee->entity?->short_name ?? 'CO', 0, 2) }}
+                </div>
+            @endif
+            <h3 class="line-clamp-2 flex-1 text-right text-[7px] font-bold uppercase leading-[1.15] tracking-tight text-zinc-900 dark:text-white">
+                {{ $employee->entity?->name ?? 'KM100 Corporate Group' }}
+            </h3>
+        </div>
+
+        <div class="flex flex-1 flex-col items-center justify-between px-2 py-2">
+            {{-- 2. Below Logo/Name: Employee Photo --}}
+            <div class="h-14 w-14 overflow-hidden rounded-lg border-2 border-zinc-200 bg-zinc-100 shadow-xs dark:border-zinc-700 dark:bg-zinc-800">
+                @if ($photoUrl)
+                    <img src="{{ $photoUrl }}" alt="{{ $employee->full_name }}" class="h-full w-full object-cover" />
                 @else
-                    <div class="flex h-8 w-8 items-center justify-center rounded-md bg-zinc-800 font-bold text-white text-xs">
-                        {{ substr($employee->entity?->short_name ?? 'KM', 0, 2) }}
+                    <div class="flex h-full w-full items-center justify-center text-sm font-bold text-zinc-500 dark:text-zinc-300">
+                        {{ $initials ?: 'ID' }}
                     </div>
                 @endif
-                <div>
-                    <h3 class="text-xs font-bold text-zinc-900 dark:text-white uppercase tracking-wider">
-                        {{ $employee->entity?->name ?? 'KM100 Corporate Group' }}
-                    </h3>
-                    <p class="text-[10px] text-zinc-500 dark:text-zinc-400">Official Employee QR Attendance Badge</p>
+            </div>
+
+            {{-- 3. Below Photo: Employee Name & 4. Role --}}
+            <div class="mt-1">
+                <h4 class="text-[10px] font-bold leading-tight text-zinc-900 dark:text-white">
+                    {{ $employee->first_name }} {{ $employee->last_name }}
+                </h4>
+                <p class="mt-0.5 text-[8px] font-semibold uppercase tracking-wide text-zinc-600 dark:text-zinc-400">
+                    {{ $roleLabel }}
+                </p>
+                @if ($employee->department?->name)
+                    <p class="text-[7px] text-zinc-500 dark:text-zinc-400">
+                        {{ $employee->department->name }}
+                    </p>
+                @endif
+            </div>
+
+            {{-- 5. Below Role: QR Code --}}
+            <div class="mt-1.5 flex flex-col items-center">
+                <div class="rounded-md border border-zinc-200 bg-white p-1 shadow-inner dark:border-zinc-700">
+                    <img src="{{ $qrCode }}" alt="Employee QR ID {{ $employee->employee_number }}" class="h-20 w-20 object-contain" />
                 </div>
+                <p class="mt-1 font-mono text-[8px] font-bold tracking-widest text-zinc-800 dark:text-zinc-200">
+                    {{ $employee->employee_number }}
+                </p>
             </div>
-            <span class="inline-flex items-center rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-bold text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
-                Active ID
-            </span>
         </div>
+    </div>
 
-        {{-- QR Code Display --}}
-        <div class="my-5 flex flex-col items-center justify-center">
-            <div class="relative rounded-xl border-2 border-dashed border-zinc-300 bg-white p-3 shadow-inner dark:border-zinc-700 dark:bg-white">
-                <img src="{{ $qrCode }}" alt="Employee QR ID {{ $employee->employee_number }}" class="h-48 w-48 object-contain" />
-            </div>
-            <p class="mt-3 font-mono text-sm font-bold tracking-widest text-zinc-900 dark:text-zinc-100">
-                {{ $employee->employee_number }}
-            </p>
-        </div>
-
-        {{-- Employee Info --}}
-        <div class="rounded-xl bg-zinc-50 p-3.5 text-left dark:bg-zinc-800/60">
-            <div class="font-bold text-sm text-zinc-900 dark:text-zinc-100">
-                {{ $employee->full_name }}
-            </div>
-            <div class="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5">
-                {{ $employee->position?->name ?? 'Staff' }} • {{ $employee->department?->name ?? 'General' }}
-            </div>
-        </div>
-
-        {{-- Station Coming Soon Notice --}}
-        <div class="mt-4 rounded-xl border border-zinc-200 bg-zinc-50 p-3 text-left dark:border-zinc-800 dark:bg-zinc-800/40">
-            <div class="flex items-center gap-2 text-zinc-800 dark:text-zinc-200">
-                <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0 1 3.75 9.375v-4.5ZM3.75 14.625c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 0 1-1.125-1.125v-4.5ZM14.625 3.75c-.621 0-1.125.504-1.125 1.125v4.5c0 .621.504 1.125 1.125 1.125h4.5c.621 0 1.125-.504 1.125-1.125v-4.5c0-.621-.504-1.125-1.125-1.125h-4.5ZM17.25 14.625v2.25m0 0v2.25m0-2.25h2.25m-2.25 0h-2.25M14.625 17.25h-2.25m4.5-4.5v-2.25" />
-                </svg>
-                <span class="text-xs font-bold">QR Scanner Station Coming Soon</span>
-            </div>
-            <p class="mt-1 text-[11px] text-zinc-600 dark:text-zinc-400 leading-normal">
-                Present this digital QR badge or your printed company ID to the optical kiosk once physical QR timeclock stations are activated.
-            </p>
-        </div>
+    {{-- Download / Print Actions (hidden on print) --}}
+    <div class="id-badge-actions mt-3 flex items-center justify-center gap-2 print:hidden">
+        <a
+            href="{{ $qrCode }}"
+            download="{{ $employee->employee_number }}-QR.svg"
+            class="inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-800 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700"
+        >
+            Download QR
+        </a>
+        <a
+            href="{{ route('employee.attendance-badge.pdf', ['employeeId' => $employee->id]) }}"
+            target="_blank"
+            rel="noopener"
+            class="inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+        >
+            Print Badge
+        </a>
     </div>
 </div>

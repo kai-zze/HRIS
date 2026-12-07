@@ -27,6 +27,7 @@ class EntitySwitcher extends Component
 
         $parsedId = $value !== '' ? (int) $value : null;
         $context->setActiveEntity($parsedId);
+        session()->put('km100_just_switched_entity', true);
 
         $target = request()->header('Referer') ?: url('/admin');
         $this->redirect($target, navigate: false);

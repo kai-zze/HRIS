@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\EvaluationPeriods;
 
+use App\Filament\Concerns\RestrictsToHrAndSuperAdmin;
 use App\Filament\Resources\EvaluationPeriods\Pages\CreateEvaluationPeriod;
 use App\Filament\Resources\EvaluationPeriods\Pages\EditEvaluationPeriod;
 use App\Filament\Resources\EvaluationPeriods\Pages\ListEvaluationPeriods;
@@ -16,6 +17,7 @@ use UnitEnum;
 
 class EvaluationPeriodResource extends Resource
 {
+    use RestrictsToHrAndSuperAdmin;
     protected static ?string $model = EvaluationPeriod::class;
 
     protected static string|array $routeMiddleware = [];

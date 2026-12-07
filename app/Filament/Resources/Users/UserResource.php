@@ -9,7 +9,6 @@ use App\Filament\Resources\Users\Pages\ListUsers;
 use App\Filament\Resources\Users\Schemas\UserForm;
 use App\Filament\Resources\Users\Tables\UsersTable;
 use App\Models\User;
-use App\Services\EntityContextService;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -43,12 +42,6 @@ class UserResource extends Resource
             return $query
                 ->where('entity_id', $user->entity_id ?? -1)
                 ->whereDoesntHave('roles', fn (Builder $q) => $q->where('name', RoleName::SuperAdmin->value));
-        }
-
-        $activeEntityId = app(EntityContextService::class)->activeEntityId();
-
-        if ($activeEntityId && $activeEntityId > 0) {
-            $query->where('entity_id', $activeEntityId);
         }
 
         return $query;

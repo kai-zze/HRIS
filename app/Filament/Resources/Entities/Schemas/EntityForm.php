@@ -2,12 +2,14 @@
 
 namespace App\Filament\Resources\Entities\Schemas;
 
+use App\Models\User;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Illuminate\Support\Facades\Auth;
 
 class EntityForm
 {
@@ -50,6 +52,14 @@ class EntityForm
                             ->label('Active Entity')
                             ->default(true)
                             ->helperText('Inactive entities remain in historical records but cannot receive new employees.'),
+                        TextInput::make('passkey')
+                            ->label('HR Admin Registration Passkey')
+                            ->password()
+                            ->revealable()
+                            ->maxLength(64)
+                            ->visible(fn (): bool => Auth::user() instanceof User && Auth::user()->isSuperAdmin())
+                            ->helperText('Required for new HR Admins registering at /admin/register.')
+                            ->extraInputAttributes(['class' => 'font-mono']),
                     ]),
 
                 Section::make('Contact & Registered Address')

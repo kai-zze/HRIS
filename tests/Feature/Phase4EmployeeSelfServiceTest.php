@@ -6,9 +6,9 @@ use App\Enums\AttendanceStatus;
 use App\Enums\RequestStatus;
 use App\Filament\Employee\Pages\CompanyAnnouncements;
 use App\Filament\Employee\Pages\MyProfile;
+use App\Filament\Employee\Resources\MyDailyTimeRecords\MyDailyTimeRecordResource;
 use App\Filament\Employee\Resources\MyDailyTimeRecords\Pages\ListMyDailyTimeRecords;
 use App\Filament\Employee\Resources\MyLeaveRequests\Pages\CreateMyLeaveRequest;
-use App\Filament\Employee\Resources\MyOvertimeRequests\Pages\CreateMyOvertimeRequest;
 use App\Models\Announcement;
 use App\Models\DailyTimeRecord;
 use App\Models\Employee;
@@ -105,7 +105,7 @@ class Phase4EmployeeSelfServiceTest extends TestCase
 
         $this->actingAs($this->user);
 
-        $scopedIds = \App\Filament\Employee\Resources\MyDailyTimeRecords\MyDailyTimeRecordResource::getEloquentQuery()
+        $scopedIds = MyDailyTimeRecordResource::getEloquentQuery()
             ->pluck('id')
             ->all();
 
@@ -114,7 +114,7 @@ class Phase4EmployeeSelfServiceTest extends TestCase
 
         Livewire::test(ListMyDailyTimeRecords::class)
             ->assertOk()
-            ->assertSee('QR ID Attendance Module');
+            ->assertSee('My Attendance QR ID');
     }
 
     public function test_employee_can_file_leave_request_with_sufficient_balance(): void
@@ -185,28 +185,6 @@ class Phase4EmployeeSelfServiceTest extends TestCase
             ])
             ->call('create')
             ->assertHasFormErrors(['leave_type_id']);
-    }
-
-    public function test_employee_can_file_overtime_request(): void
-    {
-        $this->actingAs($this->user);
-
-        Livewire::test(CreateMyOvertimeRequest::class)
-            ->fillForm([
-                'overtime_date' => today()->toDateString(),
-                'start_time' => '17:00',
-                'end_time' => '20:00',
-                'purpose' => 'Urgent month-end reporting deadline',
-            ])
-            ->call('create')
-            ->assertHasNoFormErrors();
-
-        $this->assertDatabaseHas('overtime_requests', [
-            'employee_id' => $this->employee->id,
-            'status' => RequestStatus::Pending->value,
-            'hours_requested' => 3.0,
-            'purpose' => 'Urgent month-end reporting deadline',
-        ]);
     }
 
     public function test_employee_sees_only_own_entity_or_group_wide_announcements(): void

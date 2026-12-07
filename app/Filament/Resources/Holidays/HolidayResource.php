@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Holidays;
 
 use App\Enums\HolidayType;
+use App\Filament\Concerns\RestrictsToHrAndSuperAdmin;
 use App\Filament\Resources\Holidays\Pages\CreateHoliday;
 use App\Filament\Resources\Holidays\Pages\EditHoliday;
 use App\Filament\Resources\Holidays\Pages\ListHolidays;
@@ -24,9 +25,10 @@ use UnitEnum;
 
 class HolidayResource extends Resource
 {
+    use RestrictsToHrAndSuperAdmin;
     protected static ?string $model = Holiday::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSparkles;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCalendar;
 
     protected static string|UnitEnum|null $navigationGroup = 'Time & Leave';
 

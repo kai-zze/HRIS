@@ -2,10 +2,10 @@
 
 namespace App\Providers\Filament\Concerns;
 
-use App\Filament\Admin\Pages\Login;
-use App\Filament\Pages\Register;
+use App\Enums\EntityCode;
 use App\Http\Middleware\Authenticate;
 use App\Http\Middleware\AutoLoginSuperAdmin;
+use App\Services\EntityContextService;
 use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -13,6 +13,7 @@ use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Panel;
 use Filament\Support\Colors\Color;
 use Filament\Support\Enums\Width;
+use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -32,8 +33,6 @@ trait ConfiguresHrisPanel
             ->brandLogoHeight('5.25rem')
             ->favicon(asset('favicon.svg'))
             ->viteTheme('resources/css/filament/admin/theme.css')
-            ->login(Login::class)
-            ->registration(Register::class)
             ->sidebarCollapsibleOnDesktop()
             ->maxContentWidth(Width::Full)
             ->font('Inter', provider: LocalFontProvider::class)
@@ -41,11 +40,61 @@ trait ConfiguresHrisPanel
             ->colors([
                 'primary' => Color::Zinc,
                 'gray' => Color::Zinc,
-                'success' => Color::Zinc,
-                'warning' => Color::Zinc,
-                'danger' => Color::Zinc,
-                'info' => Color::Zinc,
+                'success' => Color::Emerald,
+                'warning' => Color::Amber,
+                'danger' => Color::Rose,
+                'info' => Color::Sky,
             ])
+            ->renderHook(
+                PanelsRenderHook::HEAD_END,
+                function (): string {
+                    $entity = app(EntityContextService::class)->activeEntity();
+                    $code = EntityCode::tryFrom((string) ($entity?->code ?? ''));
+
+                    if (! $code) {
+                        return '';
+                    }
+
+                    $brand = $code->brandHex();
+                    $brandAa = $code->brandAccessibleHex();
+                    $brandSoft = $code->brandSoftHex();
+
+                    return "<style>
+                        :root {
+                            --km-brand: {$brand};
+                            --km-brand-aa: {$brandAa};
+                            --km-brand-soft: {$brandSoft};
+                        }
+                        .fi-topbar {
+                            border-top: 3px solid var(--km-brand);
+                        }
+                    </style>";
+                },
+            )
+            ->renderHook(
+                PanelsRenderHook::SIMPLE_LAYOUT_START,
+                fn (): string => filament()->auth()->guest()
+                    ? view('filament.auth.brand-panel')->render()
+                    : '',
+            )
+            ->renderHook(
+                PanelsRenderHook::AUTH_LOGIN_FORM_BEFORE,
+                fn (): string => view('filament.auth.portal-switcher')->render(),
+            )
+            ->renderHook(
+                PanelsRenderHook::AUTH_LOGIN_FORM_AFTER,
+                function (): string {
+                    if (request()->is('portal*')) {
+                        return '<div class="km-auth-footer-note">Need your account credentials? Contact your branch HR Administrator.</div>';
+                    }
+
+                    return '<div class="km-auth-footer-note">New HR Admin? <a href="/admin/register">Register with company passkey &rarr;</a></div>';
+                },
+            )
+            ->renderHook(
+                PanelsRenderHook::AUTH_REGISTER_FORM_AFTER,
+                fn (): string => '<div class="km-auth-footer-note">Already have an account? <a href="/admin/login">Sign in &rarr;</a></div>',
+            )
             ->middleware([
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,

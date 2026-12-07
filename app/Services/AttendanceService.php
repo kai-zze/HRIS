@@ -103,27 +103,38 @@ class AttendanceService
 
         $overtimeHours = $otRequest ? (float) $otRequest->hours_requested : 0.0;
 
-        return DailyTimeRecord::withoutGlobalScopes()->updateOrCreate(
-            [
-                'employee_id' => $employee->id,
-                'record_date' => $recordDate->toDateString(),
-            ],
-            [
-                'entity_id' => $employee->entity_id,
-                'time_in' => $timeIn,
-                'time_out' => $timeOut,
-                'late_minutes' => $lateMinutes,
-                'undertime_minutes' => $undertimeMinutes,
-                'regular_hours' => $regularHours,
-                'overtime_hours' => $overtimeHours,
-                'status' => $status,
-                'is_holiday' => (bool) $holiday,
-                'holiday_id' => $holiday?->id,
-                'leave_request_id' => $approvedLeave?->id,
-                'overtime_request_id' => $otRequest?->id,
-                'source' => $source,
-                'remarks' => $remarks,
-            ]
-        );
+        $attributes = [
+            'entity_id' => $employee->entity_id,
+            'time_in' => $timeIn,
+            'time_out' => $timeOut,
+            'late_minutes' => $lateMinutes,
+            'undertime_minutes' => $undertimeMinutes,
+            'regular_hours' => $regularHours,
+            'overtime_hours' => $overtimeHours,
+            'status' => $status,
+            'is_holiday' => (bool) $holiday,
+            'holiday_id' => $holiday?->id,
+            'leave_request_id' => $approvedLeave?->id,
+            'overtime_request_id' => $otRequest?->id,
+            'source' => $source,
+            'remarks' => $remarks,
+        ];
+
+        $existing = DailyTimeRecord::withoutGlobalScopes()
+            ->where('employee_id', $employee->id)
+            ->whereDate('record_date', $recordDate->toDateString())
+            ->first();
+
+        if ($existing) {
+            $existing->update($attributes);
+
+            return $existing->refresh();
+        }
+
+        return DailyTimeRecord::withoutGlobalScopes()->create([
+            'employee_id' => $employee->id,
+            'record_date' => $recordDate->toDateString(),
+            ...$attributes,
+        ]);
     }
 }

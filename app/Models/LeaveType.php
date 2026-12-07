@@ -79,7 +79,6 @@ class LeaveType extends Model
     /**
      * Get cached options filtered by entity.
      *
-     * @param  int|null  $entityId
      * @return array<int|string, string>
      */
     public static function cachedOptionsForEntity(?int $entityId): array

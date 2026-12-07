@@ -3,11 +3,13 @@
 namespace App\Filament\Resources\Entities\Schemas;
 
 use App\Models\Entity;
+use App\Models\User;
 use Filament\Infolists\Components\IconEntry;
 use Filament\Infolists\Components\ImageEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Illuminate\Support\Facades\Auth;
 
 class EntityInfolist
 {
@@ -48,6 +50,11 @@ class EntityInfolist
                             ->label('Registered Business Address')
                             ->columnSpan(2)
                             ->placeholder('—'),
+                        TextEntry::make('passkey')
+                            ->label('HR Admin Passkey')
+                            ->copyable()
+                            ->placeholder('Not set')
+                            ->visible(fn (): bool => Auth::user() instanceof User && Auth::user()->isSuperAdmin()),
                     ]),
 
                 Section::make('Statutory Registration (Masked)')

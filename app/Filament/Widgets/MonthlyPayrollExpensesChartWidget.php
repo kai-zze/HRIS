@@ -2,8 +2,14 @@
 
 namespace App\Filament\Widgets;
 
+use App\Enums\EntityCode;
+use App\Enums\RoleName;
 use App\Models\PayrollRun;
+use App\Models\User;
+use App\Services\EntityContextService;
+use Filament\Support\RawJs;
 use Filament\Widgets\ChartWidget;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 
 class MonthlyPayrollExpensesChartWidget extends ChartWidget
@@ -20,11 +26,29 @@ class MonthlyPayrollExpensesChartWidget extends ChartWidget
 
     protected ?string $pollingInterval = null;
 
+    public static function canView(): bool
+    {
+        $user = Auth::user();
+
+        return $user instanceof User && $user->hasAnyRole([
+            RoleName::SuperAdmin->value,
+            RoleName::HrAdmin->value,
+        ]);
+    }
+
     protected function getData(): array
     {
+        $entity = app(EntityContextService::class)->activeEntity();
+        $code = EntityCode::tryFrom((string) ($entity?->code ?? ''));
+        $palette = $code?->chartPalette() ?? ['#18181B', '#71717A', '#A1A1AA', '#D4D4D8'];
+        $cacheKey = 'hris.widget.payroll_chart.'.($code?->value ?? 'all');
+
+        $entityId = $entity?->id;
+
         /** @var array<string, mixed> */
-        return Cache::remember('hris.widget.payroll_chart', 120, function (): array {
+        return Cache::remember($cacheKey, 120, function () use ($entityId): array {
             $runs = PayrollRun::withoutGlobalScopes()
+                ->when($entityId, fn ($q) => $q->where('entity_id', $entityId))
                 ->whereIn('status', ['approved', 'locked'])
                 ->orderBy('cutoff_start', 'asc')
                 ->limit(6)
@@ -45,12 +69,12 @@ class MonthlyPayrollExpensesChartWidget extends ChartWidget
                     [
                         'label' => 'Total Gross Earnings (₱)',
                         'data' => $grossData,
-                        'backgroundColor' => '#18181B',
+                        'backgroundColor' => '#2563EB',
                     ],
                     [
                         'label' => 'Total Net Disbursed (₱)',
                         'data' => $netData,
-                        'backgroundColor' => '#71717A',
+                        'backgroundColor' => '#10B981',
                     ],
                 ],
                 'labels' => $labels,
@@ -61,5 +85,22 @@ class MonthlyPayrollExpensesChartWidget extends ChartWidget
     protected function getType(): string
     {
         return 'bar';
+    }
+
+    protected function getOptions(): RawJs
+    {
+        return RawJs::make(<<<'JS'
+        {
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        precision: 0,
+                        callback: (value) => '₱' + Number(value).toLocaleString(),
+                    },
+                },
+            },
+        }
+        JS);
     }
 }

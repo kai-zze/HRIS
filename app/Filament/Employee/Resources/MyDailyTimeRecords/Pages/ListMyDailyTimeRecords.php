@@ -3,26 +3,84 @@
 namespace App\Filament\Employee\Resources\MyDailyTimeRecords\Pages;
 
 use App\Filament\Employee\Resources\MyDailyTimeRecords\MyDailyTimeRecordResource;
+use Carbon\Carbon;
 use chillerlan\QRCode\QRCode;
 use Filament\Actions\Action;
-use Filament\Resources\Pages\Page;
+use Filament\Resources\Pages\ListRecords;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\Relation;
+use Livewire\Attributes\Url;
 
-class ListMyDailyTimeRecords extends Page
+class ListMyDailyTimeRecords extends ListRecords
 {
     protected static string $resource = MyDailyTimeRecordResource::class;
 
-    protected string $view = 'filament.pages.attendance-coming-soon';
+    protected static ?string $title = 'My DTR / Attendance';
 
-    protected static ?string $title = 'My DTR / Attendance (Coming Soon)';
+    protected string $view = 'filament.employee.resources.my-daily-time-records.pages.list-my-daily-time-records';
 
-    /**
-     * @return array<string, mixed>
-     */
-    protected function getViewData(): array
+    #[Url(as: 'date')]
+    public string $selectedDate = '';
+
+    public function mount(): void
     {
-        return [
-            'context' => 'portal',
-        ];
+        parent::mount();
+
+        $this->selectedDate = $this->selectedDate !== ''
+            ? $this->resolvedSelectedDate()->toDateString()
+            : Carbon::today()->toDateString();
+    }
+
+    public function goToToday(): void
+    {
+        $this->selectDate(Carbon::today());
+    }
+
+    public function goToYesterday(): void
+    {
+        $this->selectDate(Carbon::yesterday());
+    }
+
+    public function previousDay(): void
+    {
+        $this->selectDate($this->resolvedSelectedDate()->subDay());
+    }
+
+    public function nextDay(): void
+    {
+        $next = $this->resolvedSelectedDate()->addDay();
+
+        if ($next->lte(Carbon::today())) {
+            $this->selectDate($next);
+        }
+    }
+
+    public function updatedSelectedDate(): void
+    {
+        $this->selectedDate = $this->resolvedSelectedDate()->toDateString();
+
+        $this->flushCachedTableRecords();
+        $this->resetPage();
+    }
+
+    public function getSelectedDateLabelProperty(): string
+    {
+        $date = $this->resolvedSelectedDate();
+
+        return $date->isToday()
+            ? 'Today — '.$date->format('M d, Y')
+            : $date->format('l, M d, Y');
+    }
+
+    protected function getTableQuery(): Builder|Relation|null
+    {
+        $query = parent::getTableQuery();
+
+        if (! $query instanceof Builder) {
+            return $query;
+        }
+
+        return $query->whereDate('record_date', $this->resolvedSelectedDate());
     }
 
     protected function getHeaderActions(): array
@@ -34,6 +92,7 @@ class ListMyDailyTimeRecords extends Page
                 ->color('primary')
                 ->modalHeading('Employee Attendance QR ID Badge')
                 ->modalDescription('Present this QR code at any KM100 terminal or optical QR scanner station.')
+                ->modalWidth('md')
                 ->modalSubmitAction(false)
                 ->modalCancelActionLabel('Close')
                 ->modalContent(function () {
@@ -49,5 +108,24 @@ class ListMyDailyTimeRecords extends Page
                     ]);
                 }),
         ];
+    }
+
+    private function selectDate(Carbon $date): void
+    {
+        $this->selectedDate = $date->toDateString();
+
+        $this->flushCachedTableRecords();
+        $this->resetPage();
+    }
+
+    private function resolvedSelectedDate(): Carbon
+    {
+        try {
+            return $this->selectedDate !== ''
+                ? Carbon::parse($this->selectedDate)->startOfDay()
+                : Carbon::today();
+        } catch (\Throwable) {
+            return Carbon::today();
+        }
     }
 }

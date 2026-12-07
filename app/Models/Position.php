@@ -87,7 +87,6 @@ class Position extends Model
     /**
      * Get cached options filtered by entity.
      *
-     * @param  int|null  $entityId
      * @return array<int|string, string>
      */
     public static function cachedOptionsForEntity(?int $entityId): array
@@ -111,7 +110,6 @@ class Position extends Model
     /**
      * Get cached options filtered by department.
      *
-     * @param  int|null  $departmentId
      * @return array<int|string, string>
      */
     public static function cachedOptionsForDepartment(?int $departmentId): array

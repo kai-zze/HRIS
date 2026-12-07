@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\ThirteenthMonths;
 
+use App\Filament\Concerns\RestrictsToHrAndSuperAdmin;
 use App\Filament\Resources\ThirteenthMonths\Pages\ListThirteenthMonths;
 use App\Filament\Resources\ThirteenthMonths\Tables\ThirteenthMonthsTable;
 use App\Models\ThirteenthMonthRecord;
@@ -12,6 +13,7 @@ use UnitEnum;
 
 class ThirteenthMonthResource extends Resource
 {
+    use RestrictsToHrAndSuperAdmin;
     protected static ?string $model = ThirteenthMonthRecord::class;
 
     protected static string|array $routeMiddleware = [];

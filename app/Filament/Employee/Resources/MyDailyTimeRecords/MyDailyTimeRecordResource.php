@@ -17,23 +17,13 @@ class MyDailyTimeRecordResource extends Resource
 
     protected static string|array $routeMiddleware = [];
 
-    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-finger-print';
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-qr-code';
 
     protected static string|UnitEnum|null $navigationGroup = 'My Attendance & Leave';
 
     protected static ?string $navigationLabel = 'My DTR / Attendance';
 
     protected static ?int $navigationSort = 1;
-
-    public static function getNavigationBadge(): ?string
-    {
-        return 'Soon';
-    }
-
-    public static function getNavigationBadgeColor(): ?string
-    {
-        return 'warning';
-    }
 
     public static function getEloquentQuery(): Builder
     {

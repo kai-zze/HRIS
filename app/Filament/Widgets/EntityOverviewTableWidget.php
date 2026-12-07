@@ -13,9 +13,9 @@ use Illuminate\Support\Facades\Cache;
 
 class EntityOverviewTableWidget extends TableWidget
 {
-    protected static ?bool $isLazyLoaded = true;
+    protected static ?bool $isLazyLoaded = false;
 
-    protected static bool $isLazy = true;
+    protected static bool $isLazy = false;
 
     protected static ?int $sort = 2;
 
@@ -43,7 +43,7 @@ class EntityOverviewTableWidget extends TableWidget
 
             return $query->get([
                 'id', 'code', 'name', 'short_name', 'is_active',
-                'departments_count', 'positions_count', 'employees_count', 'total_accounts'
+                'departments_count', 'positions_count', 'employees_count', 'total_accounts',
             ])->toArray();
         });
 

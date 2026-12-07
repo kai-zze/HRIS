@@ -12,19 +12,19 @@ return new class extends Migration
         Schema::table('employees', function (Blueprint $table) {
             // Covering index for list view: entity + status + name sorting
             $table->index(['entity_id', 'employment_status', 'last_name', 'first_name'], 'emp_entity_status_name_idx_v3');
-            
+
             // Supervisor hierarchy queries
             $table->index(['supervisor_id', 'entity_id'], 'emp_supervisor_entity_idx_v3');
-            
+
             // Email lookup (login, profile matching)
             $table->index('email', 'emp_email_idx_v3');
-            
+
             // Date hired range queries (tenure, probation tracking)
             $table->index(['entity_id', 'date_hired'], 'emp_entity_hired_idx_v3');
-            
+
             // Department + position for org chart
             $table->index(['entity_id', 'department_id', 'position_id'], 'emp_entity_dept_pos_idx_v3');
-            
+
             // Soft delete filter performance
             $table->index(['deleted_at', 'entity_id'], 'emp_deleted_entity_idx_v3');
         });

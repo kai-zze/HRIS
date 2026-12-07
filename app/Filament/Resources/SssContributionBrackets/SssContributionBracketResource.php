@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\SssContributionBrackets;
 
+use App\Filament\Concerns\RestrictsToHrAndSuperAdmin;
 use App\Filament\Resources\SssContributionBrackets\Pages\CreateSssContributionBracket;
 use App\Filament\Resources\SssContributionBrackets\Pages\EditSssContributionBracket;
 use App\Filament\Resources\SssContributionBrackets\Pages\ListSssContributionBrackets;
@@ -16,6 +17,8 @@ use UnitEnum;
 
 class SssContributionBracketResource extends Resource
 {
+    use RestrictsToHrAndSuperAdmin;
+
     protected static ?string $model = SssContributionBracket::class;
 
     protected static bool $shouldRegisterNavigation = false;

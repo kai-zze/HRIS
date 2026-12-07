@@ -2,6 +2,7 @@
 
 namespace App\Filament\Widgets;
 
+use App\Enums\EntityCode;
 use App\Models\Employee;
 use App\Models\Entity;
 use Filament\Widgets\ChartWidget;
@@ -35,10 +36,12 @@ class HeadcountDistributionChartWidget extends ChartWidget
             $entities = Entity::all(['id', 'short_name', 'code']);
             $labels = [];
             $data = [];
+            $colors = [];
 
             foreach ($entities as $entity) {
                 $labels[] = $entity->short_name ?: $entity->code;
                 $data[] = (int) ($counts[$entity->id] ?? 0);
+                $colors[] = EntityCode::tryFrom((string) $entity->code)?->brandHex() ?? '#52525B';
             }
 
             return [
@@ -46,13 +49,7 @@ class HeadcountDistributionChartWidget extends ChartWidget
                     [
                         'label' => 'Active Employees',
                         'data' => $data,
-                        'backgroundColor' => [
-                            '#18181B', // Zinc 900
-                            '#3F3F46', // Zinc 700
-                            '#71717A', // Zinc 500
-                            '#A1A1AA', // Zinc 400
-                            '#D4D4D8', // Zinc 300
-                        ],
+                        'backgroundColor' => $colors,
                     ],
                 ],
                 'labels' => $labels,

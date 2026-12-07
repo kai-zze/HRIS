@@ -9,6 +9,7 @@ use App\Models\Holiday;
 use App\Models\LeaveCredit;
 use App\Models\LeaveRequest;
 use App\Models\LeaveType;
+use App\Models\WorkSchedule;
 use App\Services\AttendanceService;
 use App\Services\LeaveBalanceService;
 use Database\Seeders\DatabaseSeeder;
@@ -34,6 +35,19 @@ class Phase3TimeAttendanceLeaveTest extends TestCase
         $this->seed(DatabaseSeeder::class);
 
         $employee = Employee::withoutGlobalScopes()->firstOrFail();
+        $schedule = WorkSchedule::withoutGlobalScopes()->create([
+            'entity_id' => $employee->entity_id,
+            'name' => 'Test 8-5 Shift',
+            'time_in' => '08:00:00',
+            'time_out' => '17:00:00',
+            'working_days' => ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
+            'grace_period_minutes' => 15,
+            'break_minutes' => 60,
+            'is_default' => false,
+        ]);
+        $employee->update(['work_schedule_id' => $schedule->id]);
+        $employee->refresh();
+
         $service = app(AttendanceService::class);
 
         // 8:30 AM arrival (sched is 8:00 AM + 15m grace period) = 30 min late

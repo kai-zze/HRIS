@@ -4,6 +4,7 @@ namespace App\Filament\Resources\LeaveRequests\Tables;
 
 use App\Enums\RequestStatus;
 use App\Models\LeaveRequest;
+use App\Services\EntityContextService;
 use App\Services\LeaveBalanceService;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
@@ -20,7 +21,10 @@ class LeaveRequestsTable
         return $table
             ->columns([
                 TextColumn::make('employee.full_name')->label('Employee')->searchable()->sortable()->weight('bold'),
-                TextColumn::make('employee.entity.short_name')->label('Entity')->sortable(),
+                TextColumn::make('employee.entity.short_name')
+                    ->label('Entity')
+                    ->sortable()
+                    ->visible(fn (): bool => ! app(EntityContextService::class)->isScopedToSingleEntity()),
                 TextColumn::make('leaveType.name')->label('Leave Type'),
                 TextColumn::make('start_date')->label('From')->date('M d, Y')->sortable(),
                 TextColumn::make('end_date')->label('To')->date('M d, Y')->sortable(),
@@ -34,9 +38,7 @@ class LeaveRequestsTable
                 TextColumn::make('reason')->label('Reason')->limit(30),
             ])
             ->defaultSort('start_date', 'desc')
-            ->deferLoading()
             ->paginated([25, 50, 100])
-            ->poll('30s')
             ->filters([
                 SelectFilter::make('status')->options(RequestStatus::class),
             ])

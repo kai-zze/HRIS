@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\PerformanceEvaluations;
 
+use App\Enums\RoleName;
 use App\Filament\Resources\PerformanceEvaluations\Pages\CreatePerformanceEvaluation;
 use App\Filament\Resources\PerformanceEvaluations\Pages\EditPerformanceEvaluation;
 use App\Filament\Resources\PerformanceEvaluations\Pages\ListPerformanceEvaluations;
@@ -13,6 +14,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Auth;
 use UnitEnum;
 
 class PerformanceEvaluationResource extends Resource
@@ -26,6 +28,17 @@ class PerformanceEvaluationResource extends Resource
     protected static string|UnitEnum|null $navigationGroup = 'Performance & Talent';
 
     protected static ?int $navigationSort = 1;
+
+    public static function canAccess(): bool
+    {
+        $user = Auth::user();
+
+        return $user?->hasAnyRole([
+            RoleName::SuperAdmin->value,
+            RoleName::HrAdmin->value,
+            RoleName::Manager->value,
+        ]) ?? false;
+    }
 
     public static function getEloquentQuery(): Builder
     {

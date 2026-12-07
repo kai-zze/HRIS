@@ -12,9 +12,9 @@ use Illuminate\Support\Facades\Cache;
 
 class DocumentExpiryWidget extends TableWidget
 {
-    protected static ?bool $isLazyLoaded = true;
+    protected static ?bool $isLazyLoaded = false;
 
-    protected static bool $isLazy = true;
+    protected static bool $isLazy = false;
 
     protected static ?int $sort = 3;
 

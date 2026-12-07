@@ -4,6 +4,7 @@ namespace App\Filament\Resources\PayrollRuns\Tables;
 
 use App\Models\PayrollRun;
 use App\Services\BankExportService;
+use App\Services\EntityContextService;
 use App\Services\PayrollComputationService;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -23,7 +24,8 @@ class PayrollRunsTable
             ->columns([
                 TextColumn::make('entity.short_name')
                     ->label('Entity')
-                    ->sortable(),
+                    ->sortable()
+                    ->visible(fn (): bool => ! app(EntityContextService::class)->isScopedToSingleEntity()),
                 TextColumn::make('name')
                     ->label('Run Name')
                     ->searchable()
@@ -160,7 +162,6 @@ class PayrollRunsTable
                 ]),
             ])
             ->defaultSort('cutoff_start', 'desc')
-            ->deferLoading()
             ->paginated([25, 50, 100]);
     }
 }

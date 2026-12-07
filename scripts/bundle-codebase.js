@@ -73,42 +73,41 @@ export function bundleCodebase() {
     scan(rootDir);
     allFiles.sort((a, b) => a.relPath.localeCompare(b.relPath));
 
-    const outStream = fs.createWriteStream(outputFile, { encoding: 'utf8' });
-    outStream.write('================================================================================\n');
-    outStream.write('KM100 HRIS - FULL APPLICATION CODEBASE\n');
-    outStream.write(`Generated: ${new Date().toISOString().replace('T', ' ').substring(0, 19)}\n`);
-    outStream.write('Stack: Laravel 13 + PHP 8.3/8.5 + Filament 5 + Tailwind CSS v4\n');
-    outStream.write('================================================================================\n\n');
-
-    outStream.write(`TABLE OF CONTENTS (${allFiles.length} files)\n`);
-    outStream.write('--------------------------------------------------------------------------------\n');
-    for (const file of allFiles) {
-        outStream.write(` - ${file.relPath}\n`);
-    }
-    outStream.write('================================================================================\n\n');
+    const chunks = [
+        '================================================================================\n',
+        'KM100 HRIS - FULL APPLICATION CODEBASE\n',
+        `Generated: ${new Date().toISOString().replace('T', ' ').substring(0, 19)}\n`,
+        'Stack: Laravel 13 + PHP 8.3/8.5 + Filament 5 + Tailwind CSS v4\n',
+        '================================================================================\n\n',
+        `TABLE OF CONTENTS (${allFiles.length} files)\n`,
+        '--------------------------------------------------------------------------------\n',
+        ...allFiles.map((file) => ` - ${file.relPath}\n`),
+        '================================================================================\n\n',
+    ];
 
     for (const file of allFiles) {
-        outStream.write('--------------------------------------------------------------------------------\n');
-        outStream.write(`FILE: ${file.relPath}\n`);
-        outStream.write('--------------------------------------------------------------------------------\n');
+        chunks.push(
+            '--------------------------------------------------------------------------------\n',
+            `FILE: ${file.relPath}\n`,
+            '--------------------------------------------------------------------------------\n',
+        );
         try {
-            const content = fs.readFileSync(file.fullPath, 'utf8');
-            outStream.write(content);
-            outStream.write('\n\n');
+            chunks.push(fs.readFileSync(file.fullPath, 'utf8'), '\n\n');
         } catch {
-            outStream.write('[Error reading file]\n\n');
+            chunks.push('[Error reading file]\n\n');
         }
     }
 
-    outStream.end();
-    return new Promise((resolve) => {
-        outStream.on('finish', () => {
-            const duration = Date.now() - startTime;
-            const sizeMb = (fs.statSync(outputFile).size / (1024 * 1024)).toFixed(2);
-            console.log(`[codebase.txt] Updated ${allFiles.length} files (${sizeMb} MB) in ${duration}ms`);
-            resolve({ count: allFiles.length, sizeMb, duration });
-        });
-    });
+    try {
+        fs.writeFileSync(outputFile, chunks.join(''), 'utf8');
+        const duration = Date.now() - startTime;
+        const sizeMb = (fs.statSync(outputFile).size / (1024 * 1024)).toFixed(2);
+        console.log(`[codebase.txt] Updated ${allFiles.length} files (${sizeMb} MB) in ${duration}ms`);
+        return { count: allFiles.length, sizeMb, duration };
+    } catch {
+        console.log('[codebase.txt] Skipped - file locked by OneDrive');
+        return { count: 0, sizeMb: 0, duration: 0 };
+    }
 }
 
 // If executed directly:

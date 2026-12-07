@@ -14,18 +14,20 @@
                         </p>
                     </div>
                 </div>
-                <div class="flex items-center gap-3">
-                    <label class="text-xs font-semibold text-zinc-600 dark:text-zinc-400">Filter Entity:</label>
-                    <select
-                        wire:model.live="selectedEntityId"
-                        class="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs text-zinc-800 focus:border-zinc-500 focus:ring-zinc-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
-                    >
-                        <option value="">All Operating Entities</option>
-                        @foreach(\App\Models\Entity::cachedActiveRows() as $ent)
-                            <option value="{{ $ent['id'] }}">{{ $ent['short_name'] }} — {{ $ent['code'] }}</option>
-                        @endforeach
-                    </select>
-                </div>
+                @if($canFilterEntities)
+                    <div class="flex items-center gap-3">
+                        <label class="text-xs font-semibold text-zinc-600 dark:text-zinc-400">Filter Entity:</label>
+                        <select
+                            wire:model.live="selectedEntityId"
+                            class="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs text-zinc-800 focus:border-zinc-500 focus:ring-zinc-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                        >
+                            <option value="">All Operating Entities</option>
+                            @foreach(\App\Models\Entity::cachedActiveRows() as $ent)
+                                <option value="{{ $ent['id'] }}">{{ $ent['short_name'] }} — {{ $ent['code'] }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                @endif
             </div>
         </div>
 
@@ -46,13 +48,30 @@
                         Comprehensive employee roster broken down by entity, department, position, regularization status, civil status, and salary rates.
                     </p>
                 </div>
-                <button
-                    wire:click="downloadHeadcountReport"
-                    class="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-white px-4 py-2.5 text-xs font-semibold transition shadow-sm"
-                >
-                    <x-heroicon-o-arrow-down-tray class="h-4 w-4" />
-                    <span>Download Headcount CSV</span>
-                </button>
+                <div class="grid grid-cols-3 gap-2">
+                    <button
+                        wire:click="downloadHeadcountReport('xlsx')"
+                        style="background-color: var(--km-brand, #18181b);"
+                        class="inline-flex items-center justify-center gap-1.5 rounded-lg hover:opacity-90 text-white px-3 py-2 text-xs font-semibold transition shadow-sm"
+                    >
+                        <x-heroicon-o-table-cells class="h-4 w-4" />
+                        <span>Excel</span>
+                    </button>
+                    <button
+                        wire:click="downloadHeadcountReport('pdf')"
+                        class="inline-flex items-center justify-center gap-1.5 rounded-lg border border-zinc-300 bg-white hover:bg-zinc-50 text-zinc-800 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 px-3 py-2 text-xs font-semibold transition"
+                    >
+                        <x-heroicon-o-document-text class="h-4 w-4" />
+                        <span>PDF</span>
+                    </button>
+                    <button
+                        wire:click="downloadHeadcountReport('csv')"
+                        class="inline-flex items-center justify-center gap-1.5 rounded-lg border border-zinc-300 bg-white hover:bg-zinc-50 text-zinc-800 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 px-3 py-2 text-xs font-semibold transition"
+                    >
+                        <x-heroicon-o-arrow-down-tray class="h-4 w-4" />
+                        <span>CSV</span>
+                    </button>
+                </div>
             </div>
 
             {{-- 2. Attendance & Tardiness --}}
@@ -87,13 +106,30 @@
                         </div>
                     </div>
                 </div>
-                <button
-                    wire:click="downloadAttendanceReport"
-                    class="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-white px-4 py-2.5 text-xs font-semibold transition shadow-sm"
-                >
-                    <x-heroicon-o-arrow-down-tray class="h-4 w-4" />
-                    <span>Download Attendance CSV</span>
-                </button>
+                <div class="grid grid-cols-3 gap-2">
+                    <button
+                        wire:click="downloadAttendanceReport('xlsx')"
+                        style="background-color: var(--km-brand, #18181b);"
+                        class="inline-flex items-center justify-center gap-1.5 rounded-lg hover:opacity-90 text-white px-3 py-2 text-xs font-semibold transition shadow-sm"
+                    >
+                        <x-heroicon-o-table-cells class="h-4 w-4" />
+                        <span>Excel</span>
+                    </button>
+                    <button
+                        wire:click="downloadAttendanceReport('pdf')"
+                        class="inline-flex items-center justify-center gap-1.5 rounded-lg border border-zinc-300 bg-white hover:bg-zinc-50 text-zinc-800 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 px-3 py-2 text-xs font-semibold transition"
+                    >
+                        <x-heroicon-o-document-text class="h-4 w-4" />
+                        <span>PDF</span>
+                    </button>
+                    <button
+                        wire:click="downloadAttendanceReport('csv')"
+                        class="inline-flex items-center justify-center gap-1.5 rounded-lg border border-zinc-300 bg-white hover:bg-zinc-50 text-zinc-800 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 px-3 py-2 text-xs font-semibold transition"
+                    >
+                        <x-heroicon-o-arrow-down-tray class="h-4 w-4" />
+                        <span>CSV</span>
+                    </button>
+                </div>
             </div>
 
             {{-- 3. Statutory Remittance --}}
@@ -119,24 +155,42 @@
                             />
                         </div>
                         <div>
-                            <label class="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1">Month (1-12):</label>
-                            <input
-                                type="number"
-                                min="1"
-                                max="12"
+                            <label class="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1">Month:</label>
+                            <select
                                 wire:model="statutoryMonth"
-                                class="w-full rounded-lg border border-zinc-300 px-2.5 py-1.5 text-xs dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
-                            />
+                                class="w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 text-xs text-zinc-800 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                            >
+                                @foreach(range(1, 12) as $m)
+                                    <option value="{{ $m }}">{{ date('F', mktime(0, 0, 0, $m, 1)) }}</option>
+                                @endforeach
+                            </select>
                         </div>
                     </div>
                 </div>
-                <button
-                    wire:click="downloadStatutoryReport"
-                    class="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-white px-4 py-2.5 text-xs font-semibold transition shadow-sm"
-                >
-                    <x-heroicon-o-arrow-down-tray class="h-4 w-4" />
-                    <span>Download Remittance CSV</span>
-                </button>
+                <div class="grid grid-cols-3 gap-2">
+                    <button
+                        wire:click="downloadStatutoryReport('xlsx')"
+                        style="background-color: var(--km-brand, #18181b);"
+                        class="inline-flex items-center justify-center gap-1.5 rounded-lg hover:opacity-90 text-white px-3 py-2 text-xs font-semibold transition shadow-sm"
+                    >
+                        <x-heroicon-o-table-cells class="h-4 w-4" />
+                        <span>Excel</span>
+                    </button>
+                    <button
+                        wire:click="downloadStatutoryReport('pdf')"
+                        class="inline-flex items-center justify-center gap-1.5 rounded-lg border border-zinc-300 bg-white hover:bg-zinc-50 text-zinc-800 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 px-3 py-2 text-xs font-semibold transition"
+                    >
+                        <x-heroicon-o-document-text class="h-4 w-4" />
+                        <span>PDF</span>
+                    </button>
+                    <button
+                        wire:click="downloadStatutoryReport('csv')"
+                        class="inline-flex items-center justify-center gap-1.5 rounded-lg border border-zinc-300 bg-white hover:bg-zinc-50 text-zinc-800 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 px-3 py-2 text-xs font-semibold transition"
+                    >
+                        <x-heroicon-o-arrow-down-tray class="h-4 w-4" />
+                        <span>CSV</span>
+                    </button>
+                </div>
             </div>
 
             {{-- 4. Leave Utilization & Forfeiture --}}
@@ -149,17 +203,45 @@
                         </div>
                         <span class="text-xs text-zinc-400 font-medium">Year-End Audit</span>
                     </div>
-                    <p class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed mb-6">
+                    <p class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed mb-4">
                         Annual leave reconciliation showing allocated credits, approved days taken, pending requests, and balances available for conversion or forfeiture.
                     </p>
+                    <div class="mb-6">
+                        <label class="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1">Audit Year:</label>
+                        <select
+                            wire:model="leaveYear"
+                            class="w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 text-xs text-zinc-800 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                        >
+                            @for($y = (int) date('Y'); $y >= (int) date('Y') - 3; $y--)
+                                <option value="{{ $y }}">{{ $y }}</option>
+                            @endfor
+                        </select>
+                    </div>
                 </div>
-                <button
-                    wire:click="downloadLeaveUtilizationReport"
-                    class="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-white px-4 py-2.5 text-xs font-semibold transition shadow-sm"
-                >
-                    <x-heroicon-o-arrow-down-tray class="h-4 w-4" />
-                    <span>Download Leave Utilization CSV</span>
-                </button>
+                <div class="grid grid-cols-3 gap-2">
+                    <button
+                        wire:click="downloadLeaveUtilizationReport('xlsx')"
+                        style="background-color: var(--km-brand, #18181b);"
+                        class="inline-flex items-center justify-center gap-1.5 rounded-lg hover:opacity-90 text-white px-3 py-2 text-xs font-semibold transition shadow-sm"
+                    >
+                        <x-heroicon-o-table-cells class="h-4 w-4" />
+                        <span>Excel</span>
+                    </button>
+                    <button
+                        wire:click="downloadLeaveUtilizationReport('pdf')"
+                        class="inline-flex items-center justify-center gap-1.5 rounded-lg border border-zinc-300 bg-white hover:bg-zinc-50 text-zinc-800 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 px-3 py-2 text-xs font-semibold transition"
+                    >
+                        <x-heroicon-o-document-text class="h-4 w-4" />
+                        <span>PDF</span>
+                    </button>
+                    <button
+                        wire:click="downloadLeaveUtilizationReport('csv')"
+                        class="inline-flex items-center justify-center gap-1.5 rounded-lg border border-zinc-300 bg-white hover:bg-zinc-50 text-zinc-800 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 px-3 py-2 text-xs font-semibold transition"
+                    >
+                        <x-heroicon-o-arrow-down-tray class="h-4 w-4" />
+                        <span>CSV</span>
+                    </button>
+                </div>
             </div>
 
         </div>

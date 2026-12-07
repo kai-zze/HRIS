@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\LeaveRequests;
 
+use App\Enums\RoleName;
 use App\Filament\Resources\LeaveRequests\Pages\CreateLeaveRequest;
 use App\Filament\Resources\LeaveRequests\Pages\EditLeaveRequest;
 use App\Filament\Resources\LeaveRequests\Pages\ListLeaveRequests;
@@ -28,6 +29,17 @@ class LeaveRequestResource extends Resource
     protected static string|UnitEnum|null $navigationGroup = 'Time & Leave';
 
     protected static ?int $navigationSort = 3;
+
+    public static function canAccess(): bool
+    {
+        $user = Auth::user();
+
+        return $user?->hasAnyRole([
+            RoleName::SuperAdmin->value,
+            RoleName::HrAdmin->value,
+            RoleName::Manager->value,
+        ]) ?? false;
+    }
 
     public static function getEloquentQuery(): Builder
     {

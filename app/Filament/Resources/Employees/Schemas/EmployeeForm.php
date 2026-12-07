@@ -46,18 +46,20 @@ class EmployeeForm
                                         TextInput::make('employee_number')
                                             ->label('Employee ID Number')
                                             ->required()
+                                            ->unique(Employee::class, 'employee_number', ignoreRecord: true)
                                             ->disabled()
                                             ->dehydrated()
                                             ->default(function () {
-                                                $activeId = app(EntityContextService::class)->activeEntityId() ?? 1;
+                                                $activeId = app(EntityContextService::class)->activeEntityId();
 
-                                                return Employee::generateEmployeeNumber($activeId);
+                                                return $activeId ? Employee::generateEmployeeNumber($activeId) : null;
                                             })
                                             ->extraInputAttributes(['class' => 'font-mono font-bold']),
                                         Select::make('entity_id')
                                             ->label('Entity')
                                             ->options(fn () => Entity::query()->pluck('short_name', 'id'))
-                                            ->default(fn () => Auth::user()?->entity_id ?? app(EntityContextService::class)->activeEntityId() ?? 1)
+                                            ->default(fn () => Auth::user()?->entity_id ?? app(EntityContextService::class)->activeEntityId())
+                                            ->placeholder('Select company')
                                             ->disabled(fn () => Auth::user() instanceof User && ! Auth::user()->isSuperAdmin())
                                             ->dehydrated()
                                             ->required()
@@ -71,6 +73,8 @@ class EmployeeForm
                                             }),
                                         FileUpload::make('photo_path')
                                             ->label('201 Photo')
+                                            ->disk('public')
+                                            ->visibility('public')
                                             ->avatar()
                                             ->image()
                                             ->directory('employee-photos'),
@@ -86,7 +90,10 @@ class EmployeeForm
                                             ->options(CivilStatus::class)
                                             ->required(),
                                         TextInput::make('contact_number')->tel()->maxLength(50),
-                                        TextInput::make('email')->email()->maxLength(150),
+                                        TextInput::make('email')
+                                            ->email()
+                                            ->unique(Employee::class, 'email', ignoreRecord: true)
+                                            ->maxLength(150),
                                         Textarea::make('residential_address')->rows(2)->columnSpan(2),
                                         Textarea::make('permanent_address')->rows(2)->columnSpanFull(),
                                     ]),
@@ -114,11 +121,12 @@ class EmployeeForm
                                                 ->when($get('department_id'), fn ($q, $dept) => $q->where('department_id', $dept))
                                                 ->pluck('title', 'id'))
                                             ->searchable()
-                                            ->required(),
+                                            ->placeholder('Optional — select position'),
                                         Select::make('supervisor_id')
                                             ->label('Immediate Supervisor')
-                                            ->options(fn (Get $get) => Employee::withoutGlobalScopes()
+                                            ->options(fn (Get $get, ?Employee $record) => Employee::withoutGlobalScopes()
                                                 ->where('entity_id', $get('entity_id'))
+                                                ->when($record, fn ($q) => $q->whereKeyNot($record->id))
                                                 ->get()
                                                 ->pluck('full_name', 'id'))
                                             ->searchable(),
@@ -126,7 +134,10 @@ class EmployeeForm
                                             ->options(EmploymentStatus::class)
                                             ->default(EmploymentStatus::Probationary)
                                             ->required(),
-                                        DatePicker::make('date_hired')->required()->native(false),
+                                        DatePicker::make('date_hired')
+                                            ->default(now())
+                                            ->required()
+                                            ->native(false),
                                         DatePicker::make('regularization_date')->native(false),
                                         TextInput::make('work_schedule')
                                             ->default('Monday - Friday (8:00 AM - 5:00 PM)')

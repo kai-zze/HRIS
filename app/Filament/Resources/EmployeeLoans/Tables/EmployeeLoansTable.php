@@ -21,7 +21,9 @@ class EmployeeLoansTable
                     ->weight('bold'),
                 TextColumn::make('employee.last_name')
                     ->label('Employee')
-                    ->state(fn (EmployeeLoan $record) => "{$record->employee->last_name}, {$record->employee->first_name}")
+                    ->state(fn (EmployeeLoan $record): string => $record->employee
+                        ? "{$record->employee->last_name}, {$record->employee->first_name}"
+                        : '—')
                     ->searchable(),
                 TextColumn::make('loan_type')
                     ->label('Loan Type')

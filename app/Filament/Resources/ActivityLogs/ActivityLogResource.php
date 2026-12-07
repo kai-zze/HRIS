@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\ActivityLogs;
 
+use App\Filament\Concerns\RestrictsToHrAndSuperAdmin;
 use App\Filament\Resources\ActivityLogs\Pages\ListActivityLogs;
 use App\Filament\Resources\ActivityLogs\Tables\ActivityLogsTable;
 use BackedEnum;
@@ -13,6 +14,7 @@ use UnitEnum;
 
 class ActivityLogResource extends Resource
 {
+    use RestrictsToHrAndSuperAdmin;
     protected static ?string $model = Activity::class;
 
     protected static string|array $routeMiddleware = [];

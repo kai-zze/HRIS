@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\LeaveTypes;
 
+use App\Filament\Concerns\RestrictsToHrAndSuperAdmin;
 use App\Filament\Resources\LeaveTypes\Pages\CreateLeaveType;
 use App\Filament\Resources\LeaveTypes\Pages\EditLeaveType;
 use App\Filament\Resources\LeaveTypes\Pages\ListLeaveTypes;
@@ -23,6 +24,7 @@ use UnitEnum;
 
 class LeaveTypeResource extends Resource
 {
+    use RestrictsToHrAndSuperAdmin;
     protected static ?string $model = LeaveType::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTag;

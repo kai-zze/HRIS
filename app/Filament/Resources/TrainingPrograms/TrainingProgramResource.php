@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\TrainingPrograms;
 
+use App\Filament\Concerns\RestrictsToHrAndSuperAdmin;
 use App\Filament\Resources\TrainingPrograms\Pages\CreateTrainingProgram;
 use App\Filament\Resources\TrainingPrograms\Pages\EditTrainingProgram;
 use App\Filament\Resources\TrainingPrograms\Pages\ListTrainingPrograms;
@@ -17,6 +18,8 @@ use UnitEnum;
 
 class TrainingProgramResource extends Resource
 {
+    use RestrictsToHrAndSuperAdmin;
+
     protected static ?string $model = TrainingProgram::class;
 
     protected static string|array $routeMiddleware = [];

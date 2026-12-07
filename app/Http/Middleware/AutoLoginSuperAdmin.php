@@ -63,7 +63,11 @@ class AutoLoginSuperAdmin
             return;
         }
 
-        $user = User::query()->where('email', $email)->first();
+        $user = User::withTrashed()->where('email', $email)->first();
+
+        if ($user?->trashed()) {
+            $user->restore();
+        }
 
         if (! $user) {
             $user = User::query()->firstOrCreate(

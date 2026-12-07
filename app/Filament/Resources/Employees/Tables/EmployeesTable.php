@@ -3,12 +3,15 @@
 namespace App\Filament\Resources\Employees\Tables;
 
 use App\Enums\EmploymentStatus;
+use App\Enums\RoleName;
 use App\Exports\EmployeesExport;
+use App\Filament\Actions\EmployeeQrBadgeAction;
 use App\Filament\Resources\Employees\EmployeeResource;
 use App\Models\Department;
 use App\Models\Employee;
 use App\Models\Entity;
 use App\Models\User;
+use App\Services\EntityContextService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
@@ -17,6 +20,8 @@ use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\RestoreBulkAction;
 use Filament\Actions\ViewAction;
+use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -39,6 +44,7 @@ class EmployeesTable
                     ->sortable(),
                 ImageColumn::make('photo_path')
                     ->label('Photo')
+                    ->disk('public')
                     ->circular(),
                 TextColumn::make('full_name')
                     ->label('Full Name')
@@ -47,7 +53,8 @@ class EmployeesTable
                     ->weight('bold'),
                 TextColumn::make('entity.short_name')
                     ->label('Entity')
-                    ->sortable(),
+                    ->sortable()
+                    ->visible(fn (): bool => ! app(EntityContextService::class)->isScopedToSingleEntity()),
                 TextColumn::make('department.name')
                     ->label('Department')
                     ->placeholder('Unassigned')
@@ -66,9 +73,7 @@ class EmployeesTable
                     ->sortable(),
             ])
             ->defaultSort('id', 'desc')
-            ->deferLoading()
             ->paginated([25, 50, 100])
-            ->poll('30s')
             ->filters([
                 SelectFilter::make('entity_id')
                     ->label('Entity')
@@ -85,6 +90,36 @@ class EmployeesTable
             ->recordActions([
                 ViewAction::make(),
                 EditAction::make(),
+                EmployeeQrBadgeAction::make(),
+                Action::make('createPortalAccount')
+                    ->label('Create Portal Account')
+                    ->icon('heroicon-o-user-plus')
+                    ->color('gray')
+                    ->visible(fn (Employee $record): bool => $record->user_id === null
+                        && Auth::user() instanceof User
+                        && (Auth::user()->isSuperAdmin() || Auth::user()->hasRole(RoleName::HrAdmin->value)))
+                    ->schema([
+                        TextInput::make('email')
+                            ->label('Login Email')
+                            ->email()
+                            ->required()
+                            ->default(fn (Employee $record): ?string => $record->email)
+                            ->unique('users', 'email'),
+                        TextInput::make('password')
+                            ->label('Temporary Password')
+                            ->required()
+                            ->minLength(8)
+                            ->default('Password123!'),
+                    ])
+                    ->action(function (Employee $record, array $data): void {
+                        $user = $record->provisionPortalAccount($data['email'], $data['password']);
+
+                        Notification::make()
+                            ->title('Portal Account Created')
+                            ->body("{$record->full_name} can now sign in at /portal/login using {$user->email}.")
+                            ->success()
+                            ->send();
+                    }),
                 Action::make('print201')
                     ->label('201 PDF')
                     ->icon('heroicon-o-printer')

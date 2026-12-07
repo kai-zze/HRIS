@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\DisciplinaryRecords;
 
+use App\Filament\Concerns\RestrictsToHrAndSuperAdmin;
 use App\Filament\Resources\DisciplinaryRecords\Pages\CreateDisciplinaryRecord;
 use App\Filament\Resources\DisciplinaryRecords\Pages\EditDisciplinaryRecord;
 use App\Filament\Resources\DisciplinaryRecords\Pages\ListDisciplinaryRecords;
@@ -16,6 +17,8 @@ use UnitEnum;
 
 class DisciplinaryRecordResource extends Resource
 {
+    use RestrictsToHrAndSuperAdmin;
+
     protected static ?string $model = DisciplinaryRecord::class;
 
     protected static string|array $routeMiddleware = [];
