@@ -68,11 +68,11 @@
                     </x-filament::button>
                     <x-filament::button
                         tag="a"
-                        href="{{ \App\Filament\Resources\OvertimeRequests\OvertimeRequestResource::getUrl('index') }}"
+                        href="{{ \App\Filament\Pages\Attendance::getUrl() }}"
                         color="gray"
-                        icon="heroicon-o-clock"
+                        icon="heroicon-o-qr-code"
                     >
-                        View Overtime Requests
+                        Open QR Scanner
                     </x-filament::button>
                 </div>
             @else

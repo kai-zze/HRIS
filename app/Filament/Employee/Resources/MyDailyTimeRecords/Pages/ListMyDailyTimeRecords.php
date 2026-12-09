@@ -100,7 +100,7 @@ class ListMyDailyTimeRecords extends ListRecords
                     if (! $employee) {
                         return view('filament.components.empty-qr');
                     }
-                    $qrCode = (new QRCode)->render($employee->employee_number);
+                    $qrCode = (new QRCode)->render($employee->getQrPayload());
 
                     return view('filament.components.employee-attendance-qr', [
                         'employee' => $employee,

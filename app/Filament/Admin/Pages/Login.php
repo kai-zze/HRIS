@@ -2,33 +2,20 @@
 
 namespace App\Filament\Admin\Pages;
 
+use App\Filament\Auth\HrisLogin;
 use App\Models\User;
 use Filament\Auth\Http\Responses\Contracts\LoginResponse;
-use Filament\Auth\Pages\Login as BaseLogin;
 use Filament\Facades\Filament;
 use Filament\Notifications\Notification;
-use Filament\Support\Components\Attributes\Unexposed;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\HtmlString;
 use Illuminate\Validation\ValidationException;
 
-class Login extends BaseLogin
+class Login extends HrisLogin
 {
-    #[Unexposed]
-    public function hasLogo(): bool
-    {
-        return false;
-    }
-
-    public function getHeading(): string|Htmlable
-    {
-        return 'Welcome back';
-    }
-
     public function getSubheading(): string|Htmlable|null
     {
-        return 'Sign in to the HR & Admin workspace to manage employees, attendance, and payroll.';
+        return 'Enter your credentials to access the HR & Admin workspace.';
     }
 
     public function authenticate(): ?LoginResponse
@@ -38,6 +25,16 @@ class Login extends BaseLogin
         } catch (ValidationException $e) {
             $data = $this->form->getState();
             $user = User::query()->where('email', $data['email'] ?? '')->first();
+
+            if (
+                $user instanceof User
+                && ! $user->is_active
+                && Hash::check((string) ($data['password'] ?? ''), (string) $user->password)
+            ) {
+                throw ValidationException::withMessages([
+                    'data.email' => 'Your account has been deactivated or locked. Please contact your Super Admin.',
+                ]);
+            }
 
             if (
                 $user instanceof User

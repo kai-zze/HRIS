@@ -51,8 +51,7 @@
                 <div class="grid grid-cols-3 gap-2">
                     <button
                         wire:click="downloadHeadcountReport('xlsx')"
-                        style="background-color: var(--km-brand, #18181b);"
-                        class="inline-flex items-center justify-center gap-1.5 rounded-lg hover:opacity-90 text-white px-3 py-2 text-xs font-semibold transition shadow-sm"
+                        class="km-brand-btn inline-flex items-center justify-center gap-1.5 rounded-lg hover:opacity-90 text-white px-3 py-2 text-xs font-semibold transition shadow-sm"
                     >
                         <x-heroicon-o-table-cells class="h-4 w-4" />
                         <span>Excel</span>
@@ -109,8 +108,7 @@
                 <div class="grid grid-cols-3 gap-2">
                     <button
                         wire:click="downloadAttendanceReport('xlsx')"
-                        style="background-color: var(--km-brand, #18181b);"
-                        class="inline-flex items-center justify-center gap-1.5 rounded-lg hover:opacity-90 text-white px-3 py-2 text-xs font-semibold transition shadow-sm"
+                        class="km-brand-btn inline-flex items-center justify-center gap-1.5 rounded-lg hover:opacity-90 text-white px-3 py-2 text-xs font-semibold transition shadow-sm"
                     >
                         <x-heroicon-o-table-cells class="h-4 w-4" />
                         <span>Excel</span>
@@ -170,8 +168,7 @@
                 <div class="grid grid-cols-3 gap-2">
                     <button
                         wire:click="downloadStatutoryReport('xlsx')"
-                        style="background-color: var(--km-brand, #18181b);"
-                        class="inline-flex items-center justify-center gap-1.5 rounded-lg hover:opacity-90 text-white px-3 py-2 text-xs font-semibold transition shadow-sm"
+                        class="km-brand-btn inline-flex items-center justify-center gap-1.5 rounded-lg hover:opacity-90 text-white px-3 py-2 text-xs font-semibold transition shadow-sm"
                     >
                         <x-heroicon-o-table-cells class="h-4 w-4" />
                         <span>Excel</span>
@@ -221,8 +218,7 @@
                 <div class="grid grid-cols-3 gap-2">
                     <button
                         wire:click="downloadLeaveUtilizationReport('xlsx')"
-                        style="background-color: var(--km-brand, #18181b);"
-                        class="inline-flex items-center justify-center gap-1.5 rounded-lg hover:opacity-90 text-white px-3 py-2 text-xs font-semibold transition shadow-sm"
+                        class="km-brand-btn inline-flex items-center justify-center gap-1.5 rounded-lg hover:opacity-90 text-white px-3 py-2 text-xs font-semibold transition shadow-sm"
                     >
                         <x-heroicon-o-table-cells class="h-4 w-4" />
                         <span>Excel</span>

@@ -79,21 +79,27 @@ trait ConfiguresHrisPanel
             )
             ->renderHook(
                 PanelsRenderHook::AUTH_LOGIN_FORM_BEFORE,
-                fn (): string => view('filament.auth.portal-switcher')->render(),
+                fn (): string => view('filament.auth.auth-tabs', [
+                    'active' => 'login',
+                    'showTabs' => ! request()->is('portal*'),
+                    'showPortal' => true,
+                ])->render(),
             )
             ->renderHook(
                 PanelsRenderHook::AUTH_LOGIN_FORM_AFTER,
-                function (): string {
-                    if (request()->is('portal*')) {
-                        return '<div class="km-auth-footer-note">Need your account credentials? Contact your branch HR Administrator.</div>';
-                    }
-
-                    return '<div class="km-auth-footer-note">New HR Admin? <a href="/admin/register">Register with company passkey &rarr;</a></div>';
-                },
+                fn (): string => view('filament.auth.login-footer')->render(),
+            )
+            ->renderHook(
+                PanelsRenderHook::AUTH_REGISTER_FORM_BEFORE,
+                fn (): string => view('filament.auth.auth-tabs', [
+                    'active' => 'register',
+                    'showTabs' => true,
+                    'showPortal' => false,
+                ])->render(),
             )
             ->renderHook(
                 PanelsRenderHook::AUTH_REGISTER_FORM_AFTER,
-                fn (): string => '<div class="km-auth-footer-note">Already have an account? <a href="/admin/login">Sign in &rarr;</a></div>',
+                fn (): string => view('filament.auth.register-footer')->render(),
             )
             ->middleware([
                 EncryptCookies::class,

@@ -3,7 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Enums\EmploymentStatus;
-use App\Filament\Concerns\RestrictsToHrAndSuperAdmin;
+use App\Enums\RoleName;
 use App\Models\DailyTimeRecord;
 use App\Models\Employee;
 use App\Models\User;
@@ -19,7 +19,16 @@ use UnitEnum;
 
 class Attendance extends Page
 {
-    use RestrictsToHrAndSuperAdmin;
+    public static function canAccess(): bool
+    {
+        $user = Auth::user();
+
+        return $user instanceof User && $user->hasAnyRole([
+            RoleName::SuperAdmin->value,
+            RoleName::HrAdmin->value,
+            RoleName::AttendanceKiosk->value,
+        ]);
+    }
 
     protected static string|array $routeMiddleware = [];
 
@@ -41,12 +50,28 @@ class Attendance extends Page
 
     public string $search = '';
 
-    /** @var array{type: string, title: string, message: string, employee?: string, time?: string}|null */
+    public bool $kioskMode = false;
+
+    public bool $soundEnabled = true;
+
+    /** @var array{type: string, title: string, message: string, employee?: string, employee_number?: string, entity?: string, department?: string, photo?: string|null, initials?: string, time?: string}|null */
     public ?array $lastResult = null;
 
     public function mount(): void
     {
         $this->selectedDate = Carbon::today()->toDateString();
+        $user = Auth::user();
+        $this->kioskMode = $user instanceof User && $user->hasRole(RoleName::AttendanceKiosk->value);
+    }
+
+    public function toggleKioskMode(): void
+    {
+        $this->kioskMode = ! $this->kioskMode;
+    }
+
+    public function toggleSound(): void
+    {
+        $this->soundEnabled = ! $this->soundEnabled;
     }
 
     public function goToToday(): void
@@ -87,9 +112,17 @@ class Attendance extends Page
             return;
         }
 
+        $user = Auth::user();
+        $isKioskOnly = $user instanceof User && $user->hasRole(RoleName::AttendanceKiosk->value);
+
         $employee = Employee::withoutGlobalScopes()
             ->with(['entity', 'department', 'position'])
-            ->whereRaw('LOWER(employee_number) = ?', [strtolower($raw)])
+            ->where(function ($query) use ($raw, $isKioskOnly): void {
+                $query->where('qr_token', $raw);
+                if (! $isKioskOnly) {
+                    $query->orWhereRaw('LOWER(employee_number) = ?', [strtolower($raw)]);
+                }
+            })
             ->first();
 
         if (! $employee) {
@@ -113,7 +146,7 @@ class Attendance extends Page
         }
 
         $user = Auth::user();
-        if ($user instanceof User && ! $user->isSuperAdmin() && $employee->entity_id !== $user->entity_id) {
+        if ($user instanceof User && ! $user->isSuperAdmin() && $user->entity_id !== null && $employee->entity_id !== $user->entity_id) {
             $this->lastResult = [
                 'type' => 'error',
                 'title' => 'Entity Mismatch',
@@ -148,13 +181,14 @@ class Attendance extends Page
             $this->clearWidgetCache();
 
             $lateNote = $dtr->late_minutes > 0 ? " ({$dtr->late_minutes} mins late)" : ' (On time)';
-            $this->lastResult = [
-                'type' => $dtr->late_minutes > 0 ? 'warning' : 'success',
-                'title' => 'Time-In Recorded',
-                'message' => "{$employee->full_name} ({$employee->entity?->short_name}) timed in at {$displayTime}{$lateNote}.",
-                'employee' => $employee->full_name,
-                'time' => $displayTime,
-            ];
+            $this->lastResult = $this->formatEmployeeResult(
+                $employee,
+                $dtr->late_minutes > 0 ? 'warning' : 'success',
+                'Time-In Recorded',
+                "{$employee->full_name} ({$employee->entity?->short_name}) timed in at {$displayTime}{$lateNote}.",
+                $displayTime,
+            );
+            $this->dispatch('scan-processed', type: $this->lastResult['type']);
 
             return;
         }
@@ -162,13 +196,14 @@ class Attendance extends Page
         if (! $existing->time_out) {
             $timeInCarbon = Carbon::parse($today->toDateString().' '.$existing->time_in);
             if ($timeInCarbon->diffInSeconds($now, false) < 60) {
-                $this->lastResult = [
-                    'type' => 'warning',
-                    'title' => 'Already Timed In',
-                    'message' => "{$employee->full_name} just timed in at ".$timeInCarbon->format('h:i A').'. Wait at least 1 minute before timing out.',
-                    'employee' => $employee->full_name,
-                    'time' => $timeInCarbon->format('h:i A'),
-                ];
+                $this->lastResult = $this->formatEmployeeResult(
+                    $employee,
+                    'warning',
+                    'Already Timed In',
+                    "{$employee->full_name} just timed in at ".$timeInCarbon->format('h:i A').'. Wait at least 1 minute before timing out.',
+                    $timeInCarbon->format('h:i A'),
+                );
+                $this->dispatch('scan-processed', type: 'warning');
 
                 return;
             }
@@ -184,23 +219,25 @@ class Attendance extends Page
 
             $this->clearWidgetCache();
 
-            $this->lastResult = [
-                'type' => 'success',
-                'title' => 'Time-Out Recorded',
-                'message' => "{$employee->full_name} timed out at {$displayTime} • Regular hours: {$dtr->regular_hours} hrs.",
-                'employee' => $employee->full_name,
-                'time' => $displayTime,
-            ];
+            $this->lastResult = $this->formatEmployeeResult(
+                $employee,
+                'success',
+                'Time-Out Recorded',
+                "{$employee->full_name} timed out at {$displayTime} • Regular hours: {$dtr->regular_hours} hrs.",
+                $displayTime,
+            );
+            $this->dispatch('scan-processed', type: 'success');
 
             return;
         }
 
-        $this->lastResult = [
-            'type' => 'info',
-            'title' => 'Already Completed Today',
-            'message' => "{$employee->full_name} already logged Time-In (".Carbon::parse($existing->time_in)->format('h:i A').') and Time-Out ('.Carbon::parse($existing->time_out)->format('h:i A').').',
-            'employee' => $employee->full_name,
-        ];
+        $this->lastResult = $this->formatEmployeeResult(
+            $employee,
+            'info',
+            'Already Completed Today',
+            "{$employee->full_name} already logged Time-In (".Carbon::parse($existing->time_in)->format('h:i A').') and Time-Out ('.Carbon::parse($existing->time_out)->format('h:i A').').',
+        );
+        $this->dispatch('scan-processed', type: 'info');
     }
 
     public function getTodayScansProperty(): Collection
@@ -250,8 +287,8 @@ class Attendance extends Page
             ->whereDate('record_date', $this->resolvedSelectedDate());
 
         $user = Auth::user();
-        if ($user instanceof User && ! $user->isSuperAdmin()) {
-            $query->where('entity_id', $user->entity_id ?? -1);
+        if ($user instanceof User && ! $user->isSuperAdmin() && $user->entity_id !== null) {
+            $query->where('entity_id', $user->entity_id);
         } else {
             $activeEntityId = app(EntityContextService::class)->activeEntityId();
             if ($activeEntityId && $activeEntityId > 0) {
@@ -278,5 +315,44 @@ class Attendance extends Page
         foreach (['all', 'STC', 'KNOAH', 'REDGOOSE', 'PETC'] as $key) {
             Cache::forget("hris.widget.attendance_chart.{$key}");
         }
+    }
+
+    /**
+     * @return array{type: string, title: string, message: string, employee: string, employee_number: string, entity: string, department: string, photo: string|null, initials: string, time: string|null}
+     */
+    private function formatEmployeeResult(
+        Employee $employee,
+        string $type,
+        string $title,
+        string $message,
+        ?string $time = null,
+    ): array {
+        $photoUrl = null;
+        if (method_exists($employee, 'getFirstMediaUrl')) {
+            $mediaUrl = $employee->getFirstMediaUrl('avatar');
+            if ($mediaUrl !== '') {
+                $photoUrl = $mediaUrl;
+            }
+        }
+        if (! $photoUrl && $employee->photo_path) {
+            $photoUrl = asset('storage/'.ltrim($employee->photo_path, '/'));
+        }
+
+        $initials = strtoupper(
+            substr((string) $employee->first_name, 0, 1).substr((string) $employee->last_name, 0, 1)
+        ) ?: 'ID';
+
+        return [
+            'type' => $type,
+            'title' => $title,
+            'message' => $message,
+            'employee' => $employee->full_name,
+            'employee_number' => $employee->employee_number,
+            'entity' => (string) ($employee->entity?->short_name ?? ''),
+            'department' => (string) ($employee->department?->name ?? ''),
+            'photo' => $photoUrl,
+            'initials' => $initials,
+            'time' => $time,
+        ];
     }
 }

@@ -82,12 +82,6 @@ p,
     background: transparent !important;
 }
 
-.fi-user-avatar,
-.fi-avatar,
-img.fi-ta-image {
-    filter: grayscale(100%) !important;
-}
-
 /* Sidebar: distinct secondary neutral layer with crisp right border */
 .fi-sidebar {
     background-color: var(--km-sidebar) !important;
@@ -125,7 +119,16 @@ img.fi-ta-image {
 
 .fi-sidebar-item-active > .fi-sidebar-item-btn svg,
 .fi-sidebar-item.fi-active > .fi-sidebar-item-btn svg {
-    color: var(--km-ink, #18181b) !important;
+    color: var(--km-brand, #18181b) !important;
+}
+
+.km-brand-btn {
+    background-color: var(--km-brand, #18181b);
+    color: #ffffff;
+}
+
+.km-brand-btn:hover {
+    background-color: var(--km-brand-aa, #27272a);
 }
 
 /* Flat institutional cards, sections, and stats widgets */
@@ -141,25 +144,12 @@ img.fi-ta-image {
     border-radius: 0.5rem;
 }
 
-/* Flat clean typography — NO colored background boxes, borders, or AI pills */
-.fi-badge,
-.fi-badge > span,
-.fi-badge span,
-.fi-badge-color-primary,
-.fi-badge-color-warning,
-.fi-badge-color-success,
-.fi-badge-color-info,
-.fi-badge-color-danger,
-.fi-badge-color-gray {
-    background-color: transparent !important;
-    background: transparent !important;
+/* Semantic status badges — subtle tinted pills for fast table scanning */
+.fi-badge {
+    border-radius: 9999px !important;
+    padding: 0.125rem 0.5rem !important;
+    font-weight: 600 !important;
     box-shadow: none !important;
-    border: none !important;
-    --tw-ring-shadow: 0 0 #0000 !important;
-    --tw-ring-offset-shadow: 0 0 #0000 !important;
-    outline: none !important;
-    padding: 0 !important;
-    border-radius: 0 !important;
 }
 
 /* High-density operational table scanning & tabular numbers */
@@ -346,9 +336,42 @@ label.fi-pagination-records-per-page-select > div.fi-input-wrp,
 }
 
 /* ==========================================================================
-   Auth & Simple Page Experience — Architectural Split-Screen Operate Mode
+   Auth screens: single rounded card, warm left panel, form on the right.
+   Matches the KM100 Inventory sign-in / sign-up layout.
    ========================================================================== */
 
+:root {
+    --km-auth-orange: #b45309;
+    --km-auth-orange-hover: #92400e;
+    --km-auth-orange-soft: #ffedd5;
+    --km-auth-orange-line: #fed7aa;
+    --km-auth-ring: rgba(180, 83, 9, 0.28);
+    --km-auth-page: #f6f7f9;
+    --km-auth-card: #ffffff;
+    --km-auth-card-line: #e5e7eb;
+    --km-auth-panel: #fff6ec;
+    --km-auth-ink: #0f172a;
+    --km-auth-ink-soft: #475569;
+    --km-auth-field: #f8fafc;
+    --km-auth-field-line: #e2e8f0;
+}
+
+.dark {
+    --km-auth-page: #0b0b0e;
+    --km-auth-card: #131317;
+    --km-auth-card-line: #27272a;
+    --km-auth-panel: #1b150f;
+    --km-auth-ink: #f4f4f5;
+    --km-auth-ink-soft: #a1a1aa;
+    --km-auth-field: #1a1a20;
+    --km-auth-field-line: #34343d;
+    --km-auth-orange: #d97706;
+    --km-auth-orange-hover: #b45309;
+    --km-auth-orange-soft: rgba(217, 119, 6, 0.16);
+    --km-auth-orange-line: rgba(217, 119, 6, 0.4);
+}
+
+/* Generic simple pages (no brand panel) keep a small centered card */
 .fi-simple-layout {
     background-color: var(--km-sidebar, #f4f4f5) !important;
     background-image: none !important;
@@ -358,116 +381,173 @@ label.fi-pagination-records-per-page-select > div.fi-input-wrp,
     align-items: center !important;
     justify-content: center !important;
     padding: 1.5rem 1rem !important;
+    overflow-x: hidden !important;
 }
 
 .dark .fi-simple-layout {
     background-color: #09090b !important;
-    background-image: none !important;
 }
 
-/* Split-screen grid when auth brand panel is present */
+.fi-simple-main {
+    max-width: 28rem !important;
+    width: 100% !important;
+    margin-block: 0 !important;
+    background: var(--km-surface, #ffffff) !important;
+    border: 1px solid var(--km-border, #e4e4e7) !important;
+    border-radius: 0.875rem !important;
+    box-shadow: 0 4px 20px -4px rgba(0, 0, 0, 0.06) !important;
+    padding: 1.75rem !important;
+}
+
+.dark .fi-simple-main {
+    background: var(--km-surface, #18181b) !important;
+    border-color: var(--km-border, #27272a) !important;
+}
+
+/* Hide Filament's default logo inside auth pages (brand panel handles identity) */
+.fi-simple-header .fi-logo,
+.fi-simple-main .fi-logo {
+    display: none !important;
+}
+
+/* ---------- Card shell ---------- */
+body:has(.km-auth-brand) {
+    background-color: var(--km-auth-page) !important;
+}
+
 .fi-simple-layout:has(.km-auth-brand) {
-    padding: 0 !important;
+    position: relative;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    align-content: center !important;
     align-items: stretch !important;
-    justify-content: flex-start !important;
-    background-color: var(--km-canvas, #fafafa) !important;
+    justify-content: stretch !important;
+    width: 100% !important;
+    max-width: 70rem !important;
+    min-height: 100dvh !important;
+    margin-inline: auto !important;
+    padding: 1.25rem 1rem !important;
+    gap: 0 !important;
+    background: transparent !important;
 }
 
-.dark .fi-simple-layout:has(.km-auth-brand) {
-    background-color: #09090b !important;
+.fi-simple-layout:has(.km-auth-brand)::before {
+    content: "";
+    grid-area: 1 / 1 / 3 / 2;
+    z-index: 0;
+    background: var(--km-auth-card);
+    border: 1px solid var(--km-auth-card-line);
+    border-radius: 1rem;
+    box-shadow:
+        0 28px 56px -28px rgba(15, 23, 42, 0.22),
+        0 2px 6px rgba(15, 23, 42, 0.05);
+}
+
+.km-auth-brand {
+    position: relative;
+    z-index: 1;
+    grid-area: 1 / 1;
+    background: linear-gradient(
+        165deg,
+        var(--km-auth-panel) 0%,
+        color-mix(in srgb, var(--km-auth-panel) 82%, #ffe4c7) 100%
+    );
+    border-radius: 1rem 1rem 0 0;
+    color: var(--km-auth-ink);
+}
+
+.fi-simple-layout:has(.km-auth-brand) .fi-simple-main-ctn {
+    position: relative;
+    z-index: 1;
+    grid-area: 2 / 1;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    padding: 1.5rem 1.25rem 2rem !important;
+}
+
+.fi-simple-layout:has(.km-auth-brand) .fi-simple-main {
+    max-width: 27.5rem !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
 }
 
 @media (min-width: 1024px) {
     .fi-simple-layout:has(.km-auth-brand) {
-        display: grid !important;
-        grid-template-columns: minmax(25rem, 43%) minmax(0, 1fr) !important;
-        background-color: var(--km-surface, #ffffff) !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        padding: 2rem 1.5rem !important;
     }
 
-    .dark .fi-simple-layout:has(.km-auth-brand) {
-        background-color: #0f0f12 !important;
+    .fi-simple-layout:has(.km-auth-brand)::before {
+        grid-area: 1 / 1 / 2 / 3;
     }
-}
 
-/* Left Architectural Brand Panel */
-.km-auth-brand {
-    position: relative;
-    background-color: #09090b;
-    background-image:
-        linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
-    background-size: 32px 32px;
-    color: #fafafa;
-    border-bottom: 1px solid #27272a;
-    overflow: hidden;
-}
-
-@media (min-width: 1024px) {
     .km-auth-brand {
-        min-height: 100dvh;
-        border-bottom: none;
-        border-inline-end: 1px solid #27272a;
+        grid-area: 1 / 1;
+        border-radius: 1rem 0 0 1rem;
+    }
+
+    .fi-simple-layout:has(.km-auth-brand) .fi-simple-main-ctn {
+        grid-area: 1 / 2;
+        padding: 3rem 3rem !important;
     }
 }
 
+/* ---------- Left panel ---------- */
 .km-auth-brand-inner {
-    height: 100%;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    padding: 1rem 1.25rem;
-    gap: 1.5rem;
+    justify-content: center;
+    gap: 1.75rem;
+    height: 100%;
+    padding: 1.25rem 1.25rem 1.5rem;
 }
 
 @media (min-width: 1024px) {
     .km-auth-brand-inner {
-        padding: 2.75rem 3rem;
-        gap: 2.5rem;
+        max-width: 33rem;
+        margin-inline: auto;
+        padding: 3rem 3rem;
     }
 }
 
-.km-auth-brand-top {
-    display: flex;
-    align-items: center;
-    gap: 0.875rem;
+.km-auth-brand-title {
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--km-auth-ink);
 }
 
-.km-auth-logo-mark {
-    width: 2.75rem;
-    height: 2.75rem;
-    border-radius: 0.625rem;
-    background-color: #ffffff;
-    padding: 0.25rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+.km-auth-brand-sub {
+    margin: 0.125rem 0 0;
+    font-size: 0.75rem;
+    color: var(--km-auth-ink-soft);
 }
 
-.km-auth-logo-mark img {
-    width: 100%;
-    height: 100%;
+.km-auth-logos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.625rem 1rem;
+    margin-top: 0.875rem;
+}
+
+.km-auth-logos img {
+    height: 2.25rem;
+    width: auto;
+    max-width: 7rem;
     object-fit: contain;
 }
 
-.km-auth-wordmark {
-    display: flex;
-    flex-direction: column;
-    line-height: 1.2;
-}
-
-.km-auth-wordmark-title {
-    font-size: 1rem;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    color: #fafafa;
-}
-
-.km-auth-wordmark-sub {
-    font-size: 0.75rem;
-    font-weight: 500;
-    color: #a1a1aa;
+@media (min-width: 1024px) {
+    .km-auth-logos img {
+        height: 2.75rem;
+        max-width: 8rem;
+    }
 }
 
 .km-auth-brand-body {
@@ -477,438 +557,531 @@ label.fi-pagination-records-per-page-select > div.fi-input-wrp,
 @media (min-width: 1024px) {
     .km-auth-brand-body {
         display: block;
-        max-width: 26rem;
     }
 }
 
 .km-auth-brand-headline {
+    margin: 0;
     font-size: 2rem;
     font-weight: 700;
-    line-height: 1.16;
-    letter-spacing: -0.03em;
-    color: #fafafa;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    color: var(--km-auth-ink);
     text-wrap: balance;
-    margin: 0;
 }
 
 .km-auth-brand-copy {
-    margin-top: 1rem;
+    margin: 0.75rem 0 0;
+    max-width: 44ch;
     font-size: 0.9375rem;
     line-height: 1.6;
-    color: #a1a1aa;
-    max-width: 38ch;
+    color: var(--km-auth-ink-soft);
 }
 
-.km-auth-brand-footer {
-    display: none;
-}
-
-@media (min-width: 1024px) {
-    .km-auth-brand-footer {
-        display: flex;
-        flex-direction: column;
-        gap: 1.25rem;
-    }
-}
-
-.km-auth-entities {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0.625rem;
-}
-
-.km-auth-entity-item {
+.km-auth-features {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: 0.4rem;
-    padding: 0.625rem 0.375rem;
-    border-radius: 0.625rem;
-    background-color: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.09);
+    gap: 1.125rem;
+    margin: 1.75rem 0 0;
+    padding: 0;
+    list-style: none;
 }
 
-.km-auth-entity-logo {
-    width: 2rem;
-    height: 2rem;
-    border-radius: 0.375rem;
-    background-color: #ffffff;
-    padding: 0.1875rem;
+.km-auth-feature {
     display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+}
+
+.km-auth-feature-icon {
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    overflow: hidden;
+    flex-shrink: 0;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.5rem;
+    background: var(--km-auth-orange-soft);
+    border: 1px solid var(--km-auth-orange-line);
+    color: var(--km-auth-orange);
 }
 
-.km-auth-entity-logo img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
+.km-auth-feature-svg {
+    width: 1rem;
+    height: 1rem;
 }
 
-.km-auth-entity-name {
-    font-size: 0.6875rem;
-    font-weight: 600;
-    color: #d4d4d8;
-    text-align: center;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 100%;
+.km-auth-feature-title {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--km-auth-ink);
 }
 
-.km-auth-meta {
-    display: flex;
-    align-items: center;
-    gap: 0.625rem;
-    font-size: 0.75rem;
-    color: #71717a;
+.km-auth-feature-text {
+    margin: 0.125rem 0 0;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--km-auth-ink-soft);
 }
 
-.km-auth-meta-dot {
-    width: 3px;
-    height: 3px;
-    border-radius: 9999px;
-    background-color: #52525b;
+/* ---------- Right panel: heading ---------- */
+.fi-simple-layout:has(.km-auth-brand) .fi-simple-header {
+    margin-bottom: 1.25rem !important;
+    text-align: left !important;
 }
 
-/* Right Auth Form Workspace */
-.fi-simple-main-ctn {
-    display: flex !important;
-    justify-content: center !important;
-    align-items: center !important;
-    width: 100% !important;
-    flex: 1 1 auto !important;
-    padding: 1.75rem 1rem 2.5rem !important;
-}
-
-@media (min-width: 1024px) {
-    .fi-simple-layout:has(.km-auth-brand) .fi-simple-main-ctn {
-        padding: 2.5rem 3rem !important;
-    }
-}
-
-.fi-simple-main {
-    max-width: 26rem !important;
-    width: 100% !important;
-    margin-block: 0 !important;
-    background: var(--km-surface, #ffffff) !important;
-    border: 1px solid var(--km-border, #e4e4e7) !important;
-    border-radius: 0.875rem !important;
-    box-shadow: 0 4px 16px -4px rgba(0, 0, 0, 0.06) !important;
-    padding: 1.75rem !important;
-}
-
-.fi-simple-main.fi-width-lg {
-    max-width: 31rem !important;
-}
-
-.dark .fi-simple-main {
-    background: var(--km-surface, #18181b) !important;
-    border-color: var(--km-border, #27272a) !important;
-    box-shadow: 0 6px 20px -4px rgba(0, 0, 0, 0.45) !important;
-}
-
-@media (min-width: 1024px) {
-    .fi-simple-layout:has(.km-auth-brand) .fi-simple-main {
-        background: transparent !important;
-        border: none !important;
-        box-shadow: none !important;
-        padding: 0 !important;
-    }
-
-    .dark .fi-simple-layout:has(.km-auth-brand) .fi-simple-main {
-        background: transparent !important;
-        border: none !important;
-        box-shadow: none !important;
-    }
-}
-
-/* Hide Filament default logo inside auth card (brand panel handles identity) */
-.fi-simple-header .fi-logo,
-.fi-simple-main .fi-logo {
-    display: none !important;
-    height: 0 !important;
+.fi-simple-layout:has(.km-auth-brand) .fi-simple-header-heading {
     margin: 0 !important;
-    padding: 0 !important;
-    visibility: hidden !important;
+    font-size: 1.5rem !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.02em !important;
+    line-height: 1.2 !important;
+    text-align: left !important;
+    text-wrap: balance !important;
+    color: var(--km-auth-ink) !important;
 }
 
-/* Portal Switcher Segmented Control */
-.km-auth-switcher {
+.fi-simple-layout:has(.km-auth-brand) .fi-simple-header-subheading {
+    margin-top: 0.375rem !important;
+    font-size: 0.875rem !important;
+    line-height: 1.5 !important;
+    text-align: left !important;
+    color: var(--km-auth-ink-soft) !important;
+}
+
+.fi-simple-layout:has(.km-auth-brand) .fi-simple-page-content {
+    row-gap: 0 !important;
+}
+
+/* ---------- Sign in / Create account tabs ---------- */
+.km-auth-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.25rem;
+    margin-bottom: 1.25rem;
+    padding: 0.25rem;
+    background: #f1f5f9;
+    border: 1px solid var(--km-auth-field-line);
+    border-radius: 0.625rem;
+}
+
+.dark .km-auth-tabs {
+    background: #18181d;
+}
+
+.km-auth-tab {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 2.25rem;
+    padding: 0.375rem 0.75rem;
+    border: 1px solid transparent;
+    border-radius: 0.45rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--km-auth-ink-soft);
+    text-decoration: none;
+    transition:
+        background-color 160ms ease,
+        color 160ms ease,
+        box-shadow 160ms ease;
+}
+
+.km-auth-tab:hover {
+    color: var(--km-auth-ink);
+}
+
+.km-auth-tab:focus-visible,
+.km-auth-portal-option:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--km-auth-ring);
+}
+
+.km-auth-tab.is-active {
+    background: var(--km-auth-card);
+    color: var(--km-auth-ink);
+    border-color: var(--km-auth-field-line);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
+.km-auth-tab-icon {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+}
+
+.km-auth-tab.is-active .km-auth-tab-icon {
+    color: var(--km-auth-orange);
+}
+
+/* ---------- Select portal ---------- */
+.km-auth-portal {
+    margin-bottom: 1.125rem;
+}
+
+.km-auth-portal-label {
+    margin: 0 0 0.375rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--km-auth-ink);
+}
+
+.km-auth-portal-options {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.25rem;
     padding: 0.25rem;
-    margin-bottom: 1.25rem;
-    background-color: #f4f4f5;
-    border: 1px solid #e4e4e7;
+    background: var(--km-auth-field);
+    border: 1px solid var(--km-auth-field-line);
     border-radius: 0.625rem;
 }
 
-.dark .km-auth-switcher {
-    background-color: #18181b;
-    border-color: #27272a;
-}
-
-.km-auth-switcher-tab {
+.km-auth-portal-option {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     min-height: 2.25rem;
     padding: 0.375rem 0.75rem;
-    border-radius: 0.4375rem;
+    border-radius: 0.45rem;
     font-size: 0.8125rem;
     font-weight: 600;
-    color: #52525b;
+    color: var(--km-auth-ink-soft);
     text-decoration: none;
-    transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+    transition:
+        background-color 160ms ease,
+        color 160ms ease;
 }
 
-.km-auth-switcher-tab:hover {
-    color: #18181b;
+.km-auth-portal-option:hover {
+    color: var(--km-auth-ink);
 }
 
-.km-auth-switcher-tab.is-active {
-    background-color: #ffffff;
-    color: #09090b;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+.km-auth-portal-option.is-active {
+    background: var(--km-auth-orange);
+    color: #ffffff;
 }
 
-.dark .km-auth-switcher-tab {
-    color: #a1a1aa;
+/* ---------- Offline banner ---------- */
+.km-auth-network-alert {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    padding: 0.75rem 0.875rem;
+    border-radius: 0.5rem;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+    font-size: 0.8125rem;
+    font-weight: 500;
 }
 
-.dark .km-auth-switcher-tab:hover {
-    color: #fafafa;
+/* ---------- Fields ---------- */
+.fi-simple-layout:has(.km-auth-brand) .fi-sc-has-gap {
+    gap: 1.125rem !important;
 }
 
-.dark .km-auth-switcher-tab.is-active {
-    background-color: #27272a;
-    color: #fafafa;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
-}
-
-/* Header & Typography */
-.fi-simple-header {
-    margin-bottom: 0.5rem !important;
-    text-align: left !important;
-}
-
-.fi-simple-header-heading {
-    font-size: 1.625rem !important;
-    font-weight: 700 !important;
-    letter-spacing: -0.03em !important;
-    color: var(--km-ink, #18181b) !important;
-    line-height: 1.2 !important;
-    text-align: left !important;
-    text-wrap: balance !important;
-}
-
-.dark .fi-simple-header-heading {
-    color: var(--km-ink, #fafafa) !important;
-}
-
-.fi-simple-header-subheading {
-    font-size: 0.875rem !important;
-    line-height: 1.5 !important;
-    color: var(--km-ink-muted, #52525b) !important;
-    margin-top: 0.375rem !important;
-    text-align: left !important;
-}
-
-.dark .fi-simple-header-subheading {
-    color: var(--km-ink-muted, #a1a1aa) !important;
-}
-
-.fi-simple-header-subheading .fi-link,
-.fi-simple-header-subheading a {
-    color: var(--km-ink, #18181b) !important;
-    font-weight: 600 !important;
-    text-decoration: underline !important;
-    text-underline-offset: 3px !important;
-}
-
-.dark .fi-simple-header-subheading .fi-link,
-.dark .fi-simple-header-subheading a {
-    color: #fafafa !important;
-}
-
-/* Form Rhythm & Controls */
-.fi-simple-page-content {
-    row-gap: 1.25rem !important;
-}
-
-.fi-simple-main .fi-sc-has-gap {
-    gap: 1rem !important;
-}
-
-.fi-simple-main .fi-fo-field-label {
+.fi-simple-layout:has(.km-auth-brand) .fi-fo-field-label {
+    margin-bottom: 0.375rem !important;
     font-size: 0.8125rem !important;
     font-weight: 600 !important;
-    color: var(--km-ink, #18181b) !important;
-    margin-bottom: 0.3125rem !important;
+    color: var(--km-auth-ink) !important;
 }
 
-.dark .fi-simple-main .fi-fo-field-label {
-    color: var(--km-ink, #fafafa) !important;
+.fi-simple-layout:has(.km-auth-brand) .fi-fo-field-label-required-mark {
+    color: #dc2626 !important;
+    font-size: 0.9375rem !important;
+    font-weight: 700 !important;
 }
 
-.fi-simple-main .fi-fo-field-label-required-mark {
-    color: var(--km-ink-muted, #52525b) !important;
-    font-weight: 600 !important;
-}
-
-.fi-simple-main .fi-input-wrp {
-    border: 1px solid var(--km-border-strong, #d4d4d8) !important;
+.fi-simple-layout:has(.km-auth-brand) .fi-input-wrp {
+    min-height: 2.75rem !important;
+    background: var(--km-auth-field) !important;
+    border: 1px solid var(--km-auth-field-line) !important;
     border-radius: 0.5rem !important;
-    background-color: var(--km-surface, #ffffff) !important;
     box-shadow: none !important;
     --tw-ring-shadow: 0 0 #0000 !important;
-    min-height: 2.75rem !important;
-    transition: border-color 140ms ease, box-shadow 140ms ease !important;
+    transition:
+        border-color 140ms ease,
+        box-shadow 140ms ease,
+        background-color 140ms ease !important;
 }
 
-.fi-simple-main .fi-input-wrp:hover {
-    border-color: #a1a1aa !important;
+.fi-simple-layout:has(.km-auth-brand) .fi-input-wrp:hover {
+    border-color: #cbd5e1 !important;
 }
 
-.fi-simple-main .fi-input-wrp:focus-within {
-    border-color: var(--km-ink, #18181b) !important;
-    box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.1) !important;
-    outline: none !important;
+.fi-simple-layout:has(.km-auth-brand) .fi-input-wrp:focus-within {
+    background: var(--km-auth-card) !important;
+    border-color: var(--km-auth-orange) !important;
+    box-shadow: 0 0 0 3px var(--km-auth-ring) !important;
 }
 
-.dark .fi-simple-main .fi-input-wrp {
-    background-color: #16161a !important;
-    border-color: var(--km-border-strong, #3a3a45) !important;
+.fi-simple-layout:has(.km-auth-brand) .fi-input-wrp-prefix {
+    color: #64748b !important;
 }
 
-.dark .fi-simple-main .fi-input-wrp:hover {
-    border-color: #52525b !important;
-}
-
-.dark .fi-simple-main .fi-input-wrp:focus-within {
-    border-color: var(--km-ink, #fafafa) !important;
-    box-shadow: 0 0 0 3px rgba(250, 250, 250, 0.14) !important;
-    outline: none !important;
-}
-
-.fi-simple-main .fi-input,
-.fi-simple-main .fi-select-input {
+.fi-simple-layout:has(.km-auth-brand) .fi-input,
+.fi-simple-layout:has(.km-auth-brand) .fi-select-input {
     padding: 0.625rem 0.875rem !important;
-    font-size: 0.875rem !important;
+    font-size: 0.9375rem !important;
     line-height: 1.375rem !important;
-    color: var(--km-ink, #18181b) !important;
-    caret-color: var(--km-ink, #18181b) !important;
+    color: var(--km-auth-ink) !important;
     background-color: transparent !important;
+    caret-color: var(--km-auth-ink) !important;
 }
 
-.fi-simple-main .fi-select-input {
-    padding-right: 2.25rem !important;
-    cursor: pointer !important;
+.fi-simple-layout:has(.km-auth-brand) .fi-input:-webkit-autofill,
+.fi-simple-layout:has(.km-auth-brand) .fi-input:-webkit-autofill:hover,
+.fi-simple-layout:has(.km-auth-brand) .fi-input:-webkit-autofill:focus {
+    -webkit-box-shadow: 0 0 0 1000px var(--km-auth-field) inset !important;
+    box-shadow: 0 0 0 1000px var(--km-auth-field) inset !important;
+    -webkit-text-fill-color: var(--km-auth-ink) !important;
+    transition: background-color 5000s ease-in-out 0s;
 }
 
-.dark .fi-simple-main .fi-input,
-.dark .fi-simple-main .fi-select-input {
-    color: var(--km-ink, #fafafa) !important;
-    caret-color: #fafafa !important;
+.fi-simple-layout:has(.km-auth-brand)
+    .fi-input-wrp-actions
+    button:focus-visible {
+    outline: none !important;
+    box-shadow: 0 0 0 3px var(--km-auth-ring) !important;
+    border-radius: 0.375rem !important;
 }
 
-.dark .fi-simple-main .fi-select-input option {
-    background-color: #18181b;
-    color: #fafafa;
+.fi-simple-layout:has(.km-auth-brand) .fi-fo-field-wrp-error-message {
+    margin-top: 0.375rem !important;
+    font-size: 0.8125rem !important;
+    font-weight: 500 !important;
+    color: #dc2626 !important;
 }
 
-.fi-simple-main .fi-input-wrp-suffix {
-    padding-inline-end: 0.5rem !important;
-    display: flex !important;
-    align-items: center !important;
+.fi-simple-layout:has(.km-auth-brand) .fi-fo-field-wrp-helper-text {
+    font-size: 0.75rem !important;
+    color: var(--km-auth-ink-soft) !important;
 }
 
-.fi-simple-main .fi-checkbox-input {
-    width: 1rem !important;
-    height: 1rem !important;
-    border-radius: 0.25rem !important;
-    border: 1px solid var(--km-border-strong, #d4d4d8) !important;
-    accent-color: var(--km-ink, #18181b) !important;
-    cursor: pointer !important;
+/* ---------- Remember me / Forgot password ---------- */
+.km-auth-remember-row {
+    align-items: center;
+    justify-content: space-between;
 }
 
-/* Primary Submit Button */
-.fi-simple-main .fi-ac-btn-action,
-.fi-simple-main button[type="submit"] {
-    width: 100% !important;
-    height: 2.75rem !important;
+.fi-simple-layout:has(.km-auth-brand) .fi-fo-checkbox label {
     display: inline-flex !important;
     align-items: center !important;
-    justify-content: center !important;
-    background-color: var(--km-brand, #18181b) !important;
-    background-image: none !important;
-    border: 1px solid var(--km-brand-aa, #27272a) !important;
-    border-radius: 0.5rem !important;
-    color: #ffffff !important;
-    font-size: 0.875rem !important;
-    font-weight: 600 !important;
-    letter-spacing: -0.01em !important;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08) !important;
+    gap: 0.5rem !important;
     cursor: pointer !important;
-    transition: background-color 140ms ease, transform 100ms ease !important;
-    margin-top: 0.25rem !important;
 }
 
-.fi-simple-main .fi-ac-btn-action:hover,
-.fi-simple-main button[type="submit"]:hover {
-    background-color: var(--km-brand-aa, #27272a) !important;
-    background-image: none !important;
+.fi-simple-layout:has(.km-auth-brand) .fi-fo-checkbox span {
+    font-size: 0.8125rem !important;
+    font-weight: 400 !important;
+    color: var(--km-auth-ink-soft) !important;
 }
 
-.fi-simple-main .fi-ac-btn-action:active,
-.fi-simple-main button[type="submit"]:active {
-    transform: scale(0.99) !important;
+.fi-simple-layout:has(.km-auth-brand) .fi-checkbox-input {
+    width: 1.125rem !important;
+    height: 1.125rem !important;
+    border-radius: 0.25rem !important;
+    border: 1px solid #94a3b8 !important;
+    accent-color: var(--km-auth-orange) !important;
+    cursor: pointer !important;
 }
 
-.dark .fi-simple-main .fi-ac-btn-action,
-.dark .fi-simple-main button[type="submit"] {
-    background-color: #fafafa !important;
-    border-color: #e4e4e7 !important;
-    color: #09090b !important;
+.fi-simple-layout:has(.km-auth-brand) .fi-checkbox-input:focus-visible {
+    outline: none !important;
+    box-shadow: 0 0 0 3px var(--km-auth-ring) !important;
 }
 
-.dark .fi-simple-main .fi-ac-btn-action:hover,
-.dark .fi-simple-main button[type="submit"]:hover {
-    background-color: #e4e4e7 !important;
-    border-color: #d4d4d8 !important;
-    color: #09090b !important;
-}
-
-/* Auth Footer Link Bar */
-.km-auth-footer-note {
-    margin-top: 1.25rem;
-    padding-top: 1.25rem;
-    border-top: 1px solid var(--km-border, #e4e4e7);
+.km-auth-forgot-link {
+    border-radius: 0.25rem;
     font-size: 0.8125rem;
-    color: var(--km-ink-muted, #52525b);
-    text-align: center;
-}
-
-.dark .km-auth-footer-note {
-    border-top-color: #27272a;
-    color: #a1a1aa;
-}
-
-.km-auth-footer-note a {
-    color: var(--km-ink, #18181b);
     font-weight: 600;
+    color: var(--km-auth-orange);
     text-decoration: none;
-    margin-inline-start: 0.25rem;
+    white-space: nowrap;
 }
 
-.km-auth-footer-note a:hover {
+.km-auth-forgot-link:hover {
+    color: var(--km-auth-orange-hover);
     text-decoration: underline;
     text-underline-offset: 3px;
 }
 
-.dark .km-auth-footer-note a {
-    color: #fafafa;
+.km-auth-forgot-link:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--km-auth-ring);
+}
+
+/* ---------- Primary button ---------- */
+.fi-simple-layout:has(.km-auth-brand) .fi-ac-btn-action,
+.fi-simple-layout:has(.km-auth-brand) button[type="submit"] {
+    width: 100% !important;
+    height: 2.875rem !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0.5rem !important;
+    margin-top: 0.5rem !important;
+    background: var(--km-auth-orange) !important;
+    background-image: none !important;
+    border: 1px solid var(--km-auth-orange) !important;
+    border-radius: 0.5rem !important;
+    color: #ffffff !important;
+    font-size: 0.9375rem !important;
+    font-weight: 600 !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12) !important;
+    cursor: pointer !important;
+    transition:
+        background-color 140ms ease,
+        transform 100ms ease,
+        box-shadow 140ms ease !important;
+}
+
+.fi-simple-layout:has(.km-auth-brand) .fi-ac-btn-action:hover,
+.fi-simple-layout:has(.km-auth-brand) button[type="submit"]:hover {
+    background: var(--km-auth-orange-hover) !important;
+    border-color: var(--km-auth-orange-hover) !important;
+}
+
+.fi-simple-layout:has(.km-auth-brand) .fi-ac-btn-action:active,
+.fi-simple-layout:has(.km-auth-brand) button[type="submit"]:active {
+    transform: scale(0.99) !important;
+}
+
+.fi-simple-layout:has(.km-auth-brand) .fi-ac-btn-action:focus-visible,
+.fi-simple-layout:has(.km-auth-brand) button[type="submit"]:focus-visible {
+    outline: none !important;
+    box-shadow: 0 0 0 3px var(--km-auth-ring) !important;
+}
+
+.fi-simple-layout:has(.km-auth-brand) .fi-ac-btn-action[disabled],
+.fi-simple-layout:has(.km-auth-brand) button[type="submit"][disabled] {
+    opacity: 0.75 !important;
+    cursor: wait !important;
+}
+
+/* ---------- Password strength ---------- */
+.km-strength {
+    margin-top: -0.25rem;
+}
+
+.km-strength-bars {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.25rem;
+}
+
+.km-strength-bar {
+    height: 0.25rem;
+    border-radius: 9999px;
+    background: var(--km-auth-field-line);
+    transition: background-color 160ms ease;
+}
+
+.km-strength[data-level="1"] .km-strength-bar:nth-child(-n + 1) {
+    background: #dc2626;
+}
+
+.km-strength[data-level="2"] .km-strength-bar:nth-child(-n + 2) {
+    background: #d97706;
+}
+
+.km-strength[data-level="3"] .km-strength-bar:nth-child(-n + 3) {
+    background: #65a30d;
+}
+
+.km-strength[data-level="4"] .km-strength-bar:nth-child(-n + 4) {
+    background: #15803d;
+}
+
+.km-strength-label {
+    min-height: 1rem;
+    margin: 0.375rem 0 0;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--km-auth-ink-soft);
+}
+
+.km-strength-rules {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.25rem 0.75rem;
+    margin: 0.25rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.km-strength-rules li {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.75rem;
+    color: var(--km-auth-ink-soft);
+}
+
+.km-strength-rules li::before {
+    content: "";
+    width: 0.5rem;
+    height: 0.5rem;
+    flex-shrink: 0;
+    border: 1px solid #94a3b8;
+    border-radius: 9999px;
+}
+
+.km-strength-rules li.is-met {
+    color: #15803d;
+}
+
+.km-strength-rules li.is-met::before {
+    background: #15803d;
+    border-color: #15803d;
+}
+
+/* ---------- Declaration box ---------- */
+.km-auth-declaration {
+    padding: 0.75rem 0.875rem;
+    background: var(--km-auth-field);
+    border: 1px solid var(--km-auth-field-line);
+    border-radius: 0.625rem;
+}
+
+.km-auth-declaration label {
+    align-items: flex-start !important;
+}
+
+.km-auth-declaration span {
+    line-height: 1.5 !important;
+}
+
+.km-auth-declaration strong {
+    display: block;
+    color: var(--km-auth-ink);
+    font-weight: 700;
+}
+
+/* ---------- Footer note ---------- */
+.km-auth-footer-note {
+    margin: 1.25rem 0 0;
+    font-size: 0.8125rem;
+    text-align: center;
+    color: var(--km-auth-ink-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .km-auth-tab,
+    .km-auth-portal-option,
+    .km-strength-bar,
+    .fi-simple-layout:has(.km-auth-brand) .fi-input-wrp,
+    .fi-simple-layout:has(.km-auth-brand) .fi-ac-btn-action,
+    .fi-simple-layout:has(.km-auth-brand) button[type="submit"] {
+        transition: none !important;
+    }
+
+    .fi-simple-layout:has(.km-auth-brand) .fi-ac-btn-action:active,
+    .fi-simple-layout:has(.km-auth-brand) button[type="submit"]:active {
+        transform: none !important;
+    }
 }

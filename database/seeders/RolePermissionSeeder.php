@@ -81,6 +81,9 @@ class RolePermissionSeeder extends Seeder
         $employee = Role::findOrCreate(RoleName::Employee->value, 'web');
         $employee->syncPermissions([]);
 
+        $kiosk = Role::findOrCreate(RoleName::AttendanceKiosk->value, 'web');
+        $kiosk->syncPermissions([]);
+
         app(PermissionRegistrar::class)->forgetCachedPermissions();
     }
 }

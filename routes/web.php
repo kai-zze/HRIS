@@ -47,7 +47,7 @@ Route::get('/portal/attendance-badge/pdf/{employeeId}', function (int $employeeI
             'outputType' => QROutputInterface::GDIMAGE_PNG,
             'scale' => 10,
             'outputBase64' => true,
-        ])))->render($employee->employee_number),
+        ])))->render($employee->getQrPayload()),
         'logo' => $employee->entity?->logo_absolute_path,
         'photo' => $avatarPath,
         'initials' => strtoupper(substr($employee->first_name ?? '', 0, 1).substr($employee->last_name ?? '', 0, 1)),
@@ -57,4 +57,4 @@ Route::get('/portal/attendance-badge/pdf/{employeeId}', function (int $employeeI
     $pdf->setPaper([0, 0, 153.07, 242.65], 'portrait');
 
     return $pdf->stream('Attendance-Badge-'.$employee->employee_number.'.pdf');
-})->name('employee.attendance-badge.pdf');
+})->middleware('auth')->name('employee.attendance-badge.pdf');

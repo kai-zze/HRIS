@@ -104,6 +104,7 @@ class User extends Authenticatable implements FilamentUser
                 RoleName::SuperAdmin->value,
                 RoleName::HrAdmin->value,
                 RoleName::Manager->value,
+                RoleName::AttendanceKiosk->value,
             ]);
         }
 

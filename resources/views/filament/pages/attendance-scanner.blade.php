@@ -1,18 +1,102 @@
 <x-filament-panels::page>
     <div
-        class="space-y-6"
+        x-ref="kioskRoot"
+        class="{{ $kioskMode ? 'space-y-6 rounded-2xl bg-zinc-50 p-4 sm:p-6 dark:bg-zinc-950' : 'space-y-6' }}"
         x-data="{
+            clock: '',
+            dateLabel: '',
+            showLogInKiosk: false,
+            isFullscreen: false,
+            soundOn: @entangle('soundEnabled'),
+            updateClock() {
+                const now = new Date();
+                this.clock = now.toLocaleTimeString('en-PH', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                this.dateLabel = now.toLocaleDateString('en-PH', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
+            },
             focusInput() {
                 this.$nextTick(() => {
                     if (this.$refs.qrInput) {
                         this.$refs.qrInput.focus();
                     }
                 });
+            },
+            playTone(type) {
+                if (!this.soundOn) return;
+                const Ctx = window.AudioContext || window.webkitAudioContext;
+                if (!Ctx) return;
+                try {
+                    const ctx = new Ctx();
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.type = type === 'error' ? 'sawtooth' : 'sine';
+                    osc.frequency.value = type === 'error' ? 240 : (type === 'warning' ? 520 : 880);
+                    gain.gain.setValueAtTime(0.12, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.18);
+                } catch (_) {}
+            },
+            toggleFullscreen() {
+                if (!document.fullscreenElement) {
+                    this.$refs.kioskRoot?.requestFullscreen?.().catch(() => {});
+                } else {
+                    document.exitFullscreen?.().catch(() => {});
+                }
+                this.focusInput();
             }
         }"
-        x-init="focusInput()"
-        @scan-processed.window="focusInput()"
+        x-init="
+            updateClock();
+            setInterval(() => updateClock(), 1000);
+            focusInput();
+            document.addEventListener('fullscreenchange', () => { isFullscreen = Boolean(document.fullscreenElement); });
+        "
+        @scan-processed.window="playTone($event.detail?.type || 'success'); focusInput();"
     >
+        {{-- Kiosk Toolbar: Live Clock + Sound + Kiosk/Fullscreen Controls --}}
+        <div class="flex flex-col gap-3 rounded-xl border border-zinc-200 bg-white px-5 py-4 sm:flex-row sm:items-center sm:justify-between dark:border-zinc-800 dark:bg-zinc-900">
+            <div>
+                <p class="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400" x-text="dateLabel || '{{ now()->format('l, M d, Y') }}'"></p>
+                <p class="mt-0.5 font-mono text-2xl font-bold tabular-nums text-zinc-900 sm:text-3xl dark:text-white" x-text="clock || '{{ now()->format('h:i:s A') }}'"></p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <button
+                    type="button"
+                    wire:click="toggleSound"
+                    class="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+                >
+                    <x-filament::icon
+                        :icon="$soundEnabled ? 'heroicon-o-speaker-wave' : 'heroicon-o-speaker-x-mark'"
+                        class="h-4 w-4"
+                    />
+                    <span>{{ $soundEnabled ? 'Beep On' : 'Beep Off' }}</span>
+                </button>
+
+                @if (! auth()->user()?->hasRole(\App\Enums\RoleName::AttendanceKiosk->value))
+                    <button
+                        type="button"
+                        wire:click="toggleKioskMode"
+                        class="inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition {{ $kioskMode ? 'border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900' : 'border-zinc-200 bg-zinc-50 text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700' }}"
+                    >
+                        <x-filament::icon icon="heroicon-o-computer-desktop" class="h-4 w-4" />
+                        <span>{{ $kioskMode ? 'Exit Kiosk' : 'Kiosk Mode' }}</span>
+                    </button>
+                @endif
+
+                <button
+                    type="button"
+                    @click="toggleFullscreen()"
+                    class="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+                >
+                    <x-filament::icon icon="heroicon-o-arrows-pointing-out" class="h-4 w-4" />
+                    <span x-text="isFullscreen ? 'Exit Full Screen' : 'Full Screen'"></span>
+                </button>
+            </div>
+        </div>
+
         {{-- Top Summary Bar --}}
         @php
             $summary = $this->todaySummary;
@@ -20,15 +104,15 @@
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div class="rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
                 <p class="text-xs font-medium uppercase tracking-wider text-zinc-500">Timed In ({{ $this->selectedDateLabel }})</p>
-                <p class="mt-1 text-2xl font-bold text-zinc-900 dark:text-white">{{ $summary['total_in'] }}</p>
+                <p class="mt-1 text-2xl font-bold tabular-nums text-zinc-900 dark:text-white">{{ $summary['total_in'] }}</p>
             </div>
             <div class="rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
                 <p class="text-xs font-medium uppercase tracking-wider text-zinc-500">Late Arrivals</p>
-                <p class="mt-1 text-2xl font-bold text-amber-600 dark:text-amber-400">{{ $summary['late'] }}</p>
+                <p class="mt-1 text-2xl font-bold tabular-nums text-amber-600 dark:text-amber-400">{{ $summary['late'] }}</p>
             </div>
             <div class="rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
                 <p class="text-xs font-medium uppercase tracking-wider text-zinc-500">Timed Out</p>
-                <p class="mt-1 text-2xl font-bold text-emerald-600 dark:text-emerald-400">{{ $summary['timed_out'] }}</p>
+                <p class="mt-1 text-2xl font-bold tabular-nums text-emerald-600 dark:text-emerald-400">{{ $summary['timed_out'] }}</p>
             </div>
         </div>
 
@@ -36,13 +120,15 @@
         <div class="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
             <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                 <div class="flex items-center gap-3">
-                    <div class="flex h-11 w-11 items-center justify-center rounded-lg bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900">
+                    <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900">
                         <x-heroicon-o-qr-code class="h-6 w-6" />
                     </div>
                     <div>
-                        <h2 class="text-base font-bold text-zinc-900 dark:text-white">QR Attendance Scanner Station</h2>
+                        <h2 class="{{ $kioskMode ? 'text-xl font-bold' : 'text-base font-bold' }} text-zinc-900 dark:text-white">
+                            QR Attendance Scanner Station
+                        </h2>
                         <p class="text-xs text-zinc-500 dark:text-zinc-400">
-                            Ready for USB QR scanner (auto-submits on scan) or manual Employee ID entry — {{ now()->format('l, M d, Y') }}
+                            Present employee QR ID badge to the scanner (auto-submits) or type Employee ID
                         </p>
                     </div>
                 </div>
@@ -60,11 +146,11 @@
                     placeholder="Scan QR badge or type Employee ID (e.g. STC-2026-0001)..."
                     autocomplete="off"
                     autofocus
-                    class="w-full flex-1 rounded-lg border border-zinc-300 bg-zinc-50 px-4 py-3 font-mono text-sm text-zinc-900 placeholder-zinc-400 focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                    class="w-full flex-1 rounded-lg border border-zinc-300 bg-zinc-50 px-4 {{ $kioskMode ? 'py-4 text-base' : 'py-3 text-sm' }} font-mono text-zinc-900 placeholder-zinc-400 focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
                 />
                 <button
                     type="submit"
-                    class="inline-flex items-center justify-center gap-2 rounded-lg bg-zinc-900 px-6 py-3 text-sm font-semibold text-white transition hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+                    class="inline-flex items-center justify-center gap-2 rounded-lg bg-zinc-900 px-6 {{ $kioskMode ? 'py-4 text-base' : 'py-3 text-sm' }} font-semibold text-white transition hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
                 >
                     Record Scan
                 </button>
@@ -73,18 +159,60 @@
             @if ($lastResult)
                 @php
                     $bannerClasses = match ($lastResult['type']) {
-                        'success' => 'border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-200',
-                        'warning' => 'border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200',
-                        'info' => 'border-blue-200 bg-blue-50 text-blue-900 dark:border-blue-900/50 dark:bg-blue-950/30 dark:text-blue-200',
-                        default => 'border-red-200 bg-red-50 text-red-900 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-200',
+                        'success' => 'border-emerald-300 bg-emerald-50 text-emerald-950 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-100',
+                        'warning' => 'border-amber-300 bg-amber-50 text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100',
+                        'info' => 'border-sky-300 bg-sky-50 text-sky-950 dark:border-sky-800 dark:bg-sky-950/40 dark:text-sky-100',
+                        default => 'border-red-300 bg-red-50 text-red-950 dark:border-red-800 dark:bg-red-950/40 dark:text-red-100',
                     };
                 @endphp
-                <div class="mt-4 rounded-lg border p-4 {{ $bannerClasses }}">
-                    <p class="text-sm font-bold">{{ $lastResult['title'] }}</p>
-                    <p class="mt-0.5 text-sm">{{ $lastResult['message'] }}</p>
+                <div
+                    role="status"
+                    aria-live="polite"
+                    class="mt-5 flex flex-col gap-4 rounded-xl border-2 p-5 sm:flex-row sm:items-center {{ $bannerClasses }}"
+                >
+                    @if (! empty($lastResult['employee']))
+                        <div class="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-black/10 bg-white text-xl font-bold text-zinc-700 dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-200">
+                            @if (! empty($lastResult['photo']))
+                                <img src="{{ $lastResult['photo'] }}" alt="{{ $lastResult['employee'] }}" class="h-full w-full object-cover">
+                            @else
+                                {{ $lastResult['initials'] ?? 'ID' }}
+                            @endif
+                        </div>
+                    @endif
+
+                    <div class="min-w-0 flex-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <p class="{{ $kioskMode ? 'text-lg font-bold' : 'text-sm font-bold' }}">{{ $lastResult['title'] }}</p>
+                            @if (! empty($lastResult['time']))
+                                <span class="rounded-md bg-black/10 px-2 py-0.5 font-mono text-xs font-bold dark:bg-white/10">{{ $lastResult['time'] }}</span>
+                            @endif
+                        </div>
+
+                        @if (! empty($lastResult['employee']))
+                            <p class="{{ $kioskMode ? 'mt-1 text-xl font-bold' : 'mt-0.5 text-sm font-semibold' }}">
+                                {{ $lastResult['employee'] }}
+                                @if (! empty($lastResult['entity']))
+                                    <span class="font-normal opacity-80">· {{ $lastResult['entity'] }}</span>
+                                @endif
+                            </p>
+                        @endif
+
+                        <p class="mt-0.5 text-sm opacity-90">{{ $lastResult['message'] }}</p>
+                    </div>
                 </div>
             @endif
         </div>
+
+        @if ($kioskMode)
+            <div class="flex justify-end">
+                <button
+                    type="button"
+                    @click="showLogInKiosk = !showLogInKiosk"
+                    class="text-xs font-semibold text-zinc-600 underline-offset-4 hover:underline dark:text-zinc-400"
+                    x-text="showLogInKiosk ? 'Hide today\'s attendance log' : 'Show today\'s attendance log ({{ count($this->todayScans) }})'"
+                ></button>
+            </div>
+        @endif
 
         {{-- Attendance Log with Improved Calendar & Search --}}
         @php
@@ -93,7 +221,10 @@
             $isToday = $selectedDate === $todayStr;
             $isYesterday = $selectedDate === $yesterdayStr;
         @endphp
-        <div class="rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+        <div
+            @if ($kioskMode) x-show="showLogInKiosk" x-cloak @endif
+            class="rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900"
+        >
             <div class="flex flex-col gap-4 border-b border-zinc-200 px-5 py-4 lg:flex-row lg:items-center lg:justify-between dark:border-zinc-800">
                 <div>
                     <h3 class="text-sm font-bold text-zinc-900 dark:text-white">Attendance Log</h3>

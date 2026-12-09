@@ -1,58 +1,67 @@
 @php
-    $isPortal = request()->is('portal*');
     $companies = [
-        ['short' => 'STC', 'name' => 'Skill Tech Center', 'logo' => asset('images/entities/STC.png')],
-        ['short' => 'Red Goose', 'name' => 'Red Goose', 'logo' => asset('images/entities/red-goose.png')],
-        ['short' => 'PETC', 'name' => 'Emission Testing', 'logo' => asset('images/entities/PETC.png')],
-        ['short' => 'Knoah Mari', 'name' => 'Knoah Mari', 'logo' => asset('images/entities/knoah-mari.png')],
+        ['short' => 'STC', 'logo' => asset('images/entities/STC.png')],
+        ['short' => 'Knoah Mari', 'logo' => asset('images/entities/knoah-mari.png')],
+        ['short' => 'Red Goose', 'logo' => asset('images/entities/red-goose.png')],
+        ['short' => 'PETC', 'logo' => asset('images/entities/PETC.png')],
+    ];
+
+    $features = [
+        [
+            'icon' => 'heroicon-o-qr-code',
+            'title' => 'QR Attendance Scanning',
+            'text' => 'Scan employee QR ID badges for time in and out, with late and undertime computed automatically.',
+        ],
+        [
+            'icon' => 'heroicon-o-calendar-days',
+            'title' => 'Leave Management',
+            'text' => 'File, approve, and track leave credits for every employee across all companies.',
+        ],
+        [
+            'icon' => 'heroicon-o-banknotes',
+            'title' => 'Philippine Statutory Payroll',
+            'text' => 'SSS and tax tables, 13th month pay, and payslips processed per company.',
+        ],
+        [
+            'icon' => 'heroicon-o-shield-check',
+            'title' => 'Role-Based Access',
+            'text' => 'Company passkeys for HR Admin sign-up, with records scoped to each company.',
+        ],
     ];
 @endphp
 
-<aside class="km-auth-brand" aria-label="KM100 Corporate Group">
+<aside class="km-auth-brand" aria-label="KM100 HRIS">
     <div class="km-auth-brand-inner">
-        <div class="km-auth-brand-top">
-            <div class="km-auth-logo-mark">
-                <img src="{{ asset('images/km100-logo.png') }}" alt="KM100 Corporate Group">
-            </div>
-            <div class="km-auth-wordmark">
-                <span class="km-auth-wordmark-title">KM100 HRIS</span>
-                <span class="km-auth-wordmark-sub">Corporate Group Platform</span>
+        <div class="km-auth-brand-head">
+            <p class="km-auth-brand-title">KM100 HRIS</p>
+            <p class="km-auth-brand-sub">For all four companies</p>
+
+            <div class="km-auth-logos">
+                @foreach ($companies as $company)
+                    <img src="{{ $company['logo'] }}" alt="{{ $company['short'] }}">
+                @endforeach
             </div>
         </div>
 
         <div class="km-auth-brand-body">
-            <h2 class="km-auth-brand-headline">
-                @if ($isPortal)
-                    Your workday, timekeeping, and payslips in one place.
-                @else
-                    One workforce platform across all four KM100 companies.
-                @endif
-            </h2>
+            <h2 class="km-auth-brand-headline">One HR system across four companies</h2>
             <p class="km-auth-brand-copy">
-                @if ($isPortal)
-                    View your daily time records, file leave requests, download your QR ID badge, and access your payslips securely.
-                @else
-                    Manage employee records, QR attendance scanning, leave approvals, and Philippine statutory payroll from a single unified system.
-                @endif
+                Employee records, QR attendance, leave approvals, and Philippine statutory payroll for every company, in one workspace.
             </p>
-        </div>
 
-        <div class="km-auth-brand-footer">
-            <div class="km-auth-entities" aria-label="Subsidiary Companies">
-                @foreach ($companies as $company)
-                    <div class="km-auth-entity-item" title="{{ $company['name'] }}">
-                        <span class="km-auth-entity-logo">
-                            <img src="{{ $company['logo'] }}" alt="{{ $company['short'] }}">
+            <ul class="km-auth-features" aria-label="Platform capabilities">
+                @foreach ($features as $feature)
+                    <li class="km-auth-feature">
+                        <span class="km-auth-feature-icon" aria-hidden="true">
+                            <x-filament::icon :icon="$feature['icon']" class="km-auth-feature-svg" />
                         </span>
-                        <span class="km-auth-entity-name">{{ $company['short'] }}</span>
-                    </div>
+                        <div>
+                            <p class="km-auth-feature-title">{{ $feature['title'] }}</p>
+                            <p class="km-auth-feature-text">{{ $feature['text'] }}</p>
+                        </div>
+                    </li>
                 @endforeach
-            </div>
-            <div class="km-auth-meta">
-                <span>&copy; {{ date('Y') }} KM100 Corporate Group</span>
-                <span class="km-auth-meta-dot" aria-hidden="true"></span>
-                <span>Role-Based Access</span>
-            </div>
+            </ul>
         </div>
     </div>
 </aside>

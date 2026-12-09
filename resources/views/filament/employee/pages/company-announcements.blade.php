@@ -41,7 +41,7 @@
                         </h3>
 
                         <div class="prose prose-zinc dark:prose-invert max-w-none mt-3 text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed">
-                            {!! $item->content !!}
+                            {!! (new \Symfony\Component\HtmlSanitizer\HtmlSanitizer((new \Symfony\Component\HtmlSanitizer\HtmlSanitizerConfig())->allowSafeElements()))->sanitize((string) $item->content) !!}
                         </div>
 
                         @if ($item->author)

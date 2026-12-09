@@ -26,7 +26,7 @@ class EmployeeQrBadgeAction
             ->modalCancelActionLabel('Close')
             ->modalContent(function (Employee $record) {
                 $record->loadMissing(['entity', 'department', 'position']);
-                $qrCode = (new QRCode)->render($record->employee_number);
+                $qrCode = (new QRCode)->render($record->getQrPayload());
 
                 return view('filament.components.employee-attendance-qr', [
                     'employee' => $record,

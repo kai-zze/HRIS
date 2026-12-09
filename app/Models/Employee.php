@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 use Spatie\MediaLibrary\HasMedia;
@@ -34,6 +35,7 @@ class Employee extends Model implements HasMedia
         'user_id',
         'entity_id',
         'employee_number',
+        'qr_token',
         'first_name',
         'middle_name',
         'last_name',
@@ -372,5 +374,28 @@ class Employee extends Model implements HasMedia
 
             return $user;
         });
+    }
+
+    protected static function booted(): void
+    {
+        static::creating(function (Employee $employee): void {
+            if (blank($employee->qr_token)) {
+                $employee->qr_token = 'KM100-'.Str::upper(Str::random(24));
+            }
+        });
+    }
+
+    /**
+     * Return the signed/random token encoded inside QR ID badges (never guessable).
+     */
+    public function getQrPayload(): string
+    {
+        if (blank($this->qr_token)) {
+            $this->forceFill([
+                'qr_token' => 'KM100-'.Str::upper(Str::random(24)),
+            ])->saveQuietly();
+        }
+
+        return (string) $this->qr_token;
     }
 }

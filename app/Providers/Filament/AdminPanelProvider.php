@@ -2,14 +2,15 @@
 
 namespace App\Providers\Filament;
 
+use App\Enums\RoleName;
 use App\Filament\Admin\Pages\Login as AdminLogin;
+use App\Filament\Pages\Dashboard;
 use App\Filament\Pages\EditProfile;
 use App\Filament\Pages\Register;
 use App\Models\User;
 use App\Providers\Filament\Concerns\ConfiguresHrisPanel;
 use Filament\Navigation\MenuItem;
 use Filament\Navigation\NavigationGroup;
-use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\View\PanelsRenderHook;
@@ -29,6 +30,7 @@ class AdminPanelProvider extends PanelProvider
             ->registration(Register::class)
             ->passwordReset()
             ->profile(EditProfile::class, isSimple: false)
+            ->navigation(fn (): bool => ! (auth()->user()?->hasRole(RoleName::AttendanceKiosk->value) ?? false))
             ->navigationGroups([
                 NavigationGroup::make('Core HR'),
                 NavigationGroup::make('Time & Leave'),

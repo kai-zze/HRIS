@@ -2,26 +2,13 @@
 
 namespace App\Filament\Employee\Pages;
 
-use Filament\Auth\Pages\Login as BaseLogin;
-use Filament\Support\Components\Attributes\Unexposed;
+use App\Filament\Auth\HrisLogin;
 use Illuminate\Contracts\Support\Htmlable;
-use Illuminate\Support\HtmlString;
 
-class Login extends BaseLogin
+class Login extends HrisLogin
 {
-    #[Unexposed]
-    public function hasLogo(): bool
-    {
-        return false;
-    }
-
-    public function getHeading(): string|Htmlable
-    {
-        return 'Employee Sign In';
-    }
-
     public function getSubheading(): string|Htmlable|null
     {
-        return 'Sign in with your work email to view your DTR, QR badge, leave credits, and payslips.';
+        return 'Enter your work email to open your employee portal.';
     }
 }
