@@ -92,7 +92,7 @@
                 </div>
             @endif
             <h3 class="line-clamp-2 flex-1 text-right text-[7px] font-bold uppercase leading-[1.15] tracking-tight text-zinc-900 dark:text-white">
-                {{ $employee->entity?->name ?? 'KM100 Corporate Group' }}
+                {{ $employee->entity?->name ?? 'Corporate Group' }}
             </h3>
         </div>
 

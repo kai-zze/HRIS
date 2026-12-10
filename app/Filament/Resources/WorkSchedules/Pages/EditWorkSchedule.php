@@ -15,8 +15,10 @@ class EditWorkSchedule extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
-            DeleteAction::make(),
-            ForceDeleteAction::make(),
+            DeleteAction::make()
+                ->successRedirectUrl(WorkScheduleResource::getUrl('index')),
+            ForceDeleteAction::make()
+                ->successRedirectUrl(WorkScheduleResource::getUrl('index')),
             RestoreAction::make(),
         ];
     }

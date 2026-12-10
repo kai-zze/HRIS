@@ -57,7 +57,7 @@ class EmployeeWelcomeWidget extends Widget
         $latestPayslip = PayrollItem::query()
             ->with('payrollRun:id,cutoff_end')
             ->where('employee_id', $employee->id)
-            ->whereHas('payrollRun', fn ($q) => $q->whereIn('status', ['finalized', 'paid', 'approved']))
+            ->whereHas('payrollRun', fn ($q) => $q->whereIn('status', ['approved', 'locked']))
             ->latest('id')
             ->first();
 

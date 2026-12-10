@@ -45,7 +45,7 @@ class LeaveTypeResource extends Resource
                         Select::make('entity_id')
                             ->label('Entity (Leave blank for Group Standard)')
                             ->options(fn () => Entity::pluck('short_name', 'id'))
-                            ->placeholder('All KM100 Entities'),
+                            ->placeholder('All Companies'),
                         TextInput::make('default_credit_days')->numeric()->default(15)->required(),
                         Toggle::make('is_paid')->label('Paid Leave')->default(true),
                         Toggle::make('is_convertible_to_cash')->label('Convertible to Cash'),

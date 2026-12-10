@@ -35,7 +35,7 @@ class EvaluationPeriodForm
                         Select::make('entity_id')
                             ->label('Target Entity')
                             ->relationship('entity', 'name')
-                            ->placeholder('All KM100 Entities (Group-wide)')
+                            ->placeholder('All Companies (Group-wide)')
                             ->helperText('Leave empty for group-wide ranking cycle.'),
                         DatePicker::make('start_date')
                             ->label('Period Start Date')

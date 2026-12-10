@@ -107,7 +107,7 @@
 </head>
 <body>
     <div class="footer">
-        <span>KM100 HRIS - Confidential Compliance Export</span>
+        <span>Multi-Company HRIS - Confidential Compliance Export</span>
         <span class="footer-right">Generated {{ now()->format('F d, Y h:i A') }}</span>
     </div>
 

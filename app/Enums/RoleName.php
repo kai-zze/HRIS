@@ -32,7 +32,7 @@ enum RoleName: string implements HasColor, HasLabel
     public function description(): string
     {
         return match ($this) {
-            self::SuperAdmin => 'Full access across all KM100 group entities, settings, and audit logs.',
+            self::SuperAdmin => 'Full access across all group companies, settings, and audit logs.',
             self::HrAdmin => 'Manages employees, attendance, leave, payroll, recruitment, performance, and training for their assigned entity.',
             self::Manager => 'Views team records, approves leave and overtime, and submits performance evaluations within their entity.',
             self::Employee => 'Self-service access to own profile, DTR, leave requests, and payslips.',

@@ -284,7 +284,7 @@ class EmployeeForm
                             ->icon('heroicon-o-arrows-right-left')
                             ->schema([
                                 Section::make('Inter-Company Transfers & Position History')
-                                    ->description('Tracks movement across the 5 KM100 group companies, salary adjustments, and promotions.')
+                                    ->description('Tracks movement across the 4 group companies, salary adjustments, and promotions.')
                                     ->schema([
                                         Repeater::make('movements')
                                             ->relationship()

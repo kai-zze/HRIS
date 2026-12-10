@@ -18,7 +18,7 @@ class EntityForm
         return $schema
             ->components([
                 Section::make('Entity Identity')
-                    ->description('Registered company profile within the KM100 corporate group.')
+                    ->description('Registered company profile within the corporate group.')
                     ->columns(2)
                     ->schema([
                         TextInput::make('code')

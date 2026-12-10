@@ -30,11 +30,11 @@
     ];
 @endphp
 
-<aside class="km-auth-brand" aria-label="KM100 HRIS">
+<aside class="km-auth-brand" aria-label="Multi-Company HRIS">
     <div class="km-auth-brand-inner">
         <div class="km-auth-brand-head">
-            <p class="km-auth-brand-title">KM100 HRIS</p>
-            <p class="km-auth-brand-sub">For all four companies</p>
+            <p class="km-auth-brand-title">Multi-Company HRIS</p>
+            <p class="km-auth-brand-sub">Unified HR &amp; Payroll for all four companies</p>
 
             <div class="km-auth-logos">
                 @foreach ($companies as $company)

@@ -28,7 +28,7 @@ class AnnouncementForm
                             ->label('Target Entity')
                             ->relationship('entity', 'name')
                             ->placeholder('All Entities (Group-wide Announcement)')
-                            ->helperText('Leave empty to broadcast to all KM100 group companies.'),
+                            ->helperText('Leave empty to broadcast to all group companies.'),
                         Select::make('category')
                             ->label('Category')
                             ->options([

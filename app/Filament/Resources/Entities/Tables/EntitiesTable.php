@@ -89,6 +89,6 @@ class EntitiesTable
                 ]),
             ])
             ->emptyStateHeading('No corporate entities found')
-            ->emptyStateDescription('Register a KM100 group company to configure its departments, positions, and users.');
+            ->emptyStateDescription('Register a group company to configure its departments, positions, and users.');
     }
 }

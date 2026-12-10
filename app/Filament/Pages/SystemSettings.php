@@ -80,7 +80,7 @@ class SystemSettings extends Page
 
         Notification::make()
             ->title('Settings Saved')
-            ->body('KM100 Group operational parameters updated successfully.')
+            ->body('Operational parameters updated successfully.')
             ->success()
             ->send();
     }

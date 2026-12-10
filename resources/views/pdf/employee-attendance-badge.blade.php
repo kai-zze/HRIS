@@ -162,7 +162,7 @@
                     @endif
                 </td>
                 <td>
-                    <div class="entity">{{ $employee->entity?->name ?? 'KM100 Corporate Group' }}</div>
+                    <div class="entity">{{ $employee->entity?->name ?? 'Corporate Group' }}</div>
                 </td>
             </tr>
         </table>

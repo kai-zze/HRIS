@@ -93,7 +93,7 @@
                     </td>
                 @endif
                 <td style="vertical-align: middle;">
-                    <div class="company-title">{{ $employee->entity?->name ?? 'KM100 GROUP' }}</div>
+                    <div class="company-title">{{ $employee->entity?->name ?? 'CORPORATE GROUP' }}</div>
                     <div class="doc-title">CONFIDENTIAL 201 EMPLOYEE FILE RECORD</div>
                     <div style="color: #71717a; font-size: 10px; margin-top: 2px;">
                         Data Privacy Act (RA 10173) Protected Document &bull; Generated: {{ now()->format('F d, Y h:i A') }}

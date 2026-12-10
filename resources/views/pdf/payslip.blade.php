@@ -136,7 +136,7 @@
                     </td>
                 @endif
                 <td style="width: 65%; vertical-align: middle;">
-                    <div class="company-title">{{ $item->payrollRun->entity->name ?? 'KM100 Group' }}</div>
+                    <div class="company-title">{{ $item->payrollRun->entity->name ?? 'Corporate Group' }}</div>
                     <div class="doc-title">CONFIDENTIAL SALARY PAYSLIP</div>
                     <div class="meta-text">
                         Cutoff Period: {{ \Carbon\Carbon::parse($item->payrollRun->cutoff_start)->format('F d, Y') }} — {{ \Carbon\Carbon::parse($item->payrollRun->cutoff_end)->format('F d, Y') }}
@@ -319,7 +319,7 @@
     <table class="footer-table">
         <tr>
             <td style="width: 60%; vertical-align: top;">
-                <strong>NOTICE:</strong> This payslip is strictly private and confidential. Any discrepancy must be reported to KM100 Group Human Resources within five (5) working days from payout date.
+                <strong>NOTICE:</strong> This payslip is strictly private and confidential. Any discrepancy must be reported to Human Resources within five (5) working days from payout date.
             </td>
             <td style="width: 40%; text-align: right; vertical-align: top;">
                 <div style="margin-top: 15px; border-top: 1px solid #71717a; display: inline-block; width: 180px; text-align: center; padding-top: 3px;">
