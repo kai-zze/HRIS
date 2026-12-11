@@ -57,6 +57,6 @@
         "SESSION_ENCRYPT": "true",
         "SESSION_SECURE_COOKIE": "true",
         "QUEUE_CONNECTION": "sync",
-        "MYSQL_ATTR_SSL_CA": "/etc/ssl/certs/ca-certificates.crt"
+        "MYSQL_ATTR_SSL_CA": "/var/task/user/certs/isrgrootx1.pem"
     }
 }

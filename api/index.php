@@ -13,6 +13,13 @@ foreach ([
     }
 }
 
+$caPath = realpath(__DIR__.'/../certs/isrgrootx1.pem');
+if ($caPath) {
+    putenv("MYSQL_ATTR_SSL_CA={$caPath}");
+    $_ENV['MYSQL_ATTR_SSL_CA'] = $caPath;
+    $_SERVER['MYSQL_ATTR_SSL_CA'] = $caPath;
+}
+
 $_SERVER['SCRIPT_FILENAME'] = __DIR__.'/../public/index.php';
 
 require __DIR__.'/../public/index.php';
