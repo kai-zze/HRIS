@@ -26,6 +26,7 @@ trait ConfiguresHrisPanel
     protected function configureHrisPanel(Panel $panel): Panel
     {
         return $panel
+            ->darkMode(false)
             ->spa(hasPrefetching: true)
             ->unsavedChangesAlerts()
             ->brandName('')
