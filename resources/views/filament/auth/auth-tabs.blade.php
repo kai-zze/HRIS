@@ -52,5 +52,6 @@
                 Employee Portal
             </a>
         </nav>
+        <p class="km-auth-portal-hint">HR staff use the HR &amp; Admin portal. Employees use the Employee Portal.</p>
     </div>
 @endif

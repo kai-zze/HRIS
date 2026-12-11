@@ -1,0 +1,16 @@
+/node_modules
+/tests
+/storage/app/backups
+/storage/logs
+/.impeccable
+/.git
+*.pptx
+*.py
+codebase.txt
+km100_hris_user_flow.png
+km100_user_flowchart_16x9.png
+sidebar_roles_comparison.png
+sidebar_roles_comparison_16x9.png
+HRIS_User_Flow_Slide.pptx
+KM100_HRIS_Owner_Presentation.pptx
+KM100_HRIS_Presentation.pptx
