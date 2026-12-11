@@ -61,6 +61,18 @@
         if (!window.__kmAuthBound) {
             window.__kmAuthBound = true;
 
+            // Sync browser-autofilled inputs with Livewire before form submission.
+            document.addEventListener('submit', (event) => {
+                const form = event.target;
+                if (!form || !form.closest('.fi-simple-main')) return;
+                form.querySelectorAll('input').forEach((input) => {
+                    if (input.value && input.type !== 'checkbox' && input.type !== 'hidden') {
+                        input.dispatchEvent(new Event('input', { bubbles: true }));
+                        input.dispatchEvent(new Event('change', { bubbles: true }));
+                    }
+                });
+            }, true);
+
             document.addEventListener('input', (event) => {
                 if (event.target && event.target.id === 'form.password' && document.querySelector('[data-km-strength]')) {
                     updateStrength(event.target.value || '');

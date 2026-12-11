@@ -63,7 +63,7 @@ abstract class HrisLogin extends BaseLogin
             ->prefixIcon('heroicon-o-envelope')
             ->email()
             ->required()
-            ->autocomplete('email')
+            ->autocomplete('off')
             ->autofocus();
     }
 
@@ -75,7 +75,7 @@ abstract class HrisLogin extends BaseLogin
             ->prefixIcon('heroicon-o-lock-closed')
             ->password()
             ->revealable(filament()->arePasswordsRevealable())
-            ->autocomplete('current-password')
+            ->autocomplete('off')
             ->required()
             ->string();
     }
