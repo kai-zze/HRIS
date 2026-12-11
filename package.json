@@ -4,7 +4,6 @@
     "type": "module",
     "scripts": {
         "build": "vite build",
-        "vercel-build": "vite build",
         "dev": "vite",
         "bundle:codebase": "node scripts/bundle-codebase.js",
         "watch:codebase": "node scripts/watch-codebase.js"
