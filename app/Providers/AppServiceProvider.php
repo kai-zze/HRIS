@@ -98,9 +98,6 @@ class AppServiceProvider extends ServiceProvider
             if ($user->hasRole(RoleName::HrAdmin->value)) {
                 return $entityId === null || $user->entity_id === $entityId;
             }
-            if ($user->hasRole(RoleName::Manager->value)) {
-                return $entityId === null || $user->entity_id === $entityId;
-            }
 
             return false;
         });

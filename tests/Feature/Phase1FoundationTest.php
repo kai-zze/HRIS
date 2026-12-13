@@ -35,7 +35,7 @@ class Phase1FoundationTest extends TestCase
 
         $this->assertGreaterThanOrEqual(4, Department::withoutEntityScope()->count());
         $this->assertGreaterThanOrEqual(10, Position::withoutEntityScope()->count());
-        $this->assertGreaterThanOrEqual(40, User::query()->count());
+        $this->assertGreaterThanOrEqual(38, User::query()->count());
         $this->assertDatabaseHas('users', ['email' => 'superadmin@km100group.ph']);
         $this->assertDatabaseHas('users', ['email' => 'hr.knoah@km100group.ph']);
     }

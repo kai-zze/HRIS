@@ -37,7 +37,6 @@ class LeaveRequestResource extends Resource
         return $user?->hasAnyRole([
             RoleName::SuperAdmin->value,
             RoleName::HrAdmin->value,
-            RoleName::Manager->value,
         ]) ?? false;
     }
 

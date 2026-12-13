@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\RoleName;
+use App\Http\Controllers\EmployeeIdCardController;
 use App\Models\Employee;
 use App\Models\User;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -58,3 +59,12 @@ Route::get('/portal/attendance-badge/pdf/{employeeId}', function (int $employeeI
 
     return $pdf->stream('Attendance-Badge-'.$employee->employee_number.'.pdf');
 })->middleware('auth')->name('employee.attendance-badge.pdf');
+
+Route::get('/verify/id/{token}', [EmployeeIdCardController::class, 'verify'])
+    ->where('token', '[A-Za-z0-9]+')
+    ->middleware('throttle:30,1')
+    ->name('public.id.verify');
+
+Route::get('/id-cards/{issuance}/pdf', [EmployeeIdCardController::class, 'download'])
+    ->middleware('auth')
+    ->name('employee.id-card.pdf');

@@ -9,7 +9,6 @@ enum RoleName: string implements HasColor, HasLabel
 {
     case SuperAdmin = 'Super Admin';
     case HrAdmin = 'HR Admin';
-    case Manager = 'Manager';
     case Employee = 'Employee';
     case AttendanceKiosk = 'Attendance Kiosk';
 
@@ -23,7 +22,6 @@ enum RoleName: string implements HasColor, HasLabel
         return match ($this) {
             self::SuperAdmin => 'primary',
             self::HrAdmin => 'info',
-            self::Manager => 'warning',
             self::Employee => 'gray',
             self::AttendanceKiosk => 'success',
         };
@@ -34,7 +32,6 @@ enum RoleName: string implements HasColor, HasLabel
         return match ($this) {
             self::SuperAdmin => 'Full access across all group companies, settings, and audit logs.',
             self::HrAdmin => 'Manages employees, attendance, leave, payroll, recruitment, performance, and training for their assigned entity.',
-            self::Manager => 'Views team records, approves leave and overtime, and submits performance evaluations within their entity.',
             self::Employee => 'Self-service access to own profile, DTR, leave requests, and payslips.',
             self::AttendanceKiosk => 'Dedicated front-desk QR scanner access for recording employee time-in and time-out.',
         };

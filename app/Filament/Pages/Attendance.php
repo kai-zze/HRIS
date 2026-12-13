@@ -8,6 +8,7 @@ use App\Models\DailyTimeRecord;
 use App\Models\Employee;
 use App\Models\User;
 use App\Services\AttendanceService;
+use App\Services\EmployeeIdCardService;
 use App\Services\EntityContextService;
 use BackedEnum;
 use Carbon\Carbon;
@@ -115,15 +116,19 @@ class Attendance extends Page
         $user = Auth::user();
         $isKioskOnly = $user instanceof User && $user->hasRole(RoleName::AttendanceKiosk->value);
 
-        $employee = Employee::withoutGlobalScopes()
-            ->with(['entity', 'department', 'position'])
-            ->where(function ($query) use ($raw, $isKioskOnly): void {
-                $query->where('qr_token', $raw);
-                if (! $isKioskOnly) {
-                    $query->orWhereRaw('LOWER(employee_number) = ?', [strtolower($raw)]);
-                }
-            })
-            ->first();
+        $employee = app(EmployeeIdCardService::class)->resolveEmployeeFromScan($raw);
+
+        if (! $employee) {
+            $employee = Employee::withoutGlobalScopes()
+                ->with(['entity', 'department', 'position'])
+                ->where(function ($query) use ($raw, $isKioskOnly): void {
+                    $query->where('qr_token', $raw);
+                    if (! $isKioskOnly) {
+                        $query->orWhereRaw('LOWER(employee_number) = ?', [strtolower($raw)]);
+                    }
+                })
+                ->first();
+        }
 
         if (! $employee) {
             $this->lastResult = [

@@ -73,34 +73,20 @@ trait ConfiguresHrisPanel
                 },
             )
             ->renderHook(
-                PanelsRenderHook::SIMPLE_LAYOUT_START,
-                fn (): string => filament()->auth()->guest()
-                    ? view('filament.auth.brand-panel')->render()
-                    : '',
-            )
-            ->renderHook(
                 PanelsRenderHook::AUTH_LOGIN_FORM_BEFORE,
-                fn (): string => view('filament.auth.auth-tabs', [
-                    'active' => 'login',
-                    'showTabs' => ! request()->is('portal*'),
+                fn (): string => view('filament.auth.auth-header', [
                     'showPortal' => true,
                 ])->render(),
             )
             ->renderHook(
-                PanelsRenderHook::AUTH_LOGIN_FORM_AFTER,
-                fn (): string => view('filament.auth.login-footer')->render(),
-            )
-            ->renderHook(
                 PanelsRenderHook::AUTH_REGISTER_FORM_BEFORE,
-                fn (): string => view('filament.auth.auth-tabs', [
-                    'active' => 'register',
-                    'showTabs' => true,
+                fn (): string => view('filament.auth.auth-header', [
                     'showPortal' => false,
                 ])->render(),
             )
             ->renderHook(
-                PanelsRenderHook::AUTH_REGISTER_FORM_AFTER,
-                fn (): string => view('filament.auth.register-footer')->render(),
+                PanelsRenderHook::SIMPLE_LAYOUT_END,
+                fn (): string => view('filament.auth.auth-footer')->render(),
             )
             ->middleware([
                 EncryptCookies::class,

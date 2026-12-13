@@ -40,23 +40,19 @@ class UserSeeder extends Seeder
         );
         $superAdmin->syncRoles([RoleName::SuperAdmin->value]);
 
-        // 2. HR Admins & Managers per entity
+        // 2. HR Admins per entity
         $leadership = [
             EntityCode::Stc->value => [
                 'hr' => ['name' => 'Marites Navarro', 'email' => 'hr.stc@km100group.ph'],
-                'manager' => ['name' => 'Rolando Cruz', 'email' => 'manager.stc@km100group.ph'],
             ],
             EntityCode::KnoahMari->value => [
                 'hr' => ['name' => 'Patricia Santos', 'email' => 'hr.knoah@km100group.ph'],
-                'manager' => ['name' => 'Gabriel Bautista', 'email' => 'manager.knoah@km100group.ph'],
             ],
             EntityCode::RedGoose->value => [
                 'hr' => ['name' => 'Jerome Aquino', 'email' => 'hr.redgoose@km100group.ph'],
-                'manager' => ['name' => 'Danilo Pascual', 'email' => 'manager.redgoose@km100group.ph'],
             ],
             EntityCode::Petc->value => [
                 'hr' => ['name' => 'Camille Soriano', 'email' => 'hr.petc@km100group.ph'],
-                'manager' => ['name' => 'Noel Mercado', 'email' => 'manager.petc@km100group.ph'],
             ],
         ];
 
@@ -80,18 +76,6 @@ class UserSeeder extends Seeder
                 ],
             );
             $hrUser->syncRoles([RoleName::HrAdmin->value]);
-
-            $managerUser = User::query()->updateOrCreate(
-                ['email' => $accounts['manager']['email']],
-                [
-                    'entity_id' => $entity->id,
-                    'name' => $accounts['manager']['name'],
-                    'password' => $password,
-                    'is_active' => true,
-                    'email_verified_at' => now(),
-                ],
-            );
-            $managerUser->syncRoles([RoleName::Manager->value]);
         }
 
         // 3. Employee demo accounts distributed across the 4 KM100 entities

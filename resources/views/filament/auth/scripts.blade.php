@@ -1,7 +1,5 @@
 <script>
     (() => {
-        const strengthLabels = ['', 'Weak', 'Fair', 'Good', 'Strong'];
-
         const enhance = () => {
             document.querySelectorAll('.fi-simple-main .fi-input-wrp-actions button').forEach((btn) => {
                 const input = btn.closest('.fi-input-wrp')?.querySelector('input');
@@ -33,28 +31,6 @@
             });
         };
 
-        const updateStrength = (value) => {
-            document.querySelectorAll('[data-km-strength]').forEach((box) => {
-                const checks = {
-                    length: value.length >= 8,
-                    case: /[a-z]/.test(value) && /[A-Z]/.test(value),
-                    number: /\d/.test(value),
-                    symbol: /[^A-Za-z0-9]/.test(value),
-                };
-                const level = value.length === 0 ? 0 : Object.values(checks).filter(Boolean).length;
-
-                box.dataset.level = String(level);
-                box.querySelectorAll('[data-rule]').forEach((li) => {
-                    li.classList.toggle('is-met', Boolean(checks[li.dataset.rule]));
-                });
-
-                const label = box.querySelector('[data-km-strength-label]');
-                if (label) {
-                    label.textContent = level === 0 ? '' : `Password strength: ${strengthLabels[level]}`;
-                }
-            });
-        };
-
         window.kmAuthEnhance = enhance;
         enhance();
 
@@ -72,12 +48,6 @@
                     }
                 });
             }, true);
-
-            document.addEventListener('input', (event) => {
-                if (event.target && event.target.id === 'form.password' && document.querySelector('[data-km-strength]')) {
-                    updateStrength(event.target.value || '');
-                }
-            });
 
             document.addEventListener('livewire:navigated', () => {
                 if (window.kmAuthEnhance) window.kmAuthEnhance();

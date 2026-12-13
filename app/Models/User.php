@@ -103,7 +103,6 @@ class User extends Authenticatable implements FilamentUser
             return $this->hasAnyRole([
                 RoleName::SuperAdmin->value,
                 RoleName::HrAdmin->value,
-                RoleName::Manager->value,
                 RoleName::AttendanceKiosk->value,
             ]);
         }

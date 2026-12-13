@@ -49,7 +49,6 @@ class EmployeePanelProvider extends PanelProvider
                     ->visible(fn (): bool => auth()->user()?->hasAnyRole([
                         RoleName::SuperAdmin->value,
                         RoleName::HrAdmin->value,
-                        RoleName::Manager->value,
                     ])),
             ])
             ->discoverResources(in: app_path('Filament/Employee/Resources'), for: 'App\Filament\Employee\Resources')

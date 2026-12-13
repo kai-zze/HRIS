@@ -10,7 +10,6 @@ use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
-use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Support\Components\Attributes\Unexposed;
 use Filament\Support\Enums\Width;
@@ -57,8 +56,7 @@ class Register extends BaseRegister
                     ->required()
                     ->options(Entity::where('is_active', true)->pluck('short_name', 'id'))
                     ->placeholder('Select company')
-                    ->prefixIcon('heroicon-o-building-office-2')
-                    ->helperText('You will be registered as an HR Admin for this company.'),
+                    ->prefixIcon('heroicon-o-building-office-2'),
                 TextInput::make('passkey')
                     ->label('Company passkey')
                     ->prefixIcon('heroicon-o-key')
@@ -66,18 +64,16 @@ class Register extends BaseRegister
                     ->revealable()
                     ->required()
                     ->placeholder('Enter company passkey')
-                    ->helperText('Provided by your Super Admin.')
                     ->maxLength(64),
                 $this->getPasswordFormComponent()
                     ->prefixIcon('heroicon-o-lock-closed')
                     ->placeholder('Create a strong password'),
-                View::make('filament.auth.password-strength'),
                 $this->getPasswordConfirmationFormComponent()
                     ->prefixIcon('heroicon-o-lock-closed')
                     ->placeholder('Re-enter your password'),
                 Checkbox::make('declaration')
                     ->label(new HtmlString(
-                        '<strong>Declaration</strong> I confirm that I am authorized by my company to register as an HR Admin and will keep employee records confidential.'
+                        'I confirm I am authorized by my company to register as an HR Admin and will keep employee records confidential.'
                     ))
                     ->accepted()
                     ->validationMessages(['accepted' => 'Please confirm the declaration to continue.'])

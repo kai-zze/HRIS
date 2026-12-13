@@ -6,6 +6,7 @@ use App\Enums\EmploymentStatus;
 use App\Enums\RoleName;
 use App\Exports\EmployeesExport;
 use App\Filament\Actions\EmployeeQrBadgeAction;
+use App\Filament\Actions\IssueEmployeeIdCardAction;
 use App\Filament\Resources\Employees\EmployeeResource;
 use App\Models\Department;
 use App\Models\Employee;
@@ -90,6 +91,7 @@ class EmployeesTable
             ->recordActions([
                 ViewAction::make(),
                 EditAction::make(),
+                IssueEmployeeIdCardAction::make(),
                 EmployeeQrBadgeAction::make(),
                 Action::make('createPortalAccount')
                     ->label('Create Portal Account')

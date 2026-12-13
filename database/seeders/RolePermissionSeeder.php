@@ -72,11 +72,7 @@ class RolePermissionSeeder extends Seeder
             'employees.delete',
         ]);
 
-        $manager = Role::findOrCreate(RoleName::Manager->value, 'web');
-        $manager->syncPermissions([
-            'departments.view',
-            'positions.view',
-        ]);
+        Role::query()->where('name', 'Manager')->delete();
 
         $employee = Role::findOrCreate(RoleName::Employee->value, 'web');
         $employee->syncPermissions([]);

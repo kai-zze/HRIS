@@ -190,6 +190,16 @@ class Employee extends Model implements HasMedia
         return $this->hasMany(EmergencyContact::class);
     }
 
+    public function idIssuances(): HasMany
+    {
+        return $this->hasMany(EmployeeIdIssuance::class)->latest('id');
+    }
+
+    public function activeIdIssuance(): HasOne
+    {
+        return $this->hasOne(EmployeeIdIssuance::class)->active()->latestOfMany();
+    }
+
     public function dependents(): HasMany
     {
         return $this->hasMany(Dependent::class);
