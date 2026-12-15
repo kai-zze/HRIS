@@ -12,9 +12,12 @@ use App\Models\Employee;
 use App\Models\Entity;
 use App\Models\Position;
 use App\Models\User;
+use App\Models\WorkSchedule;
 use App\Services\EntityContextService;
+use Carbon\Carbon;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -35,6 +38,7 @@ class EmployeeForm
         return $schema
             ->components([
                 Tabs::make('201 File Sections')
+                    ->persistTabInQueryString()
                     ->tabs([
                         // Tab 1: Personal Info
                         Tab::make('Personal Information')
@@ -69,6 +73,15 @@ class EmployeeForm
                                                     $set('employee_number', Employee::generateEmployeeNumber((int) $state));
                                                     $set('department_id', null);
                                                     $set('position_id', null);
+                                                    $defaultSched = WorkSchedule::withoutGlobalScopes()
+                                                        ->where('entity_id', (int) $state)
+                                                        ->where('is_active', true)
+                                                        ->orderByDesc('is_default')
+                                                        ->first();
+                                                    $set('work_schedule_id', $defaultSched?->id);
+                                                    $set('work_schedule', $defaultSched
+                                                        ? sprintf('%s (%s - %s)', $defaultSched->name, Carbon::parse($defaultSched->time_in)->format('g:i A'), Carbon::parse($defaultSched->time_out)->format('g:i A'))
+                                                        : 'Monday - Friday (8:00 AM - 5:00 PM)');
                                                 }
                                             }),
                                         FileUpload::make('photo_path')
@@ -77,6 +90,8 @@ class EmployeeForm
                                             ->visibility('public')
                                             ->avatar()
                                             ->image()
+                                            ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                                            ->maxSize(10240)
                                             ->directory('employee-photos'),
                                         TextInput::make('first_name')->required()->maxLength(100),
                                         TextInput::make('middle_name')->maxLength(100),
@@ -139,10 +154,44 @@ class EmployeeForm
                                             ->required()
                                             ->native(false),
                                         DatePicker::make('regularization_date')->native(false),
-                                        TextInput::make('work_schedule')
-                                            ->default('Monday - Friday (8:00 AM - 5:00 PM)')
+                                        Select::make('work_schedule_id')
+                                            ->label('Work schedule')
+                                            ->options(fn (Get $get) => WorkSchedule::withoutGlobalScopes()
+                                                ->where('entity_id', $get('entity_id'))
+                                                ->where('is_active', true)
+                                                ->orderByDesc('is_default')
+                                                ->get()
+                                                ->mapWithKeys(fn (WorkSchedule $ws): array => [
+                                                    $ws->id => sprintf(
+                                                        '%s (%s - %s)',
+                                                        $ws->name,
+                                                        Carbon::parse($ws->time_in)->format('g:i A'),
+                                                        Carbon::parse($ws->time_out)->format('g:i A'),
+                                                    ),
+                                                ]))
+                                            ->default(function (Get $get): ?int {
+                                                $entityId = $get('entity_id') ?? app(EntityContextService::class)->activeEntityId();
+
+                                                return $entityId
+                                                    ? WorkSchedule::withoutGlobalScopes()
+                                                        ->where('entity_id', $entityId)
+                                                        ->where('is_active', true)
+                                                        ->orderByDesc('is_default')
+                                                        ->value('id')
+                                                    : null;
+                                            })
+                                            ->searchable()
+                                            ->live()
+                                            ->afterStateUpdated(function (Set $set, $state): void {
+                                                $ws = $state ? WorkSchedule::withoutGlobalScopes()->find((int) $state) : null;
+                                                $set('work_schedule', $ws
+                                                    ? sprintf('%s (%s - %s)', $ws->name, Carbon::parse($ws->time_in)->format('g:i A'), Carbon::parse($ws->time_out)->format('g:i A'))
+                                                    : 'Monday - Friday (8:00 AM - 5:00 PM)');
+                                            })
                                             ->required()
                                             ->columnSpan(2),
+                                        Hidden::make('work_schedule')
+                                            ->default('Monday - Friday (8:00 AM - 5:00 PM)'),
                                         TextInput::make('basic_salary')
                                             ->label('Basic Monthly Salary (PHP)')
                                             ->numeric()
@@ -193,6 +242,8 @@ class EmployeeForm
                                     ->schema([
                                         Repeater::make('emergencyContacts')
                                             ->relationship()
+                                            ->defaultItems(0)
+                                            ->collapsible()
                                             ->columns(3)
                                             ->schema([
                                                 TextInput::make('name')->required(),
@@ -206,6 +257,8 @@ class EmployeeForm
                                     ->schema([
                                         Repeater::make('dependents')
                                             ->relationship()
+                                            ->defaultItems(0)
+                                            ->collapsible()
                                             ->columns(3)
                                             ->schema([
                                                 TextInput::make('name')->required(),
@@ -224,6 +277,8 @@ class EmployeeForm
                                     ->schema([
                                         Repeater::make('educationRecords')
                                             ->relationship()
+                                            ->defaultItems(0)
+                                            ->collapsible()
                                             ->columns(4)
                                             ->schema([
                                                 Select::make('level')
@@ -242,6 +297,8 @@ class EmployeeForm
                                     ->schema([
                                         Repeater::make('workHistories')
                                             ->relationship()
+                                            ->defaultItems(0)
+                                            ->collapsible()
                                             ->columns(3)
                                             ->schema([
                                                 TextInput::make('company_name')->required(),
@@ -262,6 +319,8 @@ class EmployeeForm
                                     ->schema([
                                         Repeater::make('documents')
                                             ->relationship()
+                                            ->defaultItems(0)
+                                            ->collapsible()
                                             ->columns(3)
                                             ->schema([
                                                 Select::make('document_type')
@@ -271,7 +330,18 @@ class EmployeeForm
                                                 FileUpload::make('file_path')
                                                     ->label('Document File')
                                                     ->directory('employee-201-docs')
-                                                    ->storeFileNamesIn('file_name'),
+                                                    ->storeFileNamesIn('file_name')
+                                                    ->acceptedFileTypes([
+                                                        'application/pdf',
+                                                        'image/jpeg',
+                                                        'image/png',
+                                                        'image/webp',
+                                                        'application/msword',
+                                                        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                                                    ])
+                                                    ->maxSize(10240)
+                                                    ->downloadable()
+                                                    ->extraFieldWrapperAttributes(['class' => 'km-doc-upload']),
                                                 DatePicker::make('issue_date')->native(false),
                                                 DatePicker::make('expiry_date')->native(false),
                                                 TextInput::make('remarks')->columnSpanFull(),
@@ -288,6 +358,8 @@ class EmployeeForm
                                     ->schema([
                                         Repeater::make('movements')
                                             ->relationship()
+                                            ->defaultItems(0)
+                                            ->collapsible()
                                             ->columns(3)
                                             ->schema([
                                                 Select::make('movement_type')
@@ -333,13 +405,17 @@ class EmployeeForm
                                         Textarea::make('separation_reason')->rows(2)->columnSpanFull(),
                                         Toggle::make('clearance_completed')
                                             ->label('Company Clearance Signed & Completed')
-                                            ->default(false),
+                                            ->default(false)
+                                            ->dehydrateStateUsing(fn (?bool $state): bool => (bool) $state),
                                         Select::make('final_pay_status')
                                             ->options([
                                                 'pending' => 'Pending Computation',
                                                 'processing' => 'Processing / Audit',
                                                 'released' => 'Released to Employee',
-                                            ])->default('pending'),
+                                            ])
+                                            ->default('pending')
+                                            ->selectablePlaceholder(false)
+                                            ->dehydrateStateUsing(fn (?string $state): string => $state ?: 'pending'),
                                     ]),
                             ]),
                     ])

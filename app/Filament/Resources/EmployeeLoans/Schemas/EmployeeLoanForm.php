@@ -67,9 +67,11 @@ class EmployeeLoanForm
                         Select::make('status')
                             ->label('Status')
                             ->options([
+                                'pending' => 'Pending Approval',
                                 'active' => 'Active',
                                 'paid' => 'Fully Paid',
                                 'suspended' => 'Suspended',
+                                'rejected' => 'Rejected',
                             ])
                             ->default('active')
                             ->required(),

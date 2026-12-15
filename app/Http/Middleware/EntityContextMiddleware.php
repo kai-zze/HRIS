@@ -44,7 +44,8 @@ class EntityContextMiddleware
             'success' => Color::Emerald,
             'warning' => Color::Amber,
             'danger' => Color::Rose,
-            'info' => $code ? Color::hex($code->brandAccessibleHex()) : Color::Sky,
+            // Info stays semantic blue; never borrow a company brand color.
+            'info' => Color::Sky,
         ]);
 
         return $next($request);

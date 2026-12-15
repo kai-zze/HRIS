@@ -14,6 +14,8 @@ class CreateMyLeaveRequest extends CreateRecord
 {
     protected static string $resource = MyLeaveRequestResource::class;
 
+    protected static bool $canCreateAnother = false;
+
     protected function mutateFormDataBeforeCreate(array $data): array
     {
         $employee = auth()->user()?->employeeProfile();

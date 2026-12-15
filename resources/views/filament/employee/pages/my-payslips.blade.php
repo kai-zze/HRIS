@@ -68,11 +68,21 @@
                                     </td>
                                     <td class="px-6 py-4 text-center">
                                         <button
-                                            wire:click="downloadPayslip({{ $item->id }})"
-                                            class="inline-flex items-center gap-1.5 rounded-lg bg-zinc-100 px-3 py-1.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-200 transition border border-zinc-200 dark:bg-zinc-800 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-700"
+                                            type="button"
+                                            x-data="{ downloading: false }"
+                                            x-on:click="if (downloading) return; downloading = true; $wire.downloadPayslip({{ $item->id }}).finally(() => { downloading = false; })"
+                                            x-bind:disabled="downloading"
+                                            x-bind:aria-busy="downloading"
+                                            class="inline-flex items-center justify-center gap-1.5 rounded-lg bg-zinc-100 px-3 py-1.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-200 active:scale-[0.98] disabled:opacity-60 disabled:cursor-wait transition border border-zinc-200 dark:bg-zinc-800 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-700"
                                         >
-                                            <x-heroicon-o-document-arrow-down class="h-4 w-4" />
-                                            <span>Download PDF</span>
+                                            <span x-show="! downloading" class="inline-flex items-center gap-1.5">
+                                                <x-heroicon-o-document-arrow-down class="h-4 w-4" />
+                                                <span>Download PDF</span>
+                                            </span>
+                                            <span x-show="downloading" x-cloak class="inline-flex items-center gap-1.5">
+                                                <x-filament::loading-indicator class="h-4 w-4" />
+                                                <span>Downloading...</span>
+                                            </span>
                                         </button>
                                     </td>
                                 </tr>

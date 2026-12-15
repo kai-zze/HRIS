@@ -7,7 +7,6 @@ use App\Models\LeaveRequest;
 use App\Services\EntityContextService;
 use App\Services\LeaveBalanceService;
 use Filament\Actions\Action;
-use Filament\Actions\EditAction;
 use Filament\Notifications\Notification;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -43,22 +42,8 @@ class LeaveRequestsTable
                 SelectFilter::make('status')->options(RequestStatus::class),
             ])
             ->recordActions([
-                EditAction::make(),
-                Action::make('managerEndorse')
-                    ->label('Supervisor Endorse')
-                    ->icon('heroicon-o-check')
-                    ->color('info')
-                    ->visible(fn (LeaveRequest $record) => $record->status === RequestStatus::Pending)
-                    ->action(function (LeaveRequest $record) {
-                        $record->update([
-                            'status' => RequestStatus::ApprovedByManager,
-                            'manager_id' => Auth::id(),
-                            'manager_action_at' => now(),
-                        ]);
-                        Notification::make()->title('Leave Request Endorsed to HR')->success()->send();
-                    }),
                 Action::make('hrApprove')
-                    ->label('HR Final Approval')
+                    ->label('Approve')
                     ->icon('heroicon-o-check-circle')
                     ->color('success')
                     ->visible(fn (LeaveRequest $record) => in_array($record->status, [RequestStatus::Pending, RequestStatus::ApprovedByManager]))

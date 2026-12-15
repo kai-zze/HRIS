@@ -3,7 +3,9 @@
 namespace App\Filament\Resources\EmployeeLoans\Tables;
 
 use App\Models\EmployeeLoan;
+use Filament\Actions\Action;
 use Filament\Actions\EditAction;
+use Filament\Notifications\Notification;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -45,7 +47,19 @@ class EmployeeLoansTable
                     ->alignRight(),
                 TextColumn::make('status')
                     ->label('Status')
-                    ->formatStateUsing(fn (string $state): string => ucfirst($state)),
+                    ->badge()
+                    ->color(fn (string $state): string => match ($state) {
+                        'pending' => 'warning',
+                        'active' => 'success',
+                        'paid' => 'info',
+                        'suspended', 'rejected' => 'danger',
+                        default => 'gray',
+                    })
+                    ->formatStateUsing(fn (string $state): string => match ($state) {
+                        'pending' => 'Pending Approval',
+                        'paid' => 'Fully Paid',
+                        default => ucfirst($state),
+                    }),
                 TextColumn::make('start_date')
                     ->label('Start Date')
                     ->date('M d, Y')
@@ -54,9 +68,11 @@ class EmployeeLoansTable
             ->filters([
                 SelectFilter::make('status')
                     ->options([
+                        'pending' => 'Pending Approval',
                         'active' => 'Active',
-                        'paid' => 'Paid',
+                        'paid' => 'Fully Paid',
                         'suspended' => 'Suspended',
+                        'rejected' => 'Rejected',
                     ]),
                 SelectFilter::make('loan_type')
                     ->options([
@@ -67,6 +83,26 @@ class EmployeeLoansTable
             ])
             ->actions([
                 EditAction::make(),
+                Action::make('approve')
+                    ->label('Approve')
+                    ->icon('heroicon-o-check-circle')
+                    ->color('success')
+                    ->requiresConfirmation()
+                    ->visible(fn (EmployeeLoan $record): bool => $record->status === 'pending')
+                    ->action(function (EmployeeLoan $record): void {
+                        $record->update(['status' => 'active']);
+                        Notification::make()->title('Loan Approved & Activated')->success()->send();
+                    }),
+                Action::make('reject')
+                    ->label('Reject')
+                    ->icon('heroicon-o-x-circle')
+                    ->color('danger')
+                    ->requiresConfirmation()
+                    ->visible(fn (EmployeeLoan $record): bool => $record->status === 'pending')
+                    ->action(function (EmployeeLoan $record): void {
+                        $record->update(['status' => 'rejected']);
+                        Notification::make()->title('Loan Request Rejected')->danger()->send();
+                    }),
             ])
             ->defaultSort('start_date', 'desc');
     }

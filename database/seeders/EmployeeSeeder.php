@@ -206,8 +206,8 @@ class EmployeeSeeder extends Seeder
                 'email' => 'manager.redgoose@km100group.ph',
                 'contact_number' => '+63 918 901 2345',
                 'residential_address' => 'San Lorenzo, Makati City',
-                'dept_code' => 'LOG',
-                'pos_code' => 'LOG-MGR',
+                'dept_code' => 'FOH',
+                'pos_code' => 'FOH-MGR',
                 'status' => EmploymentStatus::Regular,
                 'hired' => '2018-11-01',
                 'reg_date' => '2019-05-01',
@@ -224,8 +224,8 @@ class EmployeeSeeder extends Seeder
                 'email' => 'paulo.salazar@km100group.ph',
                 'contact_number' => '+63 921 012 3456',
                 'residential_address' => 'Bangkal, Makati City',
-                'dept_code' => 'LOG',
-                'pos_code' => 'LOG-COOR',
+                'dept_code' => 'FOH',
+                'pos_code' => 'FOH-BAR',
                 'status' => EmploymentStatus::Regular,
                 'hired' => '2022-07-15',
                 'reg_date' => '2023-01-15',
@@ -241,7 +241,7 @@ class EmployeeSeeder extends Seeder
                 'birthdate' => '1989-01-22',
                 'sex' => Gender::Female,
                 'civil_status' => CivilStatus::Married,
-                'email' => 'hr.stc@km100group.ph',
+                'email' => 'marites.navarro@km100group.ph',
                 'contact_number' => '+63 917 111 2233',
                 'residential_address' => 'Guinhawa, Malolos, Bulacan',
                 'dept_code' => 'ADM',
@@ -259,7 +259,7 @@ class EmployeeSeeder extends Seeder
                 'birthdate' => '1986-06-17',
                 'sex' => Gender::Male,
                 'civil_status' => CivilStatus::Married,
-                'email' => 'manager.stc@km100group.ph',
+                'email' => 'rolando.cruz@km100group.ph',
                 'contact_number' => '+63 918 222 3344',
                 'residential_address' => 'Tikay, Malolos, Bulacan',
                 'dept_code' => 'ACAD',
@@ -345,14 +345,14 @@ class EmployeeSeeder extends Seeder
                 ->where('code', $data['pos_code'])
                 ->first();
 
-            $empNumber = sprintf('%s-2026-%04d', $entity->code, $counter++);
+            $existing = Employee::withoutGlobalScopes()->where('email', $data['email'])->first();
 
             $employee = Employee::withoutGlobalScopes()->updateOrCreate(
                 ['email' => $data['email']],
                 [
                     'user_id' => $user?->id,
                     'entity_id' => $entity->id,
-                    'employee_number' => $empNumber,
+                    'employee_number' => $existing?->employee_number ?? $this->nextEmployeeNumber($entity, $counter),
                     'first_name' => $data['first_name'],
                     'middle_name' => $data['middle_name'],
                     'last_name' => $data['last_name'],
@@ -461,5 +461,111 @@ class EmployeeSeeder extends Seeder
                 );
             }
         }
+
+        // 2. Backfill an employee profile for every operating-entity user that
+        //    does not have one, so lists, attendance, payroll, and the career
+        //    portal all have sample data for every account.
+        $usersWithoutProfile = User::query()
+            ->whereNotNull('entity_id')
+            ->whereDoesntHave('employee')
+            ->orderBy('id')
+            ->get();
+
+        foreach ($usersWithoutProfile as $index => $user) {
+            $entity = Entity::query()->find($user->entity_id);
+
+            if (! $entity) {
+                continue;
+            }
+
+            $nameParts = preg_split('/\s+/', trim((string) $user->name)) ?: [];
+            $firstName = array_shift($nameParts) ?: 'Employee';
+            $lastName = count($nameParts) > 0 ? array_pop($nameParts) : $firstName;
+            $middleName = count($nameParts) > 0 ? implode(' ', $nameParts) : null;
+
+            $departments = Department::withoutEntityScope()->where('entity_id', $entity->id)->orderBy('id')->get();
+            $department = $departments->isNotEmpty() ? $departments[$index % $departments->count()] : null;
+
+            $positions = Position::withoutEntityScope()->where('entity_id', $entity->id)->orderBy('id')->get();
+            $position = $positions->isNotEmpty() ? $positions[$index % $positions->count()] : null;
+
+            $existingProfile = Employee::withoutGlobalScopes()->where('email', $user->email)->first();
+
+            $employee = Employee::withoutGlobalScopes()->updateOrCreate(
+                ['email' => $user->email],
+                [
+                    'user_id' => $user->id,
+                    'entity_id' => $entity->id,
+                    'employee_number' => $existingProfile?->employee_number ?? $this->nextEmployeeNumber($entity, $counter),
+                    'first_name' => $firstName,
+                    'middle_name' => $middleName,
+                    'last_name' => $lastName,
+                    'birthdate' => now()->subYears(24 + ($index % 20))->subDays($index)->toDateString(),
+                    'sex' => $index % 2 === 0 ? Gender::Female : Gender::Male,
+                    'civil_status' => $index % 3 === 0 ? CivilStatus::Married : CivilStatus::Single,
+                    'contact_number' => sprintf('+63 917 %03d %04d', 100 + ($index % 800), 1000 + ($index * 37) % 9000),
+                    'residential_address' => 'Sample Address, Metro Manila',
+                    'permanent_address' => 'Sample Address, Metro Manila',
+                    'tin' => '123-456-789-000',
+                    'sss_number' => '34-5678901-2',
+                    'philhealth_number' => '12-345678901-2',
+                    'pagibig_number' => '1234-5678-9012',
+                    'bank_name' => 'BDO Unibank',
+                    'bank_account_number' => '001234567890',
+                    'department_id' => $department?->id,
+                    'position_id' => $position?->id,
+                    'employment_status' => EmploymentStatus::Regular,
+                    'date_hired' => now()->subMonths(6 + $index)->startOfMonth()->toDateString(),
+                    'regularization_date' => now()->subMonths(1)->startOfMonth()->toDateString(),
+                    'basic_salary' => 22000 + (($index * 1500) % 30000),
+                ]
+            );
+
+            EmergencyContact::updateOrCreate(
+                ['employee_id' => $employee->id, 'name' => "Emergency Contact for {$firstName}"],
+                [
+                    'relationship' => 'Parent',
+                    'contact_number' => '+63 917 555 0000',
+                    'address' => $employee->residential_address,
+                ]
+            );
+
+            EducationRecord::updateOrCreate(
+                ['employee_id' => $employee->id, 'school_name' => 'Polytechnic University of the Philippines'],
+                [
+                    'level' => 'College',
+                    'degree_or_course' => 'Bachelor of Science',
+                    'year_graduated' => (string) (2010 + ($index % 12)),
+                ]
+            );
+
+            WorkHistory::updateOrCreate(
+                ['employee_id' => $employee->id, 'company_name' => 'Sample Previous Employer Inc.'],
+                [
+                    'position_title' => $position?->title ?? 'Associate',
+                    'start_date' => now()->subYears(4)->toDateString(),
+                    'end_date' => now()->subYears(1)->toDateString(),
+                    'reason_for_leaving' => 'Career growth',
+                ]
+            );
+
+            EmployeeDocument::updateOrCreate(
+                ['employee_id' => $employee->id, 'title' => 'Employment Contract (Signed)'],
+                [
+                    'document_type' => DocumentType::EmploymentContract,
+                    'issue_date' => $employee->date_hired,
+                    'expiry_date' => null,
+                ]
+            );
+        }
+    }
+
+    private function nextEmployeeNumber(Entity $entity, int &$counter): string
+    {
+        do {
+            $number = sprintf('2026-%s-%04d', $entity->code, $counter++);
+        } while (Employee::withoutGlobalScopes()->where('employee_number', $number)->exists());
+
+        return $number;
     }
 }

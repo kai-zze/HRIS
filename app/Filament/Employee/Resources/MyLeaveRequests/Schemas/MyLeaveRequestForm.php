@@ -22,7 +22,7 @@ class MyLeaveRequestForm
 
         return $schema->components([
             Section::make('File Leave Request')
-                ->description('Submit a formal leave application for supervisor endorsement and HR approval.')
+                ->description('Submit a formal leave application for HR review and approval.')
                 ->schema([
                     Grid::make(2)->schema([
                         Select::make('leave_type_id')

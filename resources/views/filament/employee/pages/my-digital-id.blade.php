@@ -56,9 +56,9 @@
         @else
             @php
                 $isWideLogo = in_array($employee->entity?->code, ['KNOAH', 'REDGOOSE'], true);
-                $logoStyle = $isWideLogo
-                    ? 'width: 82px; height: 36px; object-fit: contain; flex: 0 0 auto;'
-                    : 'width: 44px; height: 44px; object-fit: contain; flex: 0 0 auto;';
+                $entityName = $employee->entity?->name ?? 'Corporate Group';
+                $entityNameSize = mb_strlen($entityName) > 36 ? '9.4px' : '9.9px';
+                $brandHex = \App\Enums\EntityCode::tryFrom((string) ($employee->entity?->code ?? ''))?->brandHex() ?? '#18181b';
             @endphp
             <div style="display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: center; gap: 48px;">
                 {{-- Front --}}
@@ -66,60 +66,75 @@
                     <div style="margin-bottom: 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #71717a;">
                         Front
                     </div>
-                    <div style="width: 300px; height: 476px; overflow: hidden; border: 1px solid #e4e4e7; border-radius: 18px; background: #ffffff; padding: 18px 20px 14px; box-shadow: 0 18px 40px rgba(24, 24, 27, 0.12); display: flex; flex-direction: column; justify-content: space-between;">
-                        <div style="display: flex; align-items: center; gap: 12px;">
-                            @if ($employee->entity?->logo_url)
-                                <img src="{{ $employee->entity->logo_url }}" alt="Company Logo" style="{{ $logoStyle }}">
-                            @else
-                                <div style="width: 44px; height: 44px; border-radius: 9999px; background: #18181b; color: #ffffff; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex: 0 0 auto;">
-                                    {{ strtoupper(substr((string) ($employee->entity?->short_name ?? 'CO'), 0, 2)) }}
-                                </div>
-                            @endif
-
-                            <div style="min-width: 0;">
-                                <div style="font-size: 11px; font-weight: 800; line-height: 1.2; text-transform: uppercase; color: #18181b;">
-                                    {{ $employee->entity?->name ?? 'Corporate Group' }}
-                                </div>
+                    <div style="width: 300px; height: 476px; overflow: hidden; border: 1px solid #e4e4e7; border-radius: 16px; background: #ffffff; padding: 16px 14px 14px; box-shadow: 0 18px 40px rgba(24, 24, 27, 0.12); display: flex; flex-direction: column; justify-content: space-between;">
+                        <div>
+                            @if ($isWideLogo && $employee->entity?->logo_url)
+                            <div style="display: flex; flex-direction: column; align-items: center; text-align: center;">
+                                <img src="{{ $employee->entity->logo_url }}" alt="Company Logo" style="height: 26px; max-width: 145px; width: auto; object-fit: contain;">
                                 @if ($employee->entity?->address)
-                                    <div style="margin-top: 2px; font-size: 8px; line-height: 1.25; color: #71717a;">
+                                    <div style="margin-top: 4px; font-size: 8.5px; line-height: 1.25; color: #71717a;">
                                         {{ $employee->entity->address }}
                                     </div>
                                 @endif
                             </div>
+                        @else
+                            <div style="display: flex; align-items: center; gap: 6px;">
+                                @if ($employee->entity?->logo_url)
+                                    <img src="{{ $employee->entity->logo_url }}" alt="Company Logo" style="width: 34px; height: 34px; object-fit: contain; flex: 0 0 auto;">
+                                @else
+                                    <div style="width: 34px; height: 34px; border-radius: 9999px; background: #18181b; color: #ffffff; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex: 0 0 auto;">
+                                        {{ strtoupper(substr((string) ($employee->entity?->short_name ?? 'CO'), 0, 2)) }}
+                                    </div>
+                                @endif
+
+                                <div style="min-width: 0; flex: 1;">
+                                    <div style="font-size: {{ $entityNameSize }}; font-weight: 800; line-height: 1.2; letter-spacing: -0.025em; white-space: nowrap; text-transform: uppercase; color: #18181b;">
+                                        {{ $entityName }}
+                                    </div>
+                                    @if ($employee->entity?->address)
+                                        <div style="margin-top: 2px; font-size: 8px; line-height: 1.25; color: #71717a;">
+                                            {{ $employee->entity->address }}
+                                        </div>
+                                    @endif
+                                </div>
+                            </div>
+                        @endif
                         </div>
 
                         <div style="display: flex; flex-direction: column; align-items: center; text-align: center;">
-                            <div style="width: 148px; height: 148px; overflow: hidden; border: 1px solid #d4d4d8; border-radius: 10px; background: #f4f4f5; display: flex; align-items: center; justify-content: center;">
+                            <div style="width: 128px; height: 128px; aspect-ratio: 1 / 1; overflow: hidden; border-radius: 0; background: #f4f4f5; display: flex; align-items: center; justify-content: center;">
                                 @if ($photoUrl)
-                                    <img src="{{ $photoUrl }}" alt="Employee photo" style="width: 148px; height: 148px; object-fit: cover;">
+                                    <img src="{{ $photoUrl }}" alt="Employee photo" style="width: 100%; height: 100%; aspect-ratio: 1 / 1; object-fit: cover; display: block;">
                                 @else
-                                    <span style="font-size: 36px; font-weight: 800; color: #71717a;">
+                                    <span style="font-size: 34px; font-weight: 800; color: #71717a;">
                                         {{ strtoupper(substr((string) $employee->first_name, 0, 1).substr((string) $employee->last_name, 0, 1)) ?: 'ID' }}
                                     </span>
                                 @endif
                             </div>
 
-                            <div style="margin-top: 12px; font-size: 18px; font-weight: 800; line-height: 1.15; color: #18181b;">
+                            <div style="margin-top: 10px; font-size: 18px; font-weight: 800; line-height: 1.15; color: #18181b;">
                                 {{ $employee->full_name }}
                             </div>
-                            <div style="margin-top: 6px; font-size: 8.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #71717a;">
+                            <div style="margin-top: 5px; font-size: 8.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #71717a;">
                                 {{ strtoupper($issuance->card_type->shortLabel()) }} ID
                             </div>
                             <div style="margin-top: 2px; font-size: 13px; font-weight: 800; letter-spacing: 0.04em; color: #18181b;">
                                 {{ $employee->employee_number }}
                             </div>
                             <div style="margin-top: 4px; font-size: 9px; font-weight: 700; text-transform: uppercase; color: #52525b;">
-                                {{ $employee->position?->title ?? 'Employee' }}@if ($employee->department?->name) · {{ $employee->department->name }}@endif
+                                {{ $employee->position?->title ?? 'Employee' }}
                             </div>
                         </div>
 
-                        <div style="display: flex; flex-direction: column; align-items: center; text-align: center;">
-                            <div style="width: 82px; height: 82px; border: 1px solid #e4e4e7; border-radius: 8px; background: #ffffff; padding: 4px; display: flex; align-items: center; justify-content: center;">
-                                <img src="{{ $qrCode }}" alt="Verification QR" style="width: 72px; height: 72px;">
+                        <div style="display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 10px;">
+                            <div style="width: 106px; height: 106px; border: 1px solid #e4e4e7; border-radius: 0; background: #ffffff; padding: 2px; display: flex; align-items: center; justify-content: center;">
+                                <img src="{{ $qrCode }}" alt="Verification QR" style="width: 102px; height: 102px;">
                             </div>
-                            <div style="margin-top: 5px; font-size: 8px; color: #71717a;">
-                                {{ $issuance->serial_number }} · Valid until {{ $issuance->expires_at?->format('M d, Y') ?? 'No expiry' }}
-                            </div>
+                            @if ($issuance->expires_at)
+                                <div style="margin-top: 5px; font-size: 8px; color: #71717a;">
+                                    Valid until {{ $issuance->expires_at->format('M d, Y') }}
+                                </div>
+                            @endif
                         </div>
                     </div>
                 </div>
@@ -129,28 +144,39 @@
                     <div style="margin-bottom: 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #71717a;">
                         Back
                     </div>
-                    <div style="width: 300px; height: 476px; overflow: hidden; border: 1px solid #e4e4e7; border-radius: 18px; background: #ffffff; padding: 18px 20px 14px; box-shadow: 0 18px 40px rgba(24, 24, 27, 0.12); display: flex; flex-direction: column; justify-content: space-between;">
+                    <div style="width: 300px; height: 476px; overflow: hidden; border: 1px solid #e4e4e7; border-radius: 16px; background: #ffffff; padding: 16px 14px 14px; box-shadow: 0 18px 40px rgba(24, 24, 27, 0.12); display: flex; flex-direction: column; justify-content: space-between;">
                         <div>
-                            <div style="display: flex; align-items: center; gap: 12px;">
-                                @if ($employee->entity?->logo_url)
-                                    <img src="{{ $employee->entity->logo_url }}" alt="Company Logo" style="{{ $logoStyle }}">
-                                @else
-                                    <div style="width: 44px; height: 44px; border-radius: 9999px; background: #18181b; color: #ffffff; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex: 0 0 auto;">
-                                        {{ strtoupper(substr((string) ($employee->entity?->short_name ?? 'CO'), 0, 2)) }}
-                                    </div>
-                                @endif
-
-                                <div style="min-width: 0;">
-                                    <div style="font-size: 11px; font-weight: 800; line-height: 1.2; text-transform: uppercase; color: #18181b;">
-                                        {{ $employee->entity?->name ?? 'Corporate Group' }}
-                                    </div>
+                            @if ($isWideLogo && $employee->entity?->logo_url)
+                                <div style="display: flex; flex-direction: column; align-items: center; text-align: center;">
+                                    <img src="{{ $employee->entity->logo_url }}" alt="Company Logo" style="height: 26px; max-width: 145px; width: auto; object-fit: contain;">
                                     @if ($employee->entity?->address)
-                                        <div style="margin-top: 2px; font-size: 8px; line-height: 1.25; color: #71717a;">
+                                        <div style="margin-top: 4px; font-size: 8.5px; line-height: 1.25; color: #71717a;">
                                             {{ $employee->entity->address }}
                                         </div>
                                     @endif
                                 </div>
-                            </div>
+                            @else
+                                <div style="display: flex; align-items: center; gap: 6px;">
+                                    @if ($employee->entity?->logo_url)
+                                        <img src="{{ $employee->entity->logo_url }}" alt="Company Logo" style="width: 34px; height: 34px; object-fit: contain; flex: 0 0 auto;">
+                                    @else
+                                        <div style="width: 34px; height: 34px; border-radius: 9999px; background: #18181b; color: #ffffff; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex: 0 0 auto;">
+                                            {{ strtoupper(substr((string) ($employee->entity?->short_name ?? 'CO'), 0, 2)) }}
+                                        </div>
+                                    @endif
+
+                                    <div style="min-width: 0; flex: 1;">
+                                        <div style="font-size: {{ $entityNameSize }}; font-weight: 800; line-height: 1.2; letter-spacing: -0.025em; white-space: nowrap; text-transform: uppercase; color: #18181b;">
+                                            {{ $entityName }}
+                                        </div>
+                                        @if ($employee->entity?->address)
+                                            <div style="margin-top: 2px; font-size: 8px; line-height: 1.25; color: #71717a;">
+                                                {{ $employee->entity->address }}
+                                            </div>
+                                        @endif
+                                    </div>
+                                </div>
+                            @endif
 
                             <div style="margin-top: 14px; padding-bottom: 6px; border-bottom: 1.5px solid #3f3f46; font-size: 13px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: #18181b;">
                                 Employee Details
@@ -172,53 +198,54 @@
                                     <td style="padding: 4px 0; color: #71717a; vertical-align: top;">:</td>
                                     <td style="padding: 4px 0; font-weight: 700; color: #18181b; vertical-align: top;">{{ $issuance->issued_at->format('M d, Y') }}</td>
                                 </tr>
-                                <tr>
-                                    <td style="padding: 4px 0; color: #71717a; vertical-align: top;">Expires</td>
-                                    <td style="padding: 4px 0; color: #71717a; vertical-align: top;">:</td>
-                                    <td style="padding: 4px 0; font-weight: 700; color: #18181b; vertical-align: top;">{{ $issuance->expires_at?->format('M d, Y') ?? 'No expiry' }}</td>
-                                </tr>
-                                <tr>
-                                    <td style="padding: 4px 0; color: #71717a; vertical-align: top;">Serial No.</td>
-                                    <td style="padding: 4px 0; color: #71717a; vertical-align: top;">:</td>
-                                    <td style="padding: 4px 0; font-weight: 700; color: #18181b; vertical-align: top;">{{ $issuance->serial_number }}</td>
-                                </tr>
+                                @if ($issuance->expires_at)
+                                    <tr>
+                                        <td style="padding: 4px 0; color: #71717a; vertical-align: top;">Expires</td>
+                                        <td style="padding: 4px 0; color: #71717a; vertical-align: top;">:</td>
+                                        <td style="padding: 4px 0; font-weight: 700; color: #18181b; vertical-align: top;">{{ $issuance->expires_at->format('M d, Y') }}</td>
+                                    </tr>
+                                @endif
                                 <tr>
                                     <td style="padding: 4px 0; color: #71717a; vertical-align: top;">Emergency Contact</td>
                                     <td style="padding: 4px 0; color: #71717a; vertical-align: top;">:</td>
                                     <td style="padding: 4px 0; font-weight: 700; color: #18181b; vertical-align: top;">
                                         @if ($emergencyContact)
-                                            {{ $emergencyContact->name }} ({{ $emergencyContact->relationship }}) - {{ $emergencyContact->contact_number }}
+                                            {{ $emergencyContact->name }} ({{ $emergencyContact->relationship }})
+                                        @else
+                                            —
+                                        @endif
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 4px 0; color: #71717a; vertical-align: top;">Emergency No.</td>
+                                    <td style="padding: 4px 0; color: #71717a; vertical-align: top;">:</td>
+                                    <td style="padding: 4px 0; font-weight: 700; color: #18181b; vertical-align: top;">
+                                        @if ($emergencyContact)
+                                            {{ $emergencyContact->contact_number }}
                                             @if ($emergencyContact->alternate_contact)
-                                                <br>Alt: {{ $emergencyContact->alternate_contact }}
+                                                <br>{{ $emergencyContact->alternate_contact }}
                                             @endif
                                         @else
                                             —
                                         @endif
                                     </td>
                                 </tr>
-                                @if ($employee->entity?->contact_number || $employee->entity?->email)
-                                    <tr>
-                                        <td style="padding: 4px 0; color: #71717a; vertical-align: top;">HR Contact</td>
-                                        <td style="padding: 4px 0; color: #71717a; vertical-align: top;">:</td>
-                                        <td style="padding: 4px 0; font-weight: 700; color: #18181b; vertical-align: top;">
-                                            {{ $employee->entity->contact_number ?? '' }}@if ($employee->entity->contact_number && $employee->entity->email) · @endif{{ $employee->entity->email ?? '' }}
-                                        </td>
-                                    </tr>
-                                @endif
                             </table>
+                        </div>
 
-                            <div style="margin-top: 22px; display: flex; gap: 22px;">
-                                <div style="flex: 1; border-bottom: 1px solid #a1a1aa; padding-top: 16px;">
+                        <div>
+                            <div style="margin-bottom: 12px; display: flex; gap: 22px;">
+                                <div style="flex: 1; border-top: 1px solid #a1a1aa; padding-top: 4px;">
                                     <div style="font-size: 7.5px; text-align: center; color: #71717a;">Employee signature</div>
                                 </div>
-                                <div style="flex: 1; border-bottom: 1px solid #a1a1aa; padding-top: 16px;">
+                                <div style="flex: 1; border-top: 1px solid #a1a1aa; padding-top: 4px;">
                                     <div style="font-size: 7.5px; text-align: center; color: #71717a;">Authorized HR</div>
                                 </div>
                             </div>
-                        </div>
 
-                        <div style="border-top: 1px solid #d4d4d8; padding-top: 8px; font-size: 7.5px; line-height: 1.35; color: #71717a; text-align: center;">
-                            This ID card is the property of {{ $employee->entity?->name ?? 'Corporate Group' }}. If found, please return it to the HR office.
+                            <div style="border-top: 1px solid #d4d4d8; padding-top: 8px; font-size: 7.5px; line-height: 1.35; color: #71717a; text-align: center;">
+                                This ID card is the property of {{ $employee->entity?->name ?? 'Corporate Group' }}. If found, please return it to the HR office.
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -234,8 +261,6 @@
                             Issued {{ $issuance->issued_at->format('F d, Y') }}
                             @if ($issuance->expires_at)
                                 &bull; valid until {{ $issuance->expires_at->format('F d, Y') }}
-                            @else
-                                &bull; no expiry date
                             @endif
                         </div>
                     </div>

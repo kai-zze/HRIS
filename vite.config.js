@@ -33,8 +33,8 @@ export default defineConfig({
                     optimizedFallbacks: false,
                     display: 'swap', // Prevents FOIT
                 }),
-                bunny('JetBrains Mono', {
-                    weights: [400, 500, 600],
+                bunny('Chivo Mono', {
+                    weights: [400, 500, 600, 700],
                     optimizedFallbacks: false,
                     display: 'swap',
                 }),

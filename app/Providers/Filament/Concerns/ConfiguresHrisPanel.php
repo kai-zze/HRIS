@@ -19,6 +19,7 @@ use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\Facades\Vite;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 trait ConfiguresHrisPanel
@@ -37,7 +38,7 @@ trait ConfiguresHrisPanel
             ->sidebarCollapsibleOnDesktop()
             ->maxContentWidth(Width::Full)
             ->font('Inter', provider: LocalFontProvider::class)
-            ->monoFont('JetBrains Mono', provider: LocalFontProvider::class)
+            ->monoFont('Chivo Mono', provider: LocalFontProvider::class)
             ->colors([
                 'primary' => Color::Zinc,
                 'gray' => Color::Zinc,
@@ -47,27 +48,33 @@ trait ConfiguresHrisPanel
                 'info' => Color::Sky,
             ])
             ->renderHook(
+                PanelsRenderHook::HEAD_START,
+                fn (): string => Vite::fonts(['inter', 'chivo-mono'])->toHtml(),
+            )
+            ->renderHook(
                 PanelsRenderHook::HEAD_END,
                 function (): string {
                     $entity = app(EntityContextService::class)->activeEntity();
                     $code = EntityCode::tryFrom((string) ($entity?->code ?? ''));
 
-                    if (! $code) {
-                        return '';
-                    }
-
-                    $brand = $code->brandHex();
-                    $brandAa = $code->brandAccessibleHex();
-                    $brandSoft = $code->brandSoftHex();
+                    // Group scope ("All Operating Businesses") stays neutral slate —
+                    // never borrow a single company's brand color.
+                    // Identity keeps the raw logo color; interactive accents use a
+                    // safe shade (deep maroon for Red Goose) so actions never look like alerts.
+                    $brand = $code ? $code->uiAccentHex() : '#475569';
+                    $brandAa = $code ? $code->uiAccentAccessibleHex() : '#334155';
+                    $brandSoft = $code ? $code->uiAccentSoftHex() : '#F1F5F9';
+                    $brandIdentity = $code ? $code->identityHex() : '#475569';
 
                     return "<style>
                         :root {
                             --km-brand: {$brand};
                             --km-brand-aa: {$brandAa};
                             --km-brand-soft: {$brandSoft};
+                            --km-brand-identity: {$brandIdentity};
                         }
                         .fi-topbar {
-                            border-top: 3px solid var(--km-brand);
+                            border-top: 2px solid var(--km-brand-identity);
                         }
                     </style>";
                 },
@@ -85,8 +92,28 @@ trait ConfiguresHrisPanel
                 ])->render(),
             )
             ->renderHook(
+                PanelsRenderHook::AUTH_PASSWORD_RESET_REQUEST_FORM_BEFORE,
+                fn (): string => view('filament.auth.auth-header', [
+                    'showPortal' => false,
+                    'introHeading' => 'Forgot your password?',
+                    'introSubheading' => "Enter your work email and we'll send you a reset link.",
+                ])->render(),
+            )
+            ->renderHook(
+                PanelsRenderHook::AUTH_PASSWORD_RESET_RESET_FORM_BEFORE,
+                fn (): string => view('filament.auth.auth-header', [
+                    'showPortal' => false,
+                    'introHeading' => 'Set a new password',
+                    'introSubheading' => 'Choose a strong password for your account.',
+                ])->render(),
+            )
+            ->renderHook(
                 PanelsRenderHook::SIMPLE_LAYOUT_END,
                 fn (): string => view('filament.auth.auth-footer')->render(),
+            )
+            ->renderHook(
+                PanelsRenderHook::BODY_END,
+                fn (): string => view('filament.components.document-lightbox')->render(),
             )
             ->middleware([
                 EncryptCookies::class,

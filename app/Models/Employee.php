@@ -256,7 +256,7 @@ class Employee extends Model implements HasMedia
     }
 
     /**
-     * Auto-generate sequential employee number per entity (e.g. KM100-2026-0001)
+     * Auto-generate sequential employee number per entity (e.g. 2026-KM100-0001)
      */
     public static function generateEmployeeNumber(int $entityId): string
     {
@@ -268,7 +268,7 @@ class Employee extends Model implements HasMedia
 
             $latest = static::withoutGlobalScopes()
                 ->where('entity_id', $entityId)
-                ->where('employee_number', 'LIKE', "{$prefix}-{$year}-%")
+                ->where('employee_number', 'LIKE', "{$year}-{$prefix}-%")
                 ->orderByDesc('id')
                 ->lockForUpdate()
                 ->first();
@@ -280,7 +280,7 @@ class Employee extends Model implements HasMedia
                 $sequence = $lastSeq + 1;
             }
 
-            return sprintf('%s-%s-%04d', $prefix, $year, $sequence);
+            return sprintf('%s-%s-%04d', $year, $prefix, $sequence);
         });
     }
 

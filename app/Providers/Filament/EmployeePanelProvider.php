@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Enums\RoleName;
+use App\Filament\Auth\HrisRequestPasswordReset;
 use App\Filament\Employee\Pages\Login as EmployeeLogin;
 use App\Models\User;
 use App\Providers\Filament\Concerns\ConfiguresHrisPanel;
@@ -22,7 +23,7 @@ class EmployeePanelProvider extends PanelProvider
             ->id('portal')
             ->path('portal')
             ->login(EmployeeLogin::class)
-            ->passwordReset()
+            ->passwordReset(HrisRequestPasswordReset::class)
             ->navigationGroups([
                 NavigationGroup::make('My Self-Service'),
                 NavigationGroup::make('My Attendance & Leave'),

@@ -14,7 +14,7 @@ class EmployeeQrBadgeAction
     public static function make(): Action
     {
         return Action::make('qrBadge')
-            ->label('QR ID')
+            ->label('Attendance QR Badge')
             ->icon('heroicon-o-qr-code')
             ->color('gray')
             ->visible(fn (): bool => Auth::user() instanceof User

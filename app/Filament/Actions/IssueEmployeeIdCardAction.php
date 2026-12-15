@@ -18,7 +18,7 @@ class IssueEmployeeIdCardAction
     public static function make(): Action
     {
         return Action::make('issueIdCard')
-            ->label('ID Card')
+            ->label('Issue ID Card')
             ->icon('heroicon-o-identification')
             ->color('primary')
             ->visible(function (Employee $record): bool {
@@ -36,9 +36,8 @@ class IssueEmployeeIdCardAction
                     ->helperText('Enable this to revoke the current active ID and issue a new serial number.')
                     ->visible(fn (Employee $record): bool => app(EmployeeIdCardService::class)->activeIssuance($record) !== null),
                 DatePicker::make('expires_at')
-                    ->label('Valid Until')
-                    ->default(fn (): string => now()->addYear()->toDateString())
-                    ->required()
+                    ->label('Valid Until (Optional)')
+                    ->placeholder('No expiration')
                     ->native(false),
                 Textarea::make('notes')
                     ->label('Internal Notes')
@@ -54,7 +53,7 @@ class IssueEmployeeIdCardAction
                 $issuance = $service->ensureIssuance(
                     $record,
                     $user,
-                    Carbon::parse($data['expires_at']),
+                    filled($data['expires_at'] ?? null) ? Carbon::parse($data['expires_at']) : null,
                     $data['notes'] ?? null,
                     (bool) ($data['reissue'] ?? false),
                 );

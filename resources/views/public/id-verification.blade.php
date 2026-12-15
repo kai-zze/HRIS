@@ -24,42 +24,70 @@
 
         .shell {
             width: 100%;
-            max-width: 460px;
+            max-width: 440px;
             background: #ffffff;
             border: 1px solid #e4e4e7;
-            border-radius: 20px;
+            border-radius: 16px;
             overflow: hidden;
             box-shadow: 0 18px 40px rgba(24, 24, 27, 0.08);
         }
 
         .brandbar {
-            padding: 18px 22px;
-            color: #ffffff;
-            background: {{ $theme['header'] ?? '#18181b' }};
-            border-top: 5px solid {{ $theme['accent'] ?? '#f2851d' }};
+            padding: 16px 22px;
+            color: #18181b;
+            background: #ffffff;
+            border-top: 4px solid {{ $theme['accent'] ?? '#18181b' }};
+            border-bottom: 1px solid #e4e4e7;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
         }
 
-        .brand-code {
-            font-size: 11px;
-            font-weight: 800;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-            color: {{ $theme['accent'] ?? '#f2851d' }};
+        .brand-logo-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .brand-logo-wide {
+            height: 28px;
+            max-width: 150px;
+            width: auto;
+            object-fit: contain;
+            display: block;
+        }
+
+        .brand-logo-seal {
+            width: 36px;
+            height: 36px;
+            object-fit: contain;
+            flex: 0 0 auto;
         }
 
         .brand-name {
-            margin-top: 3px;
-            font-size: 18px;
+            font-size: 13px;
             font-weight: 800;
             line-height: 1.2;
+            color: #18181b;
+            text-transform: uppercase;
+        }
+
+        .brand-address {
+            margin-top: 2px;
+            font-size: 10px;
+            color: #71717a;
+            line-height: 1.3;
         }
 
         .brand-sub {
-            margin-top: 4px;
-            font-size: 11px;
-            color: #d4d4d8;
-            letter-spacing: 0.04em;
+            font-size: 10px;
+            font-weight: 700;
+            color: #71717a;
+            letter-spacing: 0.06em;
             text-transform: uppercase;
+            white-space: nowrap;
         }
 
         .content {
@@ -109,10 +137,11 @@
 
         .photo,
         .photo-fallback {
-            width: 82px;
-            height: 98px;
-            border-radius: 14px;
-            border: 1px solid #e4e4e7;
+            width: 96px;
+            height: 96px;
+            aspect-ratio: 1 / 1;
+            border-radius: 0;
+            border: none;
             background: #f4f4f5;
             object-fit: cover;
             flex: 0 0 auto;
@@ -181,9 +210,10 @@
 
         .note {
             margin-top: 18px;
-            padding: 13px 14px;
-            border-radius: 13px;
-            background: {{ $theme['soft'] ?? '#f4f4f5' }};
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: 1px solid #e4e4e7;
+            background: #f8fafc;
             font-size: 12px;
             line-height: 1.5;
             color: #52525b;
@@ -240,11 +270,35 @@
     </style>
 </head>
 <body>
+    @php
+        $entity = $issuance?->employee?->entity;
+        $isWideLogo = in_array($entity?->code, ['KNOAH', 'REDGOOSE'], true);
+    @endphp
     <main class="shell">
         <div class="brandbar">
-            <div class="brand-code">{{ $theme['code'] ?? 'KM100' }} GROUP</div>
-            <div class="brand-name">{{ $issuance?->employee?->entity?->name ?? 'KM100 Group' }}</div>
-            <div class="brand-sub">Official ID Verification</div>
+            <div class="brand-logo-wrap">
+                @if ($isWideLogo && $entity?->logo_url)
+                    <div>
+                        <img src="{{ $entity->logo_url }}" alt="{{ $entity->name }}" class="brand-logo-wide">
+                        @if ($entity?->address)
+                            <div class="brand-address">{{ $entity->address }}</div>
+                        @endif
+                    </div>
+                @elseif ($entity?->logo_url)
+                    <img src="{{ $entity->logo_url }}" alt="{{ $entity->name }}" class="brand-logo-seal">
+                    <div>
+                        <div class="brand-name">{{ $entity->name }}</div>
+                        @if ($entity?->address)
+                            <div class="brand-address">{{ $entity->address }}</div>
+                        @endif
+                    </div>
+                @else
+                    <div>
+                        <div class="brand-name">{{ $entity?->name ?? 'KM100 Group' }}</div>
+                    </div>
+                @endif
+            </div>
+            <div class="brand-sub">ID Verification</div>
         </div>
 
         @if (! $issuance)
@@ -295,10 +349,12 @@
                         <span class="meta-label">Issued</span>
                         <span class="meta-value">{{ $issuance->issued_at->format('M d, Y') }}</span>
                     </div>
-                    <div class="meta-row">
-                        <span class="meta-label">Valid Until</span>
-                        <span class="meta-value">{{ $issuance->expires_at?->format('M d, Y') ?? 'No expiry' }}</span>
-                    </div>
+                    @if ($issuance->expires_at)
+                        <div class="meta-row">
+                            <span class="meta-label">Valid Until</span>
+                            <span class="meta-value">{{ $issuance->expires_at->format('M d, Y') }}</span>
+                        </div>
+                    @endif
                     <div class="meta-row">
                         <span class="meta-label">Serial</span>
                         <span class="meta-value">{{ $issuance->serial_number }}</span>

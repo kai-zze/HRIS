@@ -37,11 +37,11 @@
         }
 
         .card-inner {
-            padding: 2.4mm 3mm 2mm;
+            padding: 3.2mm 2.2mm 2mm;
         }
 
         .front-header {
-            width: 47.6mm;
+            width: 49.6mm;
             border-collapse: collapse;
         }
 
@@ -50,8 +50,8 @@
         }
 
         .logo-cell {
-            width: 10mm;
-            padding-right: 2mm;
+            width: 8.5mm;
+            padding-right: 1.2mm;
         }
 
         .logo-cell-wide {
@@ -60,13 +60,18 @@
         }
 
         .logo {
-            max-height: 9mm;
-            max-width: 9mm;
+            max-height: 7.5mm;
+            max-width: 7.5mm;
         }
 
         .logo-wide {
-            max-height: 7.5mm;
-            max-width: 14.5mm;
+            max-height: 5mm;
+            max-width: 26mm;
+        }
+
+        .front-header-centered {
+            width: 48mm;
+            text-align: center;
         }
 
         .logo-fallback {
@@ -82,10 +87,12 @@
         }
 
         .entity-name {
-            font-size: 5.5pt;
+            font-size: 4.9pt;
             font-weight: bold;
             text-transform: uppercase;
             line-height: 1.15;
+            letter-spacing: -0.04mm;
+            white-space: nowrap;
             color: #18181b;
         }
 
@@ -98,20 +105,20 @@
 
         .front-body {
             text-align: center;
-            margin-top: 1.8mm;
+            margin-top: 1.4mm;
         }
 
         .photo-table {
-            width: 23.5mm;
+            width: 20mm;
             margin: 0 auto;
             border-collapse: collapse;
         }
 
         .photo-frame {
-            width: 23.5mm;
-            height: 23.5mm;
-            border: 0.35mm solid #d4d4d8;
-            border-radius: 1.8mm;
+            width: 20mm;
+            height: 20mm;
+            border: none;
+            border-radius: 0;
             background: #f4f4f5;
             text-align: center;
             vertical-align: middle;
@@ -119,8 +126,8 @@
         }
 
         .photo {
-            width: 23.5mm;
-            height: 23.5mm;
+            width: 20mm;
+            height: 20mm;
             object-fit: cover;
         }
 
@@ -165,25 +172,25 @@
         }
 
         .qr-table {
-            width: 15.5mm;
-            margin: 1.6mm auto 0;
+            width: 17mm;
+            margin: 1.4mm auto 0;
             border-collapse: collapse;
         }
 
         .qr-cell {
-            width: 15.5mm;
-            height: 15.5mm;
-            padding: 0.6mm;
+            width: 17mm;
+            height: 17mm;
+            padding: 0.3mm;
             border: 0.3mm solid #e4e4e7;
-            border-radius: 1mm;
+            border-radius: 0;
             background: #ffffff;
             text-align: center;
             vertical-align: middle;
         }
 
         .qr-code {
-            width: 14mm;
-            height: 14mm;
+            width: 16.4mm;
+            height: 16.4mm;
         }
 
         .valid {
@@ -232,15 +239,21 @@
             font-weight: bold;
         }
 
+        .signature-block {
+            position: absolute;
+            bottom: 9.5mm;
+            left: 3.2mm;
+            width: 47.6mm;
+        }
+
         .signature-table {
-            width: 48mm;
-            margin-top: 2.5mm;
+            width: 47.6mm;
             border-collapse: collapse;
         }
 
         .signature-table td {
-            width: 24mm;
-            padding-top: 3.5mm;
+            width: 23.8mm;
+            padding-top: 2mm;
             border-bottom: 0.25mm solid #a1a1aa;
             font-size: 3.8pt;
             color: #71717a;
@@ -274,23 +287,32 @@
     @endphp
     <div class="card front">
         <div class="card-inner">
-            <table class="front-header">
-            <tr>
-                <td class="{{ $isWideLogo ? 'logo-cell-wide' : 'logo-cell' }}">
-                    @if ($logo && file_exists($logo))
-                        <img src="{{ $logo }}" class="{{ $isWideLogo ? 'logo-wide' : 'logo' }}" alt="Logo">
-                    @else
-                        <div class="logo-fallback">{{ $theme['code'] ? substr($theme['code'], 0, 2) : 'CO' }}</div>
-                    @endif
-                </td>
-                <td>
-                    <div class="entity-name">{{ $entity?->name ?? 'Corporate Group' }}</div>
+            @if ($isWideLogo && $logo && file_exists($logo))
+                <div class="front-header-centered">
+                    <img src="{{ $logo }}" class="logo-wide" alt="Logo">
                     @if ($entity?->address)
                         <div class="entity-address">{{ $entity->address }}</div>
                     @endif
-                </td>
-            </tr>
-        </table>
+                </div>
+            @else
+                <table class="front-header">
+                    <tr>
+                        <td class="logo-cell">
+                            @if ($logo && file_exists($logo))
+                                <img src="{{ $logo }}" class="logo" alt="Logo">
+                            @else
+                                <div class="logo-fallback">{{ $theme['code'] ? substr($theme['code'], 0, 2) : 'CO' }}</div>
+                            @endif
+                        </td>
+                        <td>
+                            <div class="entity-name">{{ $entity?->name ?? 'Corporate Group' }}</div>
+                            @if ($entity?->address)
+                                <div class="entity-address">{{ $entity->address }}</div>
+                            @endif
+                        </td>
+                    </tr>
+                </table>
+            @endif
 
         <div class="front-body">
             <table class="photo-table">
@@ -309,7 +331,7 @@
             <div class="id-label">{{ strtoupper($issuance->card_type->shortLabel()) }} ID</div>
             <div class="empno">{{ $employee->employee_number }}</div>
             <div class="role">
-                {{ $roleLabel }}@if ($employee->department?->name) · {{ $employee->department->name }}@endif
+                {{ $roleLabel }}
             </div>
 
             <table class="qr-table">
@@ -319,30 +341,41 @@
                     </td>
                 </tr>
             </table>
-            <div class="valid">{{ $issuance->serial_number }} · Valid until {{ $issuance->expires_at?->format('M d, Y') ?? 'No expiry' }}</div>
+            @if ($issuance->expires_at)
+                <div class="valid">Valid until {{ $issuance->expires_at->format('M d, Y') }}</div>
+            @endif
         </div>
         </div>
     </div>
 
     <div class="card back">
         <div class="card-inner">
-            <table class="front-header">
-            <tr>
-                <td class="{{ $isWideLogo ? 'logo-cell-wide' : 'logo-cell' }}">
-                    @if ($logo && file_exists($logo))
-                        <img src="{{ $logo }}" class="{{ $isWideLogo ? 'logo-wide' : 'logo' }}" alt="Logo">
-                    @else
-                        <div class="logo-fallback">{{ $theme['code'] ? substr($theme['code'], 0, 2) : 'CO' }}</div>
-                    @endif
-                </td>
-                <td>
-                    <div class="entity-name">{{ $entity?->name ?? 'Corporate Group' }}</div>
+            @if ($isWideLogo && $logo && file_exists($logo))
+                <div class="front-header-centered">
+                    <img src="{{ $logo }}" class="logo-wide" alt="Logo">
                     @if ($entity?->address)
                         <div class="entity-address">{{ $entity->address }}</div>
                     @endif
-                </td>
-            </tr>
-        </table>
+                </div>
+            @else
+                <table class="front-header">
+                    <tr>
+                        <td class="logo-cell">
+                            @if ($logo && file_exists($logo))
+                                <img src="{{ $logo }}" class="logo" alt="Logo">
+                            @else
+                                <div class="logo-fallback">{{ $theme['code'] ? substr($theme['code'], 0, 2) : 'CO' }}</div>
+                            @endif
+                        </td>
+                        <td>
+                            <div class="entity-name">{{ $entity?->name ?? 'Corporate Group' }}</div>
+                            @if ($entity?->address)
+                                <div class="entity-address">{{ $entity->address }}</div>
+                            @endif
+                        </td>
+                    </tr>
+                </table>
+            @endif
 
         <div class="back-section-title">Employee Details</div>
 
@@ -362,53 +395,54 @@
                 <td class="colon">:</td>
                 <td class="value">{{ $issuance->issued_at->format('M d, Y') }}</td>
             </tr>
-            <tr>
-                <td class="label">Expires</td>
-                <td class="colon">:</td>
-                <td class="value">{{ $issuance->expires_at?->format('M d, Y') ?? 'No expiry' }}</td>
-            </tr>
-            <tr>
-                <td class="label">Serial No.</td>
-                <td class="colon">:</td>
-                <td class="value">{{ $issuance->serial_number }}</td>
-            </tr>
+            @if ($issuance->expires_at)
+                <tr>
+                    <td class="label">Expires</td>
+                    <td class="colon">:</td>
+                    <td class="value">{{ $issuance->expires_at->format('M d, Y') }}</td>
+                </tr>
+            @endif
             <tr>
                 <td class="label">Emergency Contact</td>
                 <td class="colon">:</td>
                 <td class="value">
                     @if ($emergencyContact)
-                        {{ $emergencyContact->name }} ({{ $emergencyContact->relationship }}) - {{ $emergencyContact->contact_number }}
+                        {{ $emergencyContact->name }} ({{ $emergencyContact->relationship }})
+                    @else
+                        —
+                    @endif
+                </td>
+            </tr>
+            <tr>
+                <td class="label">Emergency No.</td>
+                <td class="colon">:</td>
+                <td class="value">
+                    @if ($emergencyContact)
+                        {{ $emergencyContact->contact_number }}
                         @if ($emergencyContact->alternate_contact)
-                            <br>Alt: {{ $emergencyContact->alternate_contact }}
+                            <br>{{ $emergencyContact->alternate_contact }}
                         @endif
                     @else
                         —
                     @endif
                 </td>
             </tr>
-            @if ($entity?->contact_number || $entity?->email)
-                <tr>
-                    <td class="label">HR Contact</td>
-                    <td class="colon">:</td>
-                    <td class="value">
-                        {{ $entity->contact_number ?? '' }}@if ($entity->contact_number && $entity->email) · @endif{{ $entity->email ?? '' }}
-                    </td>
-                </tr>
-            @endif
         </table>
 
-        <table class="signature-table">
-            <tr>
-                <td></td>
-                <td></td>
-            </tr>
-        </table>
-        <table style="width: 47.6mm; border-collapse: collapse;">
-            <tr>
-                <td class="signature-label" style="width: 50%;">Employee signature</td>
-                <td class="signature-label" style="width: 50%;">Authorized HR</td>
-            </tr>
-        </table>
+        <div class="signature-block">
+            <table class="signature-table">
+                <tr>
+                    <td></td>
+                    <td></td>
+                </tr>
+            </table>
+            <table style="width: 47.6mm; border-collapse: collapse;">
+                <tr>
+                    <td class="signature-label" style="width: 50%;">Employee signature</td>
+                    <td class="signature-label" style="width: 50%;">Authorized HR</td>
+                </tr>
+            </table>
+        </div>
 
         <div class="back-footer">
             This ID card is the property of {{ $entity?->name ?? 'Corporate Group' }}. If found, please return it to the HR office.

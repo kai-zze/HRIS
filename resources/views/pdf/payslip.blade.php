@@ -1,3 +1,9 @@
+@php
+    $entityCode = \App\Enums\EntityCode::tryFrom((string) ($item->payrollRun->entity?->code ?? ''));
+    $brandHex = $entityCode?->brandHex() ?? '#18181b';
+    $brandAa = $entityCode?->brandAccessibleHex() ?? '#18181b';
+    $brandSoft = $entityCode?->brandSoftHex() ?? '#f4f4f5';
+@endphp
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,31 +14,44 @@
             margin: 12mm 15mm;
         }
         body {
-            font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            font-family: 'DejaVu Sans', Arial, Helvetica, sans-serif;
             font-variant-numeric: tabular-nums;
             font-size: 10px;
             color: #18181b;
             line-height: 1.35;
         }
         .header {
-            border-bottom: 2px solid #f2851d;
-            padding-bottom: 8px;
+            border-bottom: 2px solid {{ $brandHex }};
+            padding-bottom: 10px;
             margin-bottom: 12px;
         }
         .header table {
             width: 100%;
+            border-collapse: collapse;
         }
         .company-title {
-            font-size: 14px;
+            font-size: 13px;
             font-weight: bold;
             color: #18181b;
             text-transform: uppercase;
         }
         .doc-title {
-            font-size: 12px;
+            font-size: 10.5px;
             font-weight: bold;
-            color: #c2510a;
+            color: {{ $brandAa }};
             margin-top: 2px;
+            letter-spacing: 0.3px;
+        }
+        .status-pill {
+            display: inline-block;
+            margin-top: 4px;
+            padding: 2px 7px;
+            border-radius: 3px;
+            background-color: {{ $brandSoft }};
+            color: {{ $brandAa }};
+            font-size: 8px;
+            font-weight: bold;
+            letter-spacing: 0.4px;
         }
         .meta-text {
             font-size: 9px;
@@ -84,8 +103,8 @@
         }
         table.breakdown td.amount {
             text-align: right;
-            font-family: 'Courier New', Courier, monospace;
-            font-weight: 600;
+            font-family: 'DejaVu Sans', Arial, Helvetica, sans-serif;
+            font-weight: normal;
         }
         .total-row {
             background-color: #fafafa;
@@ -94,18 +113,18 @@
             border-bottom: 1px solid #d4d4d8;
         }
         .net-pay-box {
-            background-color: #fff8ed;
-            border: 2px solid #f2851d;
+            background-color: {{ $brandSoft }};
+            border: 1.5px solid {{ $brandHex }};
             border-radius: 4px;
-            padding: 8px 12px;
+            padding: 9px 12px;
             margin-top: 10px;
             margin-bottom: 12px;
         }
         .net-pay-amount {
             font-size: 16px;
             font-weight: bold;
-            color: #c2510a;
-            font-family: 'Courier New', Courier, monospace;
+            color: {{ $brandAa }};
+            font-family: 'DejaVu Sans', Arial, Helvetica, sans-serif;
         }
         .statutory-er-box {
             background-color: #f4f4f5;
@@ -131,21 +150,21 @@
         <table>
             <tr>
                 @if ($item->payrollRun->entity && file_exists($item->payrollRun->entity->logo_absolute_path))
-                    <td style="width: 140px; vertical-align: middle;">
-                        <img src="{{ $item->payrollRun->entity->logo_absolute_path }}" alt="Entity Logo" style="max-height: 60px; max-width: 130px; object-fit: contain; border-radius: 4px;">
+                    <td style="width: 112px; vertical-align: middle; padding-right: 10px;">
+                        <img src="{{ $item->payrollRun->entity->logo_absolute_path }}" alt="Entity Logo" style="max-height: 50px; max-width: 105px; object-fit: contain;">
                     </td>
                 @endif
-                <td style="width: 65%; vertical-align: middle;">
+                <td style="vertical-align: middle;">
                     <div class="company-title">{{ $item->payrollRun->entity->name ?? 'Corporate Group' }}</div>
                     <div class="doc-title">CONFIDENTIAL SALARY PAYSLIP</div>
-                    <div class="meta-text">
-                        Cutoff Period: {{ \Carbon\Carbon::parse($item->payrollRun->cutoff_start)->format('F d, Y') }} — {{ \Carbon\Carbon::parse($item->payrollRun->cutoff_end)->format('F d, Y') }}
-                        | Payout Date: {{ \Carbon\Carbon::parse($item->payrollRun->payout_date)->format('F d, Y') }}
+                    <div class="meta-text" style="margin-top: 2px;">
+                        Cutoff: {{ \Carbon\Carbon::parse($item->payrollRun->cutoff_start)->format('M d, Y') }} – {{ \Carbon\Carbon::parse($item->payrollRun->cutoff_end)->format('M d, Y') }}
+                        &middot; Payout: {{ \Carbon\Carbon::parse($item->payrollRun->payout_date)->format('M d, Y') }}
                     </div>
                 </td>
-                <td style="width: 30%; text-align: right;">
-                    <div style="font-size: 12px; font-weight: bold; color: #18181b;">{{ $item->payrollRun->name }}</div>
-                    <div class="meta-text">Run Status: {{ strtoupper($item->payrollRun->status) }}</div>
+                <td style="width: 34%; vertical-align: middle; text-align: right;">
+                    <div style="font-size: 10px; font-weight: bold; color: #18181b; line-height: 1.3;">{{ $item->payrollRun->name }}</div>
+                    <div class="status-pill">{{ strtoupper($item->payrollRun->status) }}</div>
                 </td>
             </tr>
         </table>
@@ -154,8 +173,8 @@
     <!-- Employee Information Grid -->
     <table class="info-grid">
         <tr>
-            <td style="width: 20%;"><span class="label">Employee ID:</span> <span class="value">{{ $item->employee->employee_number }}</span></td>
-            <td style="width: 35%;"><span class="label">Employee Name:</span> <span class="value">{{ $item->employee->last_name }}, {{ $item->employee->first_name }} {{ $item->employee->suffix }}</span></td>
+            <td style="width: 26%; white-space: nowrap;"><span class="label">Employee ID:</span> <span class="value">{{ $item->employee->employee_number }}</span></td>
+            <td style="width: 29%;"><span class="label">Employee Name:</span> <span class="value">{{ $item->employee->last_name }}, {{ $item->employee->first_name }} {{ $item->employee->suffix }}</span></td>
             <td style="width: 25%;"><span class="label">Department:</span> <span class="value">{{ $item->employee->department->name ?? 'N/A' }}</span></td>
             <td style="width: 20%;"><span class="label">Position:</span> <span class="value">{{ $item->employee->position->title ?? 'N/A' }}</span></td>
         </tr>
@@ -291,7 +310,7 @@
         <table style="width: 100%;">
             <tr>
                 <td style="width: 65%;">
-                    <div style="font-size: 10px; font-weight: bold; color: #52525b; text-transform: uppercase;">Net Take-Home Pay (Philippine Pesos)</div>
+                    <div style="font-size: 10px; font-weight: bold; color: #52525b; text-transform: uppercase;">Net Take-Home Pay</div>
                     <div class="net-pay-amount">₱{{ number_format($item->net_pay, 2) }}</div>
                     <div style="font-size: 8.5px; color: #71717a; margin-top: 2px;">
                         Gross Pay: ₱{{ number_format($item->gross_pay, 2) }} &nbsp;|&nbsp; Deductions: -₱{{ number_format($item->total_deductions, 2) }}

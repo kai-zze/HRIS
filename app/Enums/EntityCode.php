@@ -62,11 +62,47 @@ enum EntityCode: string
     }
 
     /**
+     * Brand color used only for identity marks (logo, top rule, entity chips).
+     */
+    public function identityHex(): string
+    {
+        return $this->brandHex();
+    }
+
+    /**
+     * Safe interactive accent derived from the brand. Deep maroon for Red Goose
+     * so primary actions never read as alerts/danger.
+     */
+    public function uiAccentHex(): string
+    {
+        return match ($this) {
+            self::RedGoose => '#991B1B',
+            default => $this->brandHex(),
+        };
+    }
+
+    /**
+     * Darker interactive accent used for active backgrounds and button hovers.
+     */
+    public function uiAccentAccessibleHex(): string
+    {
+        return match ($this) {
+            self::RedGoose => '#7F1D1D',
+            default => $this->brandAccessibleHex(),
+        };
+    }
+
+    public function uiAccentSoftHex(): string
+    {
+        return $this->brandSoftHex();
+    }
+
+    /**
      * @return array<int|string, string>
      */
     public function filamentPrimary(): array
     {
-        return Color::hex($this->brandHex());
+        return Color::hex($this->uiAccentHex());
     }
 
     /**

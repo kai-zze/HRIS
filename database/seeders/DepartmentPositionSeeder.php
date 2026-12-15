@@ -56,14 +56,19 @@ class DepartmentPositionSeeder extends Seeder
                 ]],
             ],
             EntityCode::RedGoose->value => [
-                ['code' => 'LOG', 'name' => 'Logistics & Dispatch', 'positions' => [
-                    ['code' => 'LOG-MGR', 'title' => 'Logistics Manager', 'grade' => 'MGR-1'],
-                    ['code' => 'LOG-COOR', 'title' => 'Fleet & Dispatch Coordinator', 'grade' => 'JG-2'],
-                    ['code' => 'LOG-DRV', 'title' => 'Delivery Specialist', 'grade' => 'JG-1'],
+                ['code' => 'FOH', 'name' => 'Front of House & Café', 'positions' => [
+                    ['code' => 'FOH-MGR', 'title' => 'Restaurant & Café Manager', 'grade' => 'MGR-1'],
+                    ['code' => 'FOH-BAR', 'title' => 'Head Barista', 'grade' => 'JG-2'],
+                    ['code' => 'FOH-SRV', 'title' => 'Server & Cashier', 'grade' => 'JG-1'],
                 ]],
-                ['code' => 'WHSE', 'name' => 'Warehouse & Inventory', 'positions' => [
-                    ['code' => 'WHSE-SUP', 'title' => 'Warehouse Supervisor', 'grade' => 'SUP-1'],
-                    ['code' => 'WHSE-CLK', 'title' => 'Inventory Clerk', 'grade' => 'JG-1'],
+                ['code' => 'KITCHEN', 'name' => 'Kitchen & Culinary', 'positions' => [
+                    ['code' => 'KIT-CHEF', 'title' => 'Head Chef', 'grade' => 'SUP-1'],
+                    ['code' => 'KIT-COOK', 'title' => 'Line Cook', 'grade' => 'JG-2'],
+                    ['code' => 'KIT-PREP', 'title' => 'Kitchen Steward & Prep', 'grade' => 'JG-1'],
+                ]],
+                ['code' => 'COURT', 'name' => 'Pickleball & Community Hub', 'positions' => [
+                    ['code' => 'CRT-COOR', 'title' => 'Court & Events Coordinator', 'grade' => 'JG-2'],
+                    ['code' => 'CRT-ATT', 'title' => 'Court Attendant', 'grade' => 'JG-1'],
                 ]],
                 ['code' => 'HRAD', 'name' => 'HR & Admin', 'positions' => [
                     ['code' => 'HR-SPEC', 'title' => 'HR & Timekeeping Specialist', 'grade' => 'JG-3'],

@@ -24,6 +24,7 @@ class Phase2CoreHRTest extends TestCase
         $employee = Employee::withoutGlobalScopes()->where('email', 'employee@km100group.ph')->firstOrFail();
 
         $this->assertNotNull($employee->employee_number);
+        $this->assertMatchesRegularExpression('/^\d{4}-[A-Z0-9]+-\d{4}$/', $employee->employee_number);
         $this->assertSame(EmploymentStatus::Regular, $employee->employment_status);
         $this->assertSame('123-456-789-000', $employee->tin);
         $this->assertNotEmpty($employee->masked_tin);
@@ -52,5 +53,31 @@ class Phase2CoreHRTest extends TestCase
         $this->actingAs($hrKnoah);
         $visibleEmployeeEntities = EmployeeResource::getEloquentQuery()->pluck('entity_id')->unique()->all();
         $this->assertSame([$knoah->id], $visibleEmployeeEntities);
+    }
+
+    public function test_generate_employee_number_starts_with_year_and_increments_per_entity(): void
+    {
+        $entity = Entity::factory()->create(['code' => 'TESTCO']);
+        $year = date('Y');
+
+        $first = Employee::generateEmployeeNumber($entity->id);
+        $this->assertSame("{$year}-TESTCO-0001", $first);
+
+        Employee::withoutGlobalScopes()->create([
+            'entity_id' => $entity->id,
+            'employee_number' => $first,
+            'first_name' => 'Jane',
+            'last_name' => 'Doe',
+            'email' => 'jane.doe@example.com',
+            'birthdate' => '1995-05-15',
+            'sex' => 'female',
+            'civil_status' => 'single',
+            'employment_status' => EmploymentStatus::Probationary,
+            'date_hired' => today(),
+            'basic_salary' => 25000,
+        ]);
+
+        $second = Employee::generateEmployeeNumber($entity->id);
+        $this->assertSame("{$year}-TESTCO-0002", $second);
     }
 }

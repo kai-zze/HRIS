@@ -46,12 +46,12 @@ class PerformanceEvaluation extends Model
 
     public function evaluationPeriod(): BelongsTo
     {
-        return $this->belongsTo(EvaluationPeriod::class);
+        return $this->belongsTo(EvaluationPeriod::class)->withoutGlobalScopes();
     }
 
     public function employee(): BelongsTo
     {
-        return $this->belongsTo(Employee::class);
+        return $this->belongsTo(Employee::class)->withoutGlobalScopes();
     }
 
     public function evaluator(): BelongsTo

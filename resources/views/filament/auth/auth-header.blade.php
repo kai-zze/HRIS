@@ -3,16 +3,17 @@
 @endphp
 
 <div class="km-auth-card-header">
-    <img
-        src="{{ asset('favicon.svg') }}"
-        alt=""
-        width="36"
-        height="36"
-        class="km-auth-mark"
-        aria-hidden="true"
-    >
     <h1 class="km-auth-title">Multi-Company HRIS</h1>
 </div>
+
+@if (! empty($introHeading))
+    <div class="km-auth-intro">
+        <h2 class="km-auth-intro-heading">{{ $introHeading }}</h2>
+        @if (! empty($introSubheading))
+            <p class="km-auth-intro-subheading">{{ $introSubheading }}</p>
+        @endif
+    </div>
+@endif
 
 @if ($showPortal)
     <nav class="km-auth-portal" aria-label="Select portal">

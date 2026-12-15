@@ -48,29 +48,7 @@
                         Comprehensive employee roster broken down by entity, department, position, regularization status, civil status, and salary rates.
                     </p>
                 </div>
-                <div class="grid grid-cols-3 gap-2">
-                    <button
-                        wire:click="downloadHeadcountReport('xlsx')"
-                        class="km-brand-btn inline-flex items-center justify-center gap-1.5 rounded-lg hover:opacity-90 text-white px-3 py-2 text-xs font-semibold transition shadow-sm"
-                    >
-                        <x-heroicon-o-table-cells class="h-4 w-4" />
-                        <span>Excel</span>
-                    </button>
-                    <button
-                        wire:click="downloadHeadcountReport('pdf')"
-                        class="inline-flex items-center justify-center gap-1.5 rounded-lg border border-zinc-300 bg-white hover:bg-zinc-50 text-zinc-800 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 px-3 py-2 text-xs font-semibold transition"
-                    >
-                        <x-heroicon-o-document-text class="h-4 w-4" />
-                        <span>PDF</span>
-                    </button>
-                    <button
-                        wire:click="downloadHeadcountReport('csv')"
-                        class="inline-flex items-center justify-center gap-1.5 rounded-lg border border-zinc-300 bg-white hover:bg-zinc-50 text-zinc-800 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 px-3 py-2 text-xs font-semibold transition"
-                    >
-                        <x-heroicon-o-arrow-down-tray class="h-4 w-4" />
-                        <span>CSV</span>
-                    </button>
-                </div>
+                @include('filament.pages.partials.report-export-buttons', ['method' => 'downloadHeadcountReport'])
             </div>
 
             {{-- 2. Attendance & Tardiness --}}
@@ -105,29 +83,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="grid grid-cols-3 gap-2">
-                    <button
-                        wire:click="downloadAttendanceReport('xlsx')"
-                        class="km-brand-btn inline-flex items-center justify-center gap-1.5 rounded-lg hover:opacity-90 text-white px-3 py-2 text-xs font-semibold transition shadow-sm"
-                    >
-                        <x-heroicon-o-table-cells class="h-4 w-4" />
-                        <span>Excel</span>
-                    </button>
-                    <button
-                        wire:click="downloadAttendanceReport('pdf')"
-                        class="inline-flex items-center justify-center gap-1.5 rounded-lg border border-zinc-300 bg-white hover:bg-zinc-50 text-zinc-800 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 px-3 py-2 text-xs font-semibold transition"
-                    >
-                        <x-heroicon-o-document-text class="h-4 w-4" />
-                        <span>PDF</span>
-                    </button>
-                    <button
-                        wire:click="downloadAttendanceReport('csv')"
-                        class="inline-flex items-center justify-center gap-1.5 rounded-lg border border-zinc-300 bg-white hover:bg-zinc-50 text-zinc-800 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 px-3 py-2 text-xs font-semibold transition"
-                    >
-                        <x-heroicon-o-arrow-down-tray class="h-4 w-4" />
-                        <span>CSV</span>
-                    </button>
-                </div>
+                @include('filament.pages.partials.report-export-buttons', ['method' => 'downloadAttendanceReport'])
             </div>
 
             {{-- 3. Statutory Remittance --}}
@@ -165,29 +121,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="grid grid-cols-3 gap-2">
-                    <button
-                        wire:click="downloadStatutoryReport('xlsx')"
-                        class="km-brand-btn inline-flex items-center justify-center gap-1.5 rounded-lg hover:opacity-90 text-white px-3 py-2 text-xs font-semibold transition shadow-sm"
-                    >
-                        <x-heroicon-o-table-cells class="h-4 w-4" />
-                        <span>Excel</span>
-                    </button>
-                    <button
-                        wire:click="downloadStatutoryReport('pdf')"
-                        class="inline-flex items-center justify-center gap-1.5 rounded-lg border border-zinc-300 bg-white hover:bg-zinc-50 text-zinc-800 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 px-3 py-2 text-xs font-semibold transition"
-                    >
-                        <x-heroicon-o-document-text class="h-4 w-4" />
-                        <span>PDF</span>
-                    </button>
-                    <button
-                        wire:click="downloadStatutoryReport('csv')"
-                        class="inline-flex items-center justify-center gap-1.5 rounded-lg border border-zinc-300 bg-white hover:bg-zinc-50 text-zinc-800 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 px-3 py-2 text-xs font-semibold transition"
-                    >
-                        <x-heroicon-o-arrow-down-tray class="h-4 w-4" />
-                        <span>CSV</span>
-                    </button>
-                </div>
+                @include('filament.pages.partials.report-export-buttons', ['method' => 'downloadStatutoryReport'])
             </div>
 
             {{-- 4. Leave Utilization & Forfeiture --}}
@@ -215,29 +149,7 @@
                         </select>
                     </div>
                 </div>
-                <div class="grid grid-cols-3 gap-2">
-                    <button
-                        wire:click="downloadLeaveUtilizationReport('xlsx')"
-                        class="km-brand-btn inline-flex items-center justify-center gap-1.5 rounded-lg hover:opacity-90 text-white px-3 py-2 text-xs font-semibold transition shadow-sm"
-                    >
-                        <x-heroicon-o-table-cells class="h-4 w-4" />
-                        <span>Excel</span>
-                    </button>
-                    <button
-                        wire:click="downloadLeaveUtilizationReport('pdf')"
-                        class="inline-flex items-center justify-center gap-1.5 rounded-lg border border-zinc-300 bg-white hover:bg-zinc-50 text-zinc-800 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 px-3 py-2 text-xs font-semibold transition"
-                    >
-                        <x-heroicon-o-document-text class="h-4 w-4" />
-                        <span>PDF</span>
-                    </button>
-                    <button
-                        wire:click="downloadLeaveUtilizationReport('csv')"
-                        class="inline-flex items-center justify-center gap-1.5 rounded-lg border border-zinc-300 bg-white hover:bg-zinc-50 text-zinc-800 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 px-3 py-2 text-xs font-semibold transition"
-                    >
-                        <x-heroicon-o-arrow-down-tray class="h-4 w-4" />
-                        <span>CSV</span>
-                    </button>
-                </div>
+                @include('filament.pages.partials.report-export-buttons', ['method' => 'downloadLeaveUtilizationReport'])
             </div>
 
         </div>

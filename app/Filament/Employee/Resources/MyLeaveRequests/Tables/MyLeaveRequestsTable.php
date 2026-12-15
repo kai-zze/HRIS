@@ -3,6 +3,7 @@
 namespace App\Filament\Employee\Resources\MyLeaveRequests\Tables;
 
 use App\Enums\RequestStatus;
+use App\Services\LeaveBalanceService;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
@@ -66,6 +67,7 @@ class MyLeaveRequestsTable
                 DeleteAction::make()
                     ->label('Cancel')
                     ->modalHeading('Cancel Leave Application')
+                    ->before(fn ($record) => app(LeaveBalanceService::class)->releasePending($record))
                     ->visible(fn ($record) => $record->status === RequestStatus::Pending),
             ]);
     }

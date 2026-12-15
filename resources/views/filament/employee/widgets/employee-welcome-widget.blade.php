@@ -2,18 +2,29 @@
     @if ($this->employee)
         @php
             $summary = $this->portalSummary;
+            $photoUrl = app(\App\Services\EmployeeIdCardService::class)->photoUrl($this->employee);
+            $hour = now()->hour;
+            $greeting = $hour < 12 ? 'Good morning' : ($hour < 18 ? 'Good afternoon' : 'Good evening');
         @endphp
         <div class="space-y-4">
             <div class="relative overflow-hidden rounded-xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
                 <div class="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
                     <div class="flex items-center gap-4">
-                        <div class="flex h-14 w-14 items-center justify-center rounded-xl bg-zinc-800 text-xl font-bold text-white shadow-sm dark:bg-zinc-700">
-                            {{ substr($this->employee->first_name, 0, 1) }}{{ substr($this->employee->last_name, 0, 1) }}
-                        </div>
+                        @if ($photoUrl)
+                            <img
+                                src="{{ $photoUrl }}"
+                                alt="{{ $this->employee->full_name }}"
+                                class="h-14 w-14 shrink-0 rounded-xl border border-zinc-200 object-cover shadow-sm dark:border-zinc-700"
+                            />
+                        @else
+                            <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-zinc-800 text-xl font-bold text-white shadow-sm dark:bg-zinc-700">
+                                {{ substr($this->employee->first_name, 0, 1) }}{{ substr($this->employee->last_name, 0, 1) }}
+                            </div>
+                        @endif
                         <div>
                             <div class="flex flex-wrap items-center gap-2">
                                 <h2 class="text-lg font-bold tracking-tight text-zinc-900 dark:text-white">
-                                    Welcome, {{ $this->employee->first_name }}!
+                                    {{ $greeting }}, {{ $this->employee->first_name }}
                                 </h2>
                                 <span class="inline-flex items-center rounded-md bg-zinc-100 px-2 py-0.5 font-mono text-xs font-semibold text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
                                     {{ $this->employee->employee_number }}
@@ -23,7 +34,7 @@
                                 </span>
                             </div>
                             <p class="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
-                                {{ $this->employee->position?->title ?? 'Employee' }} &bull; {{ $this->employee->department?->name ?? 'Staff' }}
+                                {{ $this->employee->position?->title ?? 'Employee' }} <span class="mx-1 text-zinc-300 dark:text-zinc-700">|</span> {{ $this->employee->department?->name ?? 'Staff' }} <span class="mx-1 text-zinc-300 dark:text-zinc-700">|</span> {{ now()->format('l, M j') }}
                             </p>
                         </div>
                     </div>

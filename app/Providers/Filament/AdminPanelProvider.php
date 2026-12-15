@@ -4,6 +4,7 @@ namespace App\Providers\Filament;
 
 use App\Enums\RoleName;
 use App\Filament\Admin\Pages\Login as AdminLogin;
+use App\Filament\Auth\HrisRequestPasswordReset;
 use App\Filament\Pages\Dashboard;
 use App\Filament\Pages\EditProfile;
 use App\Filament\Pages\Register;
@@ -28,7 +29,7 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->login(AdminLogin::class)
             ->registration(Register::class)
-            ->passwordReset()
+            ->passwordReset(HrisRequestPasswordReset::class)
             ->profile(EditProfile::class, isSimple: false)
             ->navigation(fn (): bool => ! (auth()->user()?->hasRole(RoleName::AttendanceKiosk->value) ?? false))
             ->navigationGroups([

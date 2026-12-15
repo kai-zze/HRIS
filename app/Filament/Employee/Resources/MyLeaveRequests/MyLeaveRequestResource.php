@@ -34,6 +34,7 @@ class MyLeaveRequestResource extends Resource
 
         return parent::getEloquentQuery()
             ->withoutGlobalScopes()
+            ->whereNull('deleted_at')
             ->with(['leaveType'])
             ->where('employee_id', $employee?->id ?? 0);
     }

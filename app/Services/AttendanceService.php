@@ -39,10 +39,11 @@ class AttendanceService
             ->whereDate('end_date', '>=', $recordDate)
             ->first();
 
-        // Get applicable schedule
-        $schedule = $employee->workSchedule
-            ?? WorkSchedule::where('entity_id', $employee->entity_id)->where('is_default', true)->first()
-            ?? WorkSchedule::where('entity_id', $employee->entity_id)->first();
+        // Get applicable schedule (avoid ->withDefault() empty model when work_schedule_id is null)
+        $schedule = ($employee->work_schedule_id && $employee->workSchedule?->exists)
+            ? $employee->workSchedule
+            : (WorkSchedule::where('entity_id', $employee->entity_id)->where('is_default', true)->first()
+                ?? WorkSchedule::where('entity_id', $employee->entity_id)->first());
 
         $schedIn = $schedule ? Carbon::parse($recordDate->toDateString().' '.$schedule->time_in) : Carbon::parse($recordDate->toDateString().' 08:00:00');
         $schedOut = $schedule ? Carbon::parse($recordDate->toDateString().' '.$schedule->time_out) : Carbon::parse($recordDate->toDateString().' 17:00:00');

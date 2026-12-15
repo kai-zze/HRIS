@@ -37,7 +37,7 @@
         if (!window.__kmAuthBound) {
             window.__kmAuthBound = true;
 
-            // Sync browser-autofilled inputs with Livewire before form submission.
+            // Sync browser-autofilled inputs with Livewire and show loading label on Sign In submit.
             document.addEventListener('submit', (event) => {
                 const form = event.target;
                 if (!form || !form.closest('.fi-simple-main')) return;
@@ -47,6 +47,13 @@
                         input.dispatchEvent(new Event('change', { bubbles: true }));
                     }
                 });
+
+                const submitBtn = form.querySelector('button[type="submit"]');
+                const label = submitBtn?.querySelector('.fi-btn-label');
+                if (label && label.textContent.trim() === 'Sign in to workspace') {
+                    label.dataset.kmOriginal = label.textContent;
+                    label.textContent = 'Signing in...';
+                }
             }, true);
 
             document.addEventListener('livewire:navigated', () => {
@@ -57,6 +64,10 @@
                 if (!window.Livewire || typeof window.Livewire.hook !== 'function') return;
                 window.Livewire.hook('morph.updated', () => {
                     requestAnimationFrame(() => {
+                        document.querySelectorAll('.fi-simple-main button[type="submit"] .fi-btn-label[data-km-original]').forEach((label) => {
+                            label.textContent = label.dataset.kmOriginal;
+                            delete label.dataset.kmOriginal;
+                        });
                         if (window.kmAuthEnhance) window.kmAuthEnhance();
                     });
                 });

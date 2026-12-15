@@ -15,6 +15,7 @@ use App\Models\User;
 use App\Services\EntityContextService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
@@ -91,49 +92,55 @@ class EmployeesTable
             ->recordActions([
                 ViewAction::make(),
                 EditAction::make(),
-                IssueEmployeeIdCardAction::make(),
-                EmployeeQrBadgeAction::make(),
-                Action::make('createPortalAccount')
-                    ->label('Create Portal Account')
-                    ->icon('heroicon-o-user-plus')
+                ActionGroup::make([
+                    IssueEmployeeIdCardAction::make(),
+                    EmployeeQrBadgeAction::make(),
+                    Action::make('createPortalAccount')
+                        ->label('Create Portal Account')
+                        ->icon('heroicon-o-user-plus')
+                        ->color('gray')
+                        ->visible(fn (Employee $record): bool => $record->user_id === null
+                            && Auth::user() instanceof User
+                            && (Auth::user()->isSuperAdmin() || Auth::user()->hasRole(RoleName::HrAdmin->value)))
+                        ->schema([
+                            TextInput::make('email')
+                                ->label('Login Email')
+                                ->email()
+                                ->required()
+                                ->default(fn (Employee $record): ?string => $record->email)
+                                ->unique('users', 'email'),
+                            TextInput::make('password')
+                                ->label('Temporary Password')
+                                ->required()
+                                ->minLength(8)
+                                ->default('Password123!'),
+                        ])
+                        ->action(function (Employee $record, array $data): void {
+                            $user = $record->provisionPortalAccount($data['email'], $data['password']);
+
+                            Notification::make()
+                                ->title('Portal Account Created')
+                                ->body("{$record->full_name} can now sign in at /portal/login using {$user->email}.")
+                                ->success()
+                                ->send();
+                        }),
+                    Action::make('print201')
+                        ->label('Download 201 File (PDF)')
+                        ->icon('heroicon-o-printer')
+                        ->color('gray')
+                        ->action(function (Employee $record) {
+                            $pdf = Pdf::loadView('pdf.employee-201', ['employee' => $record]);
+
+                            return response()->streamDownload(
+                                fn () => print ($pdf->output()),
+                                "201-File-{$record->employee_number}.pdf"
+                            );
+                        }),
+                ])
+                    ->label('More actions')
+                    ->icon('heroicon-m-ellipsis-horizontal')
                     ->color('gray')
-                    ->visible(fn (Employee $record): bool => $record->user_id === null
-                        && Auth::user() instanceof User
-                        && (Auth::user()->isSuperAdmin() || Auth::user()->hasRole(RoleName::HrAdmin->value)))
-                    ->schema([
-                        TextInput::make('email')
-                            ->label('Login Email')
-                            ->email()
-                            ->required()
-                            ->default(fn (Employee $record): ?string => $record->email)
-                            ->unique('users', 'email'),
-                        TextInput::make('password')
-                            ->label('Temporary Password')
-                            ->required()
-                            ->minLength(8)
-                            ->default('Password123!'),
-                    ])
-                    ->action(function (Employee $record, array $data): void {
-                        $user = $record->provisionPortalAccount($data['email'], $data['password']);
-
-                        Notification::make()
-                            ->title('Portal Account Created')
-                            ->body("{$record->full_name} can now sign in at /portal/login using {$user->email}.")
-                            ->success()
-                            ->send();
-                    }),
-                Action::make('print201')
-                    ->label('201 PDF')
-                    ->icon('heroicon-o-printer')
-                    ->color('warning')
-                    ->action(function (Employee $record) {
-                        $pdf = Pdf::loadView('pdf.employee-201', ['employee' => $record]);
-
-                        return response()->streamDownload(
-                            fn () => print ($pdf->output()),
-                            "201-File-{$record->employee_number}.pdf"
-                        );
-                    }),
+                    ->tooltip('More actions'),
             ])
             ->toolbarActions([
                 Action::make('exportExcel')

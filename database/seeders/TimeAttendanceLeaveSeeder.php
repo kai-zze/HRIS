@@ -146,28 +146,35 @@ class TimeAttendanceLeaveSeeder extends Seeder
             );
         }
 
-        // 7. Seed Past 5 Days of DTR Attendance for Employees
+        // 7. Seed Past 7 Days of DTR Attendance (Present, Late, Absent) across all employees
         $attendanceService = app(AttendanceService::class);
-        foreach ($allEmployees->take(15) as $emp) {
-            for ($i = 5; $i >= 1; $i--) {
+        $allEmployees = Employee::withoutGlobalScopes()->get();
+
+        foreach ($allEmployees as $empIndex => $emp) {
+            for ($i = 6; $i >= 0; $i--) {
                 $date = now()->subDays($i);
                 if ($date->isWeekend()) {
                     continue;
                 }
 
-                $punchVariations = [
-                    ['in' => '07:55:00', 'out' => '17:05:00'],
-                    ['in' => '08:00:00', 'out' => '17:00:00'],
-                    ['in' => '08:25:00', 'out' => '17:00:00'], // Late
-                    ['in' => '07:50:00', 'out' => '16:30:00'], // Undertime
-                ];
-                $punch = $punchVariations[array_rand($punchVariations)];
+                // Deterministic, realistic mix: ~65% present on time, ~20% late, ~15% absent
+                $bucket = ($empIndex + $i) % 10;
+                if ($bucket <= 5) {
+                    $in = $bucket % 2 === 0 ? '07:55:00' : '08:00:00';
+                    $out = '17:05:00';
+                } elseif ($bucket <= 7) {
+                    $in = '08:25:00';
+                    $out = '17:00:00'; // Late
+                } else {
+                    $in = null;
+                    $out = null; // Absent
+                }
 
                 $attendanceService->computeAttendance(
                     $emp,
                     $date->toDateString(),
-                    $punch['in'],
-                    $punch['out'],
+                    $in,
+                    $out,
                     'biometric',
                     'Timeclock auto-sync'
                 );

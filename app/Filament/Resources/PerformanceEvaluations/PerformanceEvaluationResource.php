@@ -9,6 +9,8 @@ use App\Filament\Resources\PerformanceEvaluations\Pages\ListPerformanceEvaluatio
 use App\Filament\Resources\PerformanceEvaluations\Schemas\PerformanceEvaluationForm;
 use App\Filament\Resources\PerformanceEvaluations\Tables\PerformanceEvaluationsTable;
 use App\Models\PerformanceEvaluation;
+use App\Models\User;
+use App\Services\EntityContextService;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -41,8 +43,17 @@ class PerformanceEvaluationResource extends Resource
 
     public static function getEloquentQuery(): Builder
     {
-        return parent::getEloquentQuery()
+        $query = parent::getEloquentQuery()
             ->with(['employee.position', 'evaluationPeriod', 'evaluator']);
+
+        $user = Auth::user();
+        if ($user instanceof User && ! $user->isSuperAdmin()) {
+            $query->whereHas('employee', fn (Builder $q) => $q->withoutGlobalScopes()->where('entity_id', $user->entity_id ?? -1));
+        } elseif ($activeEntityId = app(EntityContextService::class)->activeEntityId()) {
+            $query->whereHas('employee', fn (Builder $q) => $q->withoutGlobalScopes()->where('entity_id', $activeEntityId));
+        }
+
+        return $query;
     }
 
     public static function form(Schema $schema): Schema

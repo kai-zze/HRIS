@@ -77,32 +77,37 @@ class PayrollSeeder extends Seeder
             }
         }
 
-        // Seed an approved Payroll Run for January 1-15, 2026 for the primary entity STC
-        $entity = Entity::where('code', 'STC')->first() ?? Entity::first();
-        if ($entity) {
-            $cutoffStart = Carbon::parse('2026-01-01');
-            $cutoffEnd = Carbon::parse('2026-01-15');
-            $payoutDate = Carbon::parse('2026-01-20');
+        // Seed approved semi-monthly Payroll Runs across all active entities so charts & reports are populated
+        $cutoffs = [
+            ['2026-09-16', '2026-09-30', '2026-10-05', 'second_half', 2026, 9, 'September 16-30, 2026'],
+            ['2026-10-16', '2026-10-31', '2026-11-05', 'second_half', 2026, 10, 'October 16-31, 2026'],
+            ['2026-11-16', '2026-11-30', '2026-12-05', 'second_half', 2026, 11, 'November 16-30, 2026'],
+            ['2026-12-01', '2026-12-15', '2026-12-20', 'first_half', 2026, 12, 'December 1-15, 2026'],
+        ];
 
-            $payrollRun = PayrollRun::updateOrCreate(
-                [
-                    'entity_id' => $entity->id,
-                    'name' => "January 1-15, 2026 Regular Cutoff - {$entity->short_name}",
-                ],
-                [
-                    'cutoff_start' => $cutoffStart,
-                    'cutoff_end' => $cutoffEnd,
-                    'payout_date' => $payoutDate,
-                    'period_type' => 'first_half',
-                    'year' => 2026,
-                    'month' => 1,
-                    'status' => 'approved',
-                    'notes' => 'First semi-monthly payroll run generated and approved.',
-                ]
-            );
+        $computationService = app(PayrollComputationService::class);
 
-            $computationService = app(PayrollComputationService::class);
-            $computationService->computePayrollRun($payrollRun);
+        foreach (Entity::where('is_active', true)->get() as $entity) {
+            foreach ($cutoffs as [$start, $end, $payout, $periodType, $year, $month, $label]) {
+                $payrollRun = PayrollRun::updateOrCreate(
+                    [
+                        'entity_id' => $entity->id,
+                        'name' => "{$label} Regular Cutoff - {$entity->short_name}",
+                    ],
+                    [
+                        'cutoff_start' => Carbon::parse($start),
+                        'cutoff_end' => Carbon::parse($end),
+                        'payout_date' => Carbon::parse($payout),
+                        'period_type' => $periodType,
+                        'year' => $year,
+                        'month' => $month,
+                        'status' => 'approved',
+                        'notes' => 'Seeded semi-monthly payroll run.',
+                    ]
+                );
+
+                $computationService->computePayrollRun($payrollRun);
+            }
         }
     }
 }

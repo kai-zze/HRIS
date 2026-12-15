@@ -85,7 +85,7 @@ class EmployeeIdCardService
                 'serial_number' => $this->generateSerial($lockedEmployee),
                 'verification_token' => Str::random(48),
                 'issued_at' => now(),
-                'expires_at' => $expiresAt ?? now()->addYear(),
+                'expires_at' => $expiresAt,
                 'notes' => $notes,
             ]);
 
