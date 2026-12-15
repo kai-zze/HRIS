@@ -75,13 +75,13 @@ class DepartmentPositionSeeder extends Seeder
                 ]],
             ],
             EntityCode::Petc->value => [
-                ['code' => 'TECH', 'name' => 'Testing & Inspection Operations', 'positions' => [
-                    ['code' => 'TECH-MGR', 'title' => 'Center Manager', 'grade' => 'MGR-1'],
-                    ['code' => 'TECH-INSP', 'title' => 'Emission & Vehicle Inspector', 'grade' => 'JG-2'],
-                    ['code' => 'TECH-ENC', 'title' => 'Data Encoder & Cashier', 'grade' => 'JG-1'],
+                ['code' => 'TECH', 'name' => 'Emission Testing Operations', 'positions' => [
+                    ['code' => 'TECH-MGR', 'title' => 'PETC Center Manager', 'grade' => 'MGR-1'],
+                    ['code' => 'TECH-INSP', 'title' => 'LTO-Accredited Emission Technician', 'grade' => 'JG-2'],
+                    ['code' => 'TECH-ENC', 'title' => 'PETC Encoder & Cashier', 'grade' => 'JG-1'],
                 ]],
-                ['code' => 'HRAD', 'name' => 'HR & Compliance', 'positions' => [
-                    ['code' => 'HR-ADM', 'title' => 'HR & Compliance Officer', 'grade' => 'JG-3'],
+                ['code' => 'HRAD', 'name' => 'Admin & LTO Compliance', 'positions' => [
+                    ['code' => 'HR-ADM', 'title' => 'HR & LTO Compliance Officer', 'grade' => 'JG-3'],
                 ]],
             ],
         ];

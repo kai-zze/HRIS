@@ -25,11 +25,11 @@
         />
         @unless ($isWideLogo)
             <div style="display: flex; flex-direction: column; min-width: 0; line-height: 1.2;">
-                <span style="font-size: 13.5px; font-weight: 700; color: #0f172a; white-space: nowrap;">
+                <span style="font-size: 13.5px; font-weight: 700; color: var(--km-ink); white-space: nowrap;">
                     {{ $activeEntity->short_name ?: $title }}
                 </span>
                 @if ($activeEntity->name && $activeEntity->name !== $activeEntity->short_name)
-                    <span style="font-size: 11px; font-weight: 500; color: #64748b; white-space: nowrap;">
+                    <span style="font-size: 11px; font-weight: 500; color: var(--km-ink-muted); white-space: nowrap;">
                         {{ $activeEntity->name }}
                     </span>
                 @endif
@@ -43,10 +43,10 @@
             loading="eager"
         />
         <div style="display: flex; flex-direction: column; min-width: 0; line-height: 1.2;">
-            <span style="font-size: 13.5px; font-weight: 700; color: #0f172a; white-space: nowrap;">
+            <span style="font-size: 13.5px; font-weight: 700; color: var(--km-ink); white-space: nowrap;">
                 KM100 Group
             </span>
-            <span style="font-size: 11px; font-weight: 500; color: #64748b; white-space: nowrap;">
+            <span style="font-size: 11px; font-weight: 500; color: var(--km-ink-muted); white-space: nowrap;">
                 Human Resource Information System
             </span>
         </div>

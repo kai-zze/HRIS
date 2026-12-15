@@ -14,6 +14,19 @@ class EmployeeLeaveStatsWidget extends BaseWidget
 
     protected static bool $isLazy = false;
 
+    protected int|string|array $columnSpan = 'full';
+
+    protected function getColumns(): int|array
+    {
+        $count = count($this->getCachedStats());
+
+        return [
+            'default' => 1,
+            'sm' => min(max($count, 1), 2),
+            'lg' => min(max($count, 1), 4),
+        ];
+    }
+
     protected function getStats(): array
     {
         $employee = auth()->user()?->employeeProfile();

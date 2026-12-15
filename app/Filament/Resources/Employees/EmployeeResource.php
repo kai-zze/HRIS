@@ -38,24 +38,8 @@ class EmployeeResource extends Resource
     public static function getEloquentQuery(): Builder
     {
         $query = parent::getEloquentQuery()
-            ->select([
-                'id',
-                'employee_number',
-                'photo_path',
-                'first_name',
-                'middle_name',
-                'last_name',
-                'suffix',
-                'email',
-                'entity_id',
-                'department_id',
-                'position_id',
-                'supervisor_id',
-                'employment_status',
-                'date_hired',
-            ])
             ->with([
-                'entity:id,short_name',
+                'entity:id,short_name,name',
                 'department:id,name',
                 'position:id,title',
                 'supervisor:id,first_name,last_name',

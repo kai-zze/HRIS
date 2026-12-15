@@ -26,11 +26,21 @@
                             Open verification page
                         </a>
                         <button
-                            wire:click="download"
-                            class="inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 px-3 py-2 text-xs font-semibold text-white transition hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
+                            type="button"
+                            x-data="{ downloading: false }"
+                            x-on:click="if (downloading) return; downloading = true; $wire.download().finally(() => { downloading = false; })"
+                            x-bind:disabled="downloading"
+                            x-bind:aria-busy="downloading"
+                            class="inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 px-3 py-2 text-xs font-semibold text-white transition hover:bg-zinc-700 active:scale-[0.98] disabled:cursor-wait disabled:opacity-60 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
                         >
-                            <x-heroicon-o-document-arrow-down class="h-4 w-4" />
-                            Download PDF
+                            <span x-show="! downloading" class="inline-flex items-center gap-1.5">
+                                <x-heroicon-o-document-arrow-down class="h-4 w-4" />
+                                <span>Download PDF</span>
+                            </span>
+                            <span x-show="downloading" x-cloak class="inline-flex items-center gap-1.5">
+                                <x-filament::loading-indicator class="h-4 w-4" />
+                                <span>Generating PDF...</span>
+                            </span>
                         </button>
                     </div>
                 @endif
@@ -59,6 +69,10 @@
                 $entityName = $employee->entity?->name ?? 'Corporate Group';
                 $entityNameSize = mb_strlen($entityName) > 36 ? '9.4px' : '9.9px';
                 $brandHex = \App\Enums\EntityCode::tryFrom((string) ($employee->entity?->code ?? ''))?->brandHex() ?? '#18181b';
+                $cardName = $employee->card_display_name;
+                $cardNameLength = mb_strlen($cardName);
+                $cardNameSize = $cardNameLength > 34 ? '13px' : ($cardNameLength > 24 ? '15px' : '18px');
+                $signatureUrl = app(\App\Services\EmployeeIdCardService::class)->signatureUrl($employee);
             @endphp
             <div style="display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: center; gap: 48px;">
                 {{-- Front --}}
@@ -66,7 +80,7 @@
                     <div style="margin-bottom: 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #71717a;">
                         Front
                     </div>
-                    <div style="width: 300px; height: 476px; overflow: hidden; border: 1px solid #e4e4e7; border-radius: 16px; background: #ffffff; padding: 16px 14px 14px; box-shadow: 0 18px 40px rgba(24, 24, 27, 0.12); display: flex; flex-direction: column; justify-content: space-between;">
+                    <div style="width: 300px; height: 476px; overflow: hidden; border: 1px solid #e4e4e7; border-radius: 16px; background: #ffffff; color-scheme: only light; padding: 16px 14px 14px; box-shadow: 0 18px 40px rgba(24, 24, 27, 0.12); display: flex; flex-direction: column; justify-content: space-between;">
                         <div>
                             @if ($isWideLogo && $employee->entity?->logo_url)
                             <div style="display: flex; flex-direction: column; align-items: center; text-align: center;">
@@ -102,7 +116,7 @@
                         </div>
 
                         <div style="display: flex; flex-direction: column; align-items: center; text-align: center;">
-                            <div style="width: 128px; height: 128px; aspect-ratio: 1 / 1; overflow: hidden; border-radius: 0; background: #f4f4f5; display: flex; align-items: center; justify-content: center;">
+                            <div style="width: 128px; height: 128px; aspect-ratio: 1 / 1; overflow: hidden; border: 1px solid #e4e4e7; border-radius: 0; background: #f4f4f5; display: flex; align-items: center; justify-content: center;">
                                 @if ($photoUrl)
                                     <img src="{{ $photoUrl }}" alt="Employee photo" style="width: 100%; height: 100%; aspect-ratio: 1 / 1; object-fit: cover; display: block;">
                                 @else
@@ -112,8 +126,8 @@
                                 @endif
                             </div>
 
-                            <div style="margin-top: 10px; font-size: 18px; font-weight: 800; line-height: 1.15; color: #18181b;">
-                                {{ $employee->full_name }}
+                            <div style="margin-top: 10px; font-size: {{ $cardNameSize }}; font-weight: 800; line-height: 1.15; color: #18181b; overflow-wrap: anywhere;">
+                                {{ $cardName }}
                             </div>
                             <div style="margin-top: 5px; font-size: 8.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #71717a;">
                                 {{ strtoupper($issuance->card_type->shortLabel()) }} ID
@@ -144,7 +158,7 @@
                     <div style="margin-bottom: 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #71717a;">
                         Back
                     </div>
-                    <div style="width: 300px; height: 476px; overflow: hidden; border: 1px solid #e4e4e7; border-radius: 16px; background: #ffffff; padding: 16px 14px 14px; box-shadow: 0 18px 40px rgba(24, 24, 27, 0.12); display: flex; flex-direction: column; justify-content: space-between;">
+                    <div style="width: 300px; height: 476px; overflow: hidden; border: 1px solid #e4e4e7; border-radius: 16px; background: #ffffff; color-scheme: only light; padding: 16px 14px 14px; box-shadow: 0 18px 40px rgba(24, 24, 27, 0.12); display: flex; flex-direction: column; justify-content: space-between;">
                         <div>
                             @if ($isWideLogo && $employee->entity?->logo_url)
                                 <div style="display: flex; flex-direction: column; align-items: center; text-align: center;">
@@ -234,12 +248,18 @@
                         </div>
 
                         <div>
-                            <div style="margin-bottom: 12px; display: flex; gap: 22px;">
-                                <div style="flex: 1; border-top: 1px solid #a1a1aa; padding-top: 4px;">
-                                    <div style="font-size: 7.5px; text-align: center; color: #71717a;">Employee signature</div>
+                            <div style="margin-bottom: 12px; display: flex; align-items: flex-end; gap: 22px;">
+                                <div style="flex: 1;">
+                                    <div style="height: 26px; display: flex; align-items: flex-end; justify-content: center; margin-bottom: 2px;">
+                                        @if ($signatureUrl)
+                                            <img src="{{ $signatureUrl }}" alt="Employee signature" style="max-height: 24px; max-width: 100%; object-fit: contain; mix-blend-mode: multiply;">
+                                        @endif
+                                    </div>
+                                    <div style="border-top: 1px solid #a1a1aa; padding-top: 4px; font-size: 7.5px; text-align: center; color: #71717a;">Employee signature</div>
                                 </div>
-                                <div style="flex: 1; border-top: 1px solid #a1a1aa; padding-top: 4px;">
-                                    <div style="font-size: 7.5px; text-align: center; color: #71717a;">Authorized HR</div>
+                                <div style="flex: 1;">
+                                    <div style="height: 26px; margin-bottom: 2px;"></div>
+                                    <div style="border-top: 1px solid #a1a1aa; padding-top: 4px; font-size: 7.5px; text-align: center; color: #71717a;">Authorized HR</div>
                                 </div>
                             </div>
 

@@ -5,8 +5,8 @@
     <title>{{ $issuance->card_type->getLabel() }} - {{ $employee->employee_number }}</title>
     <style>
         @page {
-            size: 54mm 85.6mm;
-            margin: 0;
+            size: letter portrait;
+            margin: 14mm;
         }
 
         * {
@@ -24,16 +24,34 @@
             color: #18181b;
         }
 
+        .sheet-table {
+            margin: 6mm auto 0;
+            border-collapse: separate;
+            border-spacing: 8mm 0;
+        }
+
+        .sheet-cell {
+            vertical-align: top;
+        }
+
+        .side-label {
+            margin-bottom: 2mm;
+            font-size: 7pt;
+            font-weight: bold;
+            letter-spacing: 0.4mm;
+            text-transform: uppercase;
+            color: #71717a;
+            text-align: center;
+        }
+
         .card {
             position: relative;
             width: 54mm;
             height: 85.6mm;
             overflow: hidden;
             background: #ffffff;
-        }
-
-        .front {
-            page-break-after: always;
+            border: 0.25mm dashed #cbd5e1;
+            border-radius: 3mm;
         }
 
         .card-inner {
@@ -87,12 +105,11 @@
         }
 
         .entity-name {
-            font-size: 4.9pt;
+            font-size: 4.3pt;
             font-weight: bold;
             text-transform: uppercase;
             line-height: 1.15;
             letter-spacing: -0.04mm;
-            white-space: nowrap;
             color: #18181b;
         }
 
@@ -117,7 +134,7 @@
         .photo-frame {
             width: 20mm;
             height: 20mm;
-            border: none;
+            border: 0.25mm solid #e4e4e7;
             border-radius: 0;
             background: #f4f4f5;
             text-align: center;
@@ -252,12 +269,26 @@
         }
 
         .signature-table td {
-            width: 23.8mm;
-            padding-top: 2mm;
+            width: 22mm;
+            height: 7mm;
+            vertical-align: bottom;
+            padding-bottom: 0.4mm;
             border-bottom: 0.25mm solid #a1a1aa;
             font-size: 3.8pt;
             color: #71717a;
             text-align: center;
+        }
+
+        .signature-img {
+            max-height: 6.2mm;
+            max-width: 20mm;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .signature-table td.sig-gap {
+            width: 3.6mm;
+            border-bottom: none;
         }
 
         .signature-label {
@@ -285,7 +316,11 @@
     @php
         $isWideLogo = in_array($entity?->code, ['KNOAH', 'REDGOOSE'], true);
     @endphp
-    <div class="card front">
+    <table class="sheet-table">
+        <tr>
+            <td class="sheet-cell">
+                <div class="side-label">Front</div>
+                <div class="card front">
         <div class="card-inner">
             @if ($isWideLogo && $logo && file_exists($logo))
                 <div class="front-header-centered">
@@ -327,7 +362,12 @@
                 </tr>
             </table>
 
-            <div class="name">{{ $employee->full_name }}</div>
+            @php
+                $cardName = $employee->card_display_name;
+                $cardNameLength = mb_strlen($cardName);
+                $cardNamePt = $cardNameLength > 34 ? '6pt' : ($cardNameLength > 24 ? '7pt' : '8.2pt');
+            @endphp
+            <div class="name" style="font-size: {{ $cardNamePt }};">{{ $cardName }}</div>
             <div class="id-label">{{ strtoupper($issuance->card_type->shortLabel()) }} ID</div>
             <div class="empno">{{ $employee->employee_number }}</div>
             <div class="role">
@@ -344,11 +384,13 @@
             @if ($issuance->expires_at)
                 <div class="valid">Valid until {{ $issuance->expires_at->format('M d, Y') }}</div>
             @endif
+            </div>
         </div>
-        </div>
-    </div>
+            </td>
 
-    <div class="card back">
+            <td class="sheet-cell">
+                <div class="side-label">Back</div>
+                <div class="card back">
         <div class="card-inner">
             @if ($isWideLogo && $logo && file_exists($logo))
                 <div class="front-header-centered">
@@ -432,7 +474,12 @@
         <div class="signature-block">
             <table class="signature-table">
                 <tr>
-                    <td></td>
+                    <td>
+                        @if (! empty($signature) && file_exists($signature))
+                            <img src="{{ $signature }}" class="signature-img" alt="Employee Signature">
+                        @endif
+                    </td>
+                    <td class="sig-gap"></td>
                     <td></td>
                 </tr>
             </table>
@@ -449,5 +496,8 @@
         </div>
         </div>
     </div>
+            </td>
+        </tr>
+    </table>
 </body>
 </html>

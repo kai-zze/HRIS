@@ -3,13 +3,16 @@
 use App\Enums\RoleName;
 use App\Http\Controllers\EmployeeIdCardController;
 use App\Models\Employee;
+use App\Models\EmployeeDocument;
 use App\Models\User;
 use Barryvdh\DomPDF\Facade\Pdf;
 use chillerlan\QRCode\Output\QROutputInterface;
 use chillerlan\QRCode\QRCode;
 use chillerlan\QRCode\QROptions;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 
 Route::redirect('/', '/admin');
 
@@ -68,3 +71,56 @@ Route::get('/verify/id/{token}', [EmployeeIdCardController::class, 'verify'])
 Route::get('/id-cards/{issuance}/pdf', [EmployeeIdCardController::class, 'download'])
     ->middleware('auth')
     ->name('employee.id-card.pdf');
+
+Route::get('/portal/my-documents/{document}', function (Request $request, int $document) {
+    $user = Auth::user();
+
+    abort_unless($user instanceof User, 403);
+
+    $doc = EmployeeDocument::with('employee')->find($document);
+
+    abort_unless($doc instanceof EmployeeDocument, 404);
+
+    $isOwn = $user->employeeProfile()?->id === $doc->employee_id;
+    $isEntityHr = $user->hasRole(RoleName::HrAdmin->value)
+        && $doc->employee?->entity_id === $user->entity_id;
+
+    abort_unless($user->isSuperAdmin() || $isOwn || $isEntityHr, 403);
+
+    $isDownload = $request->boolean('download');
+    $disposition = $isDownload ? 'attachment' : 'inline';
+    $cacheHeaders = [
+        'Cache-Control' => 'private, max-age=86400, must-revalidate',
+    ];
+
+    $media = method_exists($doc, 'getFirstMedia') ? $doc->getFirstMedia('document') : null;
+    if ($media) {
+        $optimizedPath = ! $isDownload && $media->hasGeneratedConversion('optimized')
+            ? $media->getPath('optimized')
+            : null;
+        $filePath = ($optimizedPath && file_exists($optimizedPath)) ? $optimizedPath : $media->getPath();
+
+        if (file_exists($filePath)) {
+            $filename = $media->file_name ?: ($doc->title ?: 'document');
+
+            return response()->file($filePath, array_merge($cacheHeaders, [
+                'Content-Disposition' => $disposition.'; filename="'.addslashes($filename).'"',
+            ]))->setEtag(md5($filePath.'|'.filemtime($filePath)));
+        }
+    }
+
+    if (filled($doc->file_path)) {
+        foreach (['public', 'local'] as $disk) {
+            if (Storage::disk($disk)->exists($doc->file_path)) {
+                $path = Storage::disk($disk)->path($doc->file_path);
+                $filename = $doc->file_name ?: basename($doc->file_path);
+
+                return response()->file($path, array_merge($cacheHeaders, [
+                    'Content-Disposition' => $disposition.'; filename="'.addslashes($filename).'"',
+                ]))->setEtag(md5($path.'|'.filemtime($path)));
+            }
+        }
+    }
+
+    abort(404, 'Document file not found.');
+})->middleware('auth')->name('employee.document.view');

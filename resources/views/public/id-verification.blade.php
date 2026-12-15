@@ -36,7 +36,6 @@
             padding: 16px 22px;
             color: #18181b;
             background: #ffffff;
-            border-top: 4px solid {{ $theme['accent'] ?? '#18181b' }};
             border-bottom: 1px solid #e4e4e7;
             display: flex;
             align-items: center;

@@ -3,8 +3,8 @@
 namespace App\Filament\Resources\Employees\Tables;
 
 use App\Enums\EmploymentStatus;
-use App\Enums\RoleName;
 use App\Exports\EmployeesExport;
+use App\Filament\Actions\CreatePortalAccountAction;
 use App\Filament\Actions\EmployeeQrBadgeAction;
 use App\Filament\Actions\IssueEmployeeIdCardAction;
 use App\Filament\Resources\Employees\EmployeeResource;
@@ -22,11 +22,11 @@ use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\RestoreBulkAction;
 use Filament\Actions\ViewAction;
-use Filament\Forms\Components\TextInput;
-use Filament\Notifications\Notification;
+use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Collection;
@@ -73,6 +73,16 @@ class EmployeesTable
                     ->label('Date Hired')
                     ->date('F d, Y')
                     ->sortable(),
+                IconColumn::make('user_id')
+                    ->label('Portal')
+                    ->state(fn (Employee $record): bool => $record->user_id !== null)
+                    ->boolean()
+                    ->trueIcon('heroicon-o-check-circle')
+                    ->falseIcon('heroicon-o-minus-circle')
+                    ->trueColor('success')
+                    ->falseColor('gray')
+                    ->tooltip(fn (Employee $record): string => $record->user_id ? 'Portal account active' : 'No portal account yet')
+                    ->alignCenter(),
             ])
             ->defaultSort('id', 'desc')
             ->paginated([25, 50, 100])
@@ -87,6 +97,15 @@ class EmployeesTable
                 SelectFilter::make('employment_status')
                     ->label('Employment Status')
                     ->options(EmploymentStatus::class),
+                TernaryFilter::make('has_portal_account')
+                    ->label('Portal Account')
+                    ->placeholder('All employees')
+                    ->trueLabel('With Portal Account')
+                    ->falseLabel('Without Portal Account')
+                    ->queries(
+                        true: fn ($query) => $query->whereNotNull('user_id'),
+                        false: fn ($query) => $query->whereNull('user_id'),
+                    ),
                 TrashedFilter::make(),
             ])
             ->recordActions([
@@ -95,35 +114,7 @@ class EmployeesTable
                 ActionGroup::make([
                     IssueEmployeeIdCardAction::make(),
                     EmployeeQrBadgeAction::make(),
-                    Action::make('createPortalAccount')
-                        ->label('Create Portal Account')
-                        ->icon('heroicon-o-user-plus')
-                        ->color('gray')
-                        ->visible(fn (Employee $record): bool => $record->user_id === null
-                            && Auth::user() instanceof User
-                            && (Auth::user()->isSuperAdmin() || Auth::user()->hasRole(RoleName::HrAdmin->value)))
-                        ->schema([
-                            TextInput::make('email')
-                                ->label('Login Email')
-                                ->email()
-                                ->required()
-                                ->default(fn (Employee $record): ?string => $record->email)
-                                ->unique('users', 'email'),
-                            TextInput::make('password')
-                                ->label('Temporary Password')
-                                ->required()
-                                ->minLength(8)
-                                ->default('Password123!'),
-                        ])
-                        ->action(function (Employee $record, array $data): void {
-                            $user = $record->provisionPortalAccount($data['email'], $data['password']);
-
-                            Notification::make()
-                                ->title('Portal Account Created')
-                                ->body("{$record->full_name} can now sign in at /portal/login using {$user->email}.")
-                                ->success()
-                                ->send();
-                        }),
+                    CreatePortalAccountAction::make(),
                     Action::make('print201')
                         ->label('Download 201 File (PDF)')
                         ->icon('heroicon-o-printer')

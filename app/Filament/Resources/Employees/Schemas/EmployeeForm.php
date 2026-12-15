@@ -90,9 +90,24 @@ class EmployeeForm
                                             ->visibility('public')
                                             ->avatar()
                                             ->image()
+                                            ->downloadable()
+                                            ->extraAttributes(['class' => 'km-doc-upload'])
                                             ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
                                             ->maxSize(10240)
+                                            ->rule(self::minDimensionsRule(300, 300, 'ID photo'))
                                             ->directory('employee-photos'),
+                                        FileUpload::make('signature_path')
+                                            ->label('E-Signature (for ID Card)')
+                                            ->disk('public')
+                                            ->visibility('public')
+                                            ->image()
+                                            ->downloadable()
+                                            ->extraAttributes(['class' => 'km-doc-upload'])
+                                            ->acceptedFileTypes(['image/png', 'image/jpeg', 'image/webp'])
+                                            ->maxSize(5120)
+                                            ->rule(self::minDimensionsRule(200, 60, 'Signature'))
+                                            ->directory('employee-signatures')
+                                            ->helperText('Transparent PNG or clean photo on white paper (min 200×60 px).'),
                                         TextInput::make('first_name')->required()->maxLength(100),
                                         TextInput::make('middle_name')->maxLength(100),
                                         TextInput::make('last_name')->required()->maxLength(100),
@@ -107,7 +122,17 @@ class EmployeeForm
                                         TextInput::make('contact_number')->tel()->maxLength(50),
                                         TextInput::make('email')
                                             ->email()
+                                            ->required(fn (Get $get): bool => (bool) $get('create_portal_account'))
                                             ->unique(Employee::class, 'email', ignoreRecord: true)
+                                            ->rule(fn (Get $get): \Closure => static function (string $attribute, mixed $value, \Closure $fail) use ($get): void {
+                                                if (! $get('create_portal_account') || blank($value)) {
+                                                    return;
+                                                }
+
+                                                if (User::query()->where('email', $value)->exists()) {
+                                                    $fail('A user account with this email already exists.');
+                                                }
+                                            })
                                             ->maxLength(150),
                                         Textarea::make('residential_address')->rows(2)->columnSpan(2),
                                         Textarea::make('permanent_address')->rows(2)->columnSpanFull(),
@@ -340,6 +365,7 @@ class EmployeeForm
                                                         'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
                                                     ])
                                                     ->maxSize(10240)
+                                                    ->rule(self::minDimensionsRule(400, 300, 'Document image'))
                                                     ->downloadable()
                                                     ->extraFieldWrapperAttributes(['class' => 'km-doc-upload']),
                                                 DatePicker::make('issue_date')->native(false),
@@ -418,8 +444,52 @@ class EmployeeForm
                                             ->dehydrateStateUsing(fn (?string $state): string => $state ?: 'pending'),
                                     ]),
                             ]),
+
+                        // Tab 9: Portal Access (Create only)
+                        Tab::make('Portal Access')
+                            ->icon('heroicon-o-key')
+                            ->visibleOn('create')
+                            ->schema([
+                                Section::make('Employee Portal Access')
+                                    ->description('Optionally provision a login account for the Employee Self-Service Portal as the final step of hiring.')
+                                    ->columns(2)
+                                    ->schema([
+                                        Toggle::make('create_portal_account')
+                                            ->label('Create Employee Portal Account')
+                                            ->helperText('Allows this employee to sign in at /portal/login using the email entered in Personal Information.')
+                                            ->default(false)
+                                            ->live(),
+                                        TextInput::make('portal_password')
+                                            ->label('Temporary Password')
+                                            ->default('Password123!')
+                                            ->minLength(8)
+                                            ->required(fn (Get $get): bool => (bool) $get('create_portal_account'))
+                                            ->visible(fn (Get $get): bool => (bool) $get('create_portal_account')),
+                                    ]),
+                            ]),
                     ])
                     ->columnSpanFull(),
             ]);
+    }
+
+    public static function minDimensionsRule(int $minWidth, int $minHeight, string $label): \Closure
+    {
+        return static function () use ($minWidth, $minHeight, $label): \Closure {
+            return static function (string $attribute, mixed $value, \Closure $fail) use ($minWidth, $minHeight, $label): void {
+                if (! is_object($value) || ! method_exists($value, 'getRealPath')) {
+                    return;
+                }
+
+                $mime = method_exists($value, 'getMimeType') ? (string) $value->getMimeType() : '';
+                if (! str_starts_with($mime, 'image/')) {
+                    return;
+                }
+
+                $size = @getimagesize($value->getRealPath());
+                if ($size && ($size[0] < $minWidth || $size[1] < $minHeight)) {
+                    $fail("{$label} resolution ({$size[0]}×{$size[1]}) is too low. Upload at least {$minWidth}×{$minHeight} px.");
+                }
+            };
+        };
     }
 }

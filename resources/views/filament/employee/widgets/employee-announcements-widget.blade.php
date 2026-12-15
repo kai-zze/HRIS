@@ -1,6 +1,6 @@
 <x-filament-widgets::widget>
-    <div class="rounded-xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-        <div class="flex items-center justify-between border-b border-zinc-100 pb-3 dark:border-zinc-800">
+    <div class="rounded-xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-[var(--km-border)] dark:bg-[var(--km-surface)]">
+        <div class="flex items-center justify-between border-b border-zinc-100 pb-3 dark:border-[var(--km-border)]">
             <div class="flex items-center gap-2">
                 <x-heroicon-o-megaphone class="h-5 w-5 text-zinc-600" />
                 <h3 class="font-bold text-sm text-zinc-900 dark:text-white">Bulletins & Notices</h3>

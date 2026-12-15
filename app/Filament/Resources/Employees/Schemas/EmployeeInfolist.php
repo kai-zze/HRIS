@@ -2,9 +2,13 @@
 
 namespace App\Filament\Resources\Employees\Schemas;
 
+use App\Models\Employee;
+use App\Services\EmployeeIdCardService;
 use Filament\Infolists\Components\ImageEntry;
 use Filament\Infolists\Components\RepeatableEntry;
+use Filament\Infolists\Components\RepeatableEntry\TableColumn;
 use Filament\Infolists\Components\TextEntry;
+use Filament\Infolists\Components\ViewEntry;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
@@ -26,7 +30,17 @@ class EmployeeInfolist
                                     ->schema([
                                         ImageEntry::make('photo_path')
                                             ->label('Photo')
-                                            ->circular(),
+                                            ->disk('public')
+                                            ->state(fn (Employee $record): ?string => app(EmployeeIdCardService::class)->photoUrl($record))
+                                            ->circular()
+                                            ->extraImgAttributes(fn (Employee $record): array => ($url = app(EmployeeIdCardService::class)->photoUrl($record))
+                                                ? [
+                                                    'data-km-doc-url' => $url,
+                                                    'data-km-doc-title' => $record->full_name,
+                                                    'data-km-doc-pdf' => '0',
+                                                    'class' => 'cursor-zoom-in',
+                                                ]
+                                                : []),
                                         TextEntry::make('employee_number')
                                             ->label('Employee ID')
                                             ->fontFamily('mono'),
@@ -93,15 +107,26 @@ class EmployeeInfolist
                             ->icon('heroicon-o-document-duplicate')
                             ->schema([
                                 RepeatableEntry::make('documents')
-                                    ->columns(4)
+                                    ->hiddenLabel()
+                                    ->extraAttributes(['class' => 'km-flat-table'])
+                                    ->table([
+                                        TableColumn::make('Document Title'),
+                                        TableColumn::make('Type'),
+                                        TableColumn::make('Issue Date'),
+                                        TableColumn::make('Expiry Date'),
+                                        TableColumn::make('')->alignment('end'),
+                                    ])
                                     ->schema([
-                                        TextEntry::make('title')->label('Document Title')->weight('bold'),
+                                        TextEntry::make('title')->weight('bold'),
                                         TextEntry::make('document_type'),
-                                        TextEntry::make('issue_date')->date('F d, Y')->placeholder('—'),
+                                        TextEntry::make('issue_date')->date('M d, Y')->placeholder('—'),
                                         TextEntry::make('expiry_date')
-                                            ->date('F d, Y')
+                                            ->date('M d, Y')
                                             ->color(fn ($state) => $state && now()->parse($state)->isPast() ? 'danger' : 'warning')
                                             ->placeholder('No Expiration'),
+                                        ViewEntry::make('file_path')
+                                            ->alignEnd()
+                                            ->view('filament.components.employee-document-actions'),
                                     ]),
                             ]),
                     ])

@@ -174,6 +174,7 @@ class EmployeeIdCardService
             'isHr' => $theme['is_hr'],
             'logo' => $employee->entity?->logo_absolute_path,
             'photo' => $this->photoPath($employee),
+            'signature' => $this->signaturePath($employee),
             'initials' => $this->initials($employee),
             'qrCode' => $this->qrDataUri($issuance->verificationUrl()),
             'verificationUrl' => $issuance->verificationUrl(),
@@ -189,7 +190,7 @@ class EmployeeIdCardService
     public function makePdf(EmployeeIdIssuance $issuance): PDF
     {
         $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.employee-id-card', $this->pdfData($issuance));
-        $pdf->setPaper([0, 0, 153.07, 242.65], 'portrait');
+        $pdf->setPaper('letter', 'portrait');
 
         return $pdf;
     }
@@ -248,6 +249,15 @@ class EmployeeIdCardService
 
         if (filled($employee->photo_path)) {
             return asset('storage/'.ltrim((string) $employee->photo_path, '/'));
+        }
+
+        return null;
+    }
+
+    public function signatureUrl(Employee $employee): ?string
+    {
+        if (filled($employee->signature_path)) {
+            return asset('storage/'.ltrim((string) $employee->signature_path, '/'));
         }
 
         return null;
@@ -330,6 +340,23 @@ class EmployeeIdCardService
             }
 
             $publicPath = public_path(ltrim((string) $employee->photo_path, '/'));
+            if (file_exists($publicPath)) {
+                return $publicPath;
+            }
+        }
+
+        return null;
+    }
+
+    protected function signaturePath(Employee $employee): ?string
+    {
+        if (filled($employee->signature_path)) {
+            $storagePath = storage_path('app/public/'.ltrim((string) $employee->signature_path, '/'));
+            if (file_exists($storagePath)) {
+                return $storagePath;
+            }
+
+            $publicPath = public_path(ltrim((string) $employee->signature_path, '/'));
             if (file_exists($publicPath)) {
                 return $publicPath;
             }

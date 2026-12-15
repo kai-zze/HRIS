@@ -27,7 +27,6 @@ trait ConfiguresHrisPanel
     protected function configureHrisPanel(Panel $panel): Panel
     {
         return $panel
-            ->darkMode(false)
             ->spa(hasPrefetching: true)
             ->unsavedChangesAlerts()
             ->brandName('')
@@ -49,7 +48,9 @@ trait ConfiguresHrisPanel
             ])
             ->renderHook(
                 PanelsRenderHook::HEAD_START,
-                fn (): string => Vite::fonts(['inter', 'chivo-mono'])->toHtml(),
+                fn (): string => '<meta name="color-scheme" content="light dark">'
+                    . "<script>(function(){try{var t=localStorage.getItem('theme');var m=document.querySelector('meta[name=\"color-scheme\"]');if(m&&(t==='light'||t==='dark')){m.content=t;}}catch(e){}})();</script>"
+                    . Vite::fonts(['inter', 'chivo-mono'])->toHtml(),
             )
             ->renderHook(
                 PanelsRenderHook::HEAD_END,
@@ -72,6 +73,9 @@ trait ConfiguresHrisPanel
                             --km-brand-aa: {$brandAa};
                             --km-brand-soft: {$brandSoft};
                             --km-brand-identity: {$brandIdentity};
+                        }
+                        .dark {
+                            --km-brand-soft: color-mix(in oklab, {$brandIdentity} 16%, var(--km-surface));
                         }
                         .fi-topbar {
                             border-top: 2px solid var(--km-brand-identity);

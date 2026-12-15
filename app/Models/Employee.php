@@ -48,6 +48,7 @@ class Employee extends Model implements HasMedia
         'residential_address',
         'permanent_address',
         'photo_path',
+        'signature_path',
         'tin',
         'sss_number',
         'philhealth_number',
@@ -227,7 +228,16 @@ class Employee extends Model implements HasMedia
 
     public function getFullNameAttribute(): string
     {
-        return trim("{$this->first_name} {$this->middle_name} {$this->last_name} {$this->suffix}");
+        return trim((string) preg_replace('/\s+/', ' ', "{$this->first_name} {$this->middle_name} {$this->last_name} {$this->suffix}"));
+    }
+
+    public function getCardDisplayNameAttribute(): string
+    {
+        $middleInitial = filled($this->middle_name)
+            ? Str::upper(mb_substr(trim((string) $this->middle_name), 0, 1)).'.'
+            : '';
+
+        return trim((string) preg_replace('/\s+/', ' ', "{$this->first_name} {$middleInitial} {$this->last_name} {$this->suffix}"));
     }
 
     public function getMaskedTinAttribute(): string

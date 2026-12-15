@@ -1,42 +1,53 @@
 <x-filament-panels::page>
     @if ($employee)
+        @php
+            $avatarUrl = app(\App\Services\EmployeeIdCardService::class)->photoUrl($employee);
+        @endphp
         {{-- Profile Header Card --}}
-        <div class="rounded-xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+        <div class="rounded-xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-[var(--km-border)] dark:bg-[var(--km-surface)]">
             <div class="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
-                <div class="flex items-center gap-5">
-                    <div class="flex h-16 w-16 items-center justify-center rounded-xl bg-zinc-800 font-semibold text-2xl text-white shadow-sm dark:bg-zinc-700">
-                        {{ substr($employee->first_name, 0, 1) }}{{ substr($employee->last_name, 0, 1) }}
-                    </div>
+                <div class="flex items-center gap-4">
+                    @if ($avatarUrl)
+                        <img
+                            src="{{ $avatarUrl }}"
+                            alt="{{ $employee->first_name }} {{ $employee->last_name }}"
+                            class="h-14 w-14 shrink-0 rounded-xl object-cover border border-zinc-200 dark:border-[var(--km-border-strong)]"
+                        />
+                    @else
+                        <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-zinc-900 font-semibold text-xl text-white dark:bg-zinc-800 dark:text-zinc-100 dark:border dark:border-[var(--km-border-strong)]">
+                            {{ substr($employee->first_name, 0, 1) }}{{ substr($employee->last_name, 0, 1) }}
+                        </div>
+                    @endif
                     <div>
                         <div class="flex flex-wrap items-center gap-2">
                             <h2 class="font-bold text-xl text-zinc-900 tracking-tight dark:text-white">
                                 {{ $employee->first_name }} {{ $employee->middle_name ? $employee->middle_name . ' ' : '' }}{{ $employee->last_name }} {{ $employee->suffix }}
                             </h2>
-                            <span class="inline-flex items-center rounded-md bg-zinc-100 px-2 py-0.5 font-mono font-medium text-xs text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+                            <span class="inline-flex items-center rounded-md border border-zinc-200 bg-zinc-100 px-2 py-0.5 font-mono font-medium text-xs text-zinc-700 dark:border-[var(--km-border)] dark:bg-zinc-800/80 dark:text-zinc-200">
                                 {{ $employee->employee_number }}
                             </span>
-                            <span class="inline-flex items-center rounded-md bg-zinc-100 px-2.5 py-0.5 font-medium text-xs text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+                            <span class="inline-flex items-center rounded-md border border-zinc-200 bg-zinc-100 px-2.5 py-0.5 font-medium text-xs text-zinc-700 dark:border-[var(--km-border)] dark:bg-zinc-800/80 dark:text-zinc-200">
                                 {{ $employee->entity->name }}
                             </span>
                         </div>
                         <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-                            {{ $employee->position?->title ?? 'N/A' }} &bull; {{ $employee->department?->name ?? 'N/A' }}
+                            {{ $employee->position?->title ?? 'N/A' }} <span class="mx-1.5 text-zinc-300 dark:text-zinc-700">|</span> {{ $employee->department?->name ?? 'N/A' }}
                         </p>
                     </div>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-2 self-stretch border-t border-zinc-100 pt-4 md:self-auto md:border-t-0 md:pt-0 dark:border-zinc-800">
-                    <div class="rounded-lg bg-zinc-50 px-3 py-2 text-center dark:bg-zinc-800/50">
-                        <span class="block text-[11px] font-medium text-zinc-400 uppercase tracking-wider">Status</span>
-                        <span class="font-semibold text-sm text-zinc-800 dark:text-zinc-200">{{ $employee->employment_status?->getLabel() ?? 'Regular' }}</span>
+                <div class="flex flex-wrap items-center gap-2 self-stretch border-t border-zinc-100 pt-4 md:self-auto md:border-t-0 md:pt-0 dark:border-[var(--km-border)]">
+                    <div class="rounded-lg border border-zinc-200/70 bg-zinc-50 px-3.5 py-2 text-left dark:border-[var(--km-border)] dark:bg-[var(--km-sidebar)]">
+                        <span class="block text-[10px] font-semibold text-zinc-500 uppercase tracking-wider dark:text-zinc-400">Status</span>
+                        <span class="font-semibold text-sm text-zinc-900 dark:text-zinc-100">{{ $employee->employment_status?->getLabel() ?? 'Regular' }}</span>
                     </div>
-                    <div class="rounded-lg bg-zinc-50 px-3 py-2 text-center dark:bg-zinc-800/50">
-                        <span class="block text-[11px] font-medium text-zinc-400 uppercase tracking-wider">Date Hired</span>
-                        <span class="font-semibold text-sm text-zinc-800 dark:text-zinc-200">{{ $employee->date_hired ? $employee->date_hired->format('M d, Y') : 'N/A' }}</span>
+                    <div class="rounded-lg border border-zinc-200/70 bg-zinc-50 px-3.5 py-2 text-left dark:border-[var(--km-border)] dark:bg-[var(--km-sidebar)]">
+                        <span class="block text-[10px] font-semibold text-zinc-500 uppercase tracking-wider dark:text-zinc-400">Date Hired</span>
+                        <span class="font-semibold text-sm tabular-nums text-zinc-900 dark:text-zinc-100">{{ $employee->date_hired ? $employee->date_hired->format('M d, Y') : 'N/A' }}</span>
                     </div>
-                    <div class="rounded-lg bg-zinc-50 px-3 py-2 text-center dark:bg-zinc-800/50">
-                        <span class="block text-[11px] font-medium text-zinc-400 uppercase tracking-wider">Supervisor</span>
-                        <span class="font-semibold text-sm text-zinc-800 dark:text-zinc-200">{{ $employee->supervisor ? $employee->supervisor->first_name . ' ' . $employee->supervisor->last_name : 'Direct Report' }}</span>
+                    <div class="rounded-lg border border-zinc-200/70 bg-zinc-50 px-3.5 py-2 text-left dark:border-[var(--km-border)] dark:bg-[var(--km-sidebar)]">
+                        <span class="block text-[10px] font-semibold text-zinc-500 uppercase tracking-wider dark:text-zinc-400">Supervisor</span>
+                        <span class="font-semibold text-sm text-zinc-900 dark:text-zinc-100">{{ $employee->supervisor ? $employee->supervisor->first_name . ' ' . $employee->supervisor->last_name : 'Direct Report' }}</span>
                     </div>
                 </div>
             </div>
@@ -54,7 +65,7 @@
         </form>
 
         {{-- Statutory & Government Identifiers (Masked - RA 10173 Compliant) --}}
-        <div class="rounded-xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+        <div class="rounded-xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-[var(--km-border)] dark:bg-[var(--km-surface)]">
             <div class="flex items-center justify-between border-b border-zinc-100 pb-3 dark:border-zinc-800">
                 <div>
                     <h3 class="font-semibold text-base text-zinc-900 dark:text-white">Government Statutory Records (RA 10173 Protected)</h3>
@@ -98,7 +109,7 @@
         </div>
 
         {{-- My 201 File Documents --}}
-        <div class="rounded-xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+        <div class="rounded-xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-[var(--km-border)] dark:bg-[var(--km-surface)]">
             <div class="flex items-center justify-between border-b border-zinc-100 pb-3 dark:border-zinc-800">
                 <div>
                     <h3 class="font-semibold text-base text-zinc-900 dark:text-white">My 201 File Documents</h3>
@@ -117,29 +128,71 @@
             @else
                 <div class="mt-4 divide-y divide-zinc-100 dark:divide-zinc-800">
                     @foreach ($employee->documents as $doc)
-                        <div class="flex items-center justify-between py-3">
-                            <div class="flex items-center gap-3">
-                                <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
+                        @php
+                            $media = method_exists($doc, 'getFirstMedia') ? $doc->getFirstMedia('document') : null;
+                            $hasFile = $media !== null || filled($doc->file_path);
+                            $mimeOrName = strtolower((string) ($media?->mime_type ?? $doc->file_name ?? $doc->file_path ?? ''));
+                            $isPdf = str_contains($mimeOrName, 'pdf');
+                        @endphp
+                        <div class="flex flex-col gap-3 py-3 sm:flex-row sm:items-center sm:justify-between">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
                                     <x-heroicon-o-document-check class="h-5 w-5" />
                                 </div>
-                                <div>
-                                    <h4 class="text-sm font-medium text-zinc-800 dark:text-zinc-200">{{ $doc->title }}</h4>
-                                    <p class="text-xs text-zinc-500">
+                                <div class="min-w-0">
+                                    <h4 class="truncate text-sm font-medium text-zinc-800 dark:text-zinc-200">{{ $doc->title }}</h4>
+                                    <p class="text-xs text-zinc-500 dark:text-zinc-400">
                                         Type: {{ $doc->document_type?->getLabel() ?? 'General Document' }}
                                         @if ($doc->expiry_date)
-                                            &bull; Valid until: {{ $doc->expiry_date->format('M d, Y') }}
+                                            <span class="mx-1 text-zinc-300 dark:text-zinc-700">|</span> Valid until: {{ $doc->expiry_date->format('M d, Y') }}
                                         @endif
                                     </p>
                                 </div>
                             </div>
-                            <span class="inline-flex items-center rounded-md bg-zinc-50 px-2.5 py-1 text-xs text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
-                                Filed on {{ $doc->created_at->format('M d, Y') }}
-                            </span>
+                            <div class="flex flex-wrap items-center gap-2 shrink-0">
+                                <span class="inline-flex items-center rounded-md bg-zinc-50 px-2.5 py-1 text-xs text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
+                                    Filed on {{ $doc->created_at->format('M d, Y') }}
+                                </span>
+                                @if ($hasFile)
+                                    <button
+                                        type="button"
+                                        data-km-doc-url="{{ route('employee.document.view', $doc) }}"
+                                        data-km-doc-download="{{ route('employee.document.view', ['document' => $doc, 'download' => 1]) }}"
+                                        data-km-doc-title="{{ $doc->title }}"
+                                        data-km-doc-pdf="{{ $isPdf ? '1' : '0' }}"
+                                        class="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50 dark:border-[var(--km-border)] dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+                                    >
+                                        <x-heroicon-o-eye class="h-3.5 w-3.5" />
+                                        View
+                                    </button>
+                                    <a
+                                        href="{{ route('employee.document.view', ['document' => $doc, 'download' => 1]) }}"
+                                        aria-label="Download {{ $doc->title }}"
+                                        class="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50 dark:border-[var(--km-border)] dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+                                    >
+                                        <x-heroicon-o-arrow-down-tray class="h-3.5 w-3.5" />
+                                        Download
+                                    </a>
+                                @else
+                                    <span class="text-xs text-zinc-400 dark:text-zinc-500">No file attached</span>
+                                @endif
+                            </div>
                         </div>
                     @endforeach
                 </div>
             @endif
         </div>
+
+        {{-- Account Password --}}
+        <form wire:submit="updatePassword">
+            {{ $this->passwordForm }}
+
+            <div class="mt-4 flex justify-end">
+                <x-filament::button type="submit" size="md">
+                    Update Password
+                </x-filament::button>
+            </div>
+        </form>
     @else
         <div class="rounded-xl border border-zinc-200 bg-white p-8 text-center dark:border-zinc-800 dark:bg-zinc-900">
             <x-heroicon-o-user-minus class="mx-auto h-12 w-12 text-zinc-400 mb-3" />
