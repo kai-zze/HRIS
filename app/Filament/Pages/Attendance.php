@@ -151,11 +151,19 @@ class Attendance extends Page
         }
 
         $user = Auth::user();
-        if ($user instanceof User && ! $user->isSuperAdmin() && $user->entity_id !== null && $employee->entity_id !== $user->entity_id) {
+        $scopedEntityId = $user instanceof User
+            ? ($user->isSuperAdmin()
+                ? app(EntityContextService::class)->activeEntityId()
+                : ($user->entity_id ?? -1))
+            : null;
+
+        if ($scopedEntityId !== null && (int) $employee->entity_id !== (int) $scopedEntityId) {
+            $companyName = $employee->entity?->short_name ?? 'another company';
+
             $this->lastResult = [
                 'type' => 'error',
                 'title' => 'Entity Mismatch',
-                'message' => "{$employee->full_name} belongs to another company.",
+                'message' => "{$employee->full_name} belongs to {$companyName}, not the active company scope.",
             ];
 
             return;
