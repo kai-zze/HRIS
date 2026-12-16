@@ -171,4 +171,46 @@ class OwnerRoleAccessTest extends TestCase
         $this->assertFalse(UserResource::canViewAny());
         $this->assertFalse(RoleResource::canViewAny());
     }
+
+    public function test_owner_http_routes_work_end_to_end(): void
+    {
+        $this->seed([
+            EntitySeeder::class,
+            DepartmentPositionSeeder::class,
+            RolePermissionSeeder::class,
+            UserSeeder::class,
+            EmployeeSeeder::class,
+        ]);
+
+        $owner = User::query()->where('email', 'owner@km100group.ph')->firstOrFail();
+        $entity = Entity::query()->firstOrFail();
+        $employee = Employee::withoutGlobalScopes()->firstOrFail();
+        $payrollRun = PayrollRun::withoutGlobalScopes()->create([
+            'entity_id' => $entity->id,
+            'name' => 'Test Cutoff',
+            'cutoff_start' => '2026-12-01',
+            'cutoff_end' => '2026-12-15',
+            'payout_date' => '2026-12-20',
+            'status' => 'draft',
+        ]);
+
+        $this->actingAs($owner);
+
+        // Allowed read-only executive pages
+        $this->get(Dashboard::getUrl())->assertOk();
+        $this->get(ReportsCenter::getUrl())->assertOk();
+        $this->get(EntityResource::getUrl('index'))->assertOk();
+        $this->get(EntityResource::getUrl('view', ['record' => $entity]))->assertOk();
+        $this->get(EmployeeResource::getUrl('index'))->assertOk()->assertDontSeeText('No employees found in current scope');
+        $this->get(EmployeeResource::getUrl('view', ['record' => $employee]))->assertOk();
+        $this->get(PayrollRunResource::getUrl('index'))->assertOk();
+        $this->get(PayrollRunResource::getUrl('view', ['record' => $payrollRun]))->assertOk();
+
+        // Blocked create/edit/system routes
+        $this->get(EmployeeResource::getUrl('create'))->assertForbidden();
+        $this->get(EmployeeResource::getUrl('edit', ['record' => $employee]))->assertForbidden();
+        $this->get(SystemSettings::getUrl())->assertForbidden();
+        $this->get(UserResource::getUrl('index'))->assertForbidden();
+        $this->get(RoleResource::getUrl('index'))->assertForbidden();
+    }
 }
