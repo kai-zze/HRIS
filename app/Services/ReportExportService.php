@@ -377,13 +377,13 @@ class ReportExportService
     {
         $user = Auth::user();
 
-        if ($user instanceof User && ! $user->hasRole(RoleName::SuperAdmin->value)) {
+        if ($user instanceof User && ! $user->hasGroupWideAccess()) {
             $entityId = (int) ($user->entity_id ?? 0);
 
             return $entityId > 0 ? $entityId : -1;
         }
 
-        if ($user instanceof User && $user->hasRole(RoleName::SuperAdmin->value)) {
+        if ($user instanceof User && $user->hasGroupWideAccess()) {
             if ($requestedEntityId && $requestedEntityId > 0) {
                 return $requestedEntityId;
             }

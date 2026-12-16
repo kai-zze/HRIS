@@ -3,12 +3,19 @@
 namespace Tests\Feature;
 
 use App\Enums\RoleName;
+use App\Models\Employee;
+use App\Models\Entity;
 use App\Models\Role;
 use App\Models\User;
+use App\Services\EntityContextService;
+use Database\Seeders\DepartmentPositionSeeder;
+use Database\Seeders\EmployeeSeeder;
 use Database\Seeders\EntitySeeder;
 use Database\Seeders\RolePermissionSeeder;
 use Database\Seeders\UserSeeder;
+use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Gate;
 use Tests\TestCase;
 
 class OwnerRoleAccessTest extends TestCase
@@ -41,5 +48,38 @@ class OwnerRoleAccessTest extends TestCase
         $this->assertFalse($role->hasPermissionTo('employees.update'));
         $this->assertFalse($role->hasPermissionTo('employees.delete'));
         $this->assertFalse($role->hasPermissionTo('roles.manage'));
+    }
+
+    public function test_owner_can_access_admin_panel_and_switch_entities(): void
+    {
+        $this->seed([
+            EntitySeeder::class,
+            DepartmentPositionSeeder::class,
+            RolePermissionSeeder::class,
+            UserSeeder::class,
+            EmployeeSeeder::class,
+        ]);
+
+        $owner = User::query()->where('email', 'owner@km100group.ph')->firstOrFail();
+        $totalEmployees = Employee::withoutGlobalScopes()->count();
+        $this->assertGreaterThan(10, $totalEmployees);
+
+        $this->actingAs($owner);
+
+        $this->assertTrue($owner->canAccessPanel(Filament::getPanel('admin')));
+        $this->assertTrue($owner->isOwner());
+        $this->assertTrue($owner->hasGroupWideAccess());
+        $this->assertFalse($owner->isSuperAdmin());
+
+        $this->assertTrue(app(EntityContextService::class)->canSwitchEntities($owner));
+
+        $this->assertTrue(Gate::forUser($owner)->allows('view-all-entities'));
+        $this->assertTrue(Gate::forUser($owner)->allows('switch-entity'));
+        $this->assertTrue(Gate::forUser($owner)->allows('view-cross-entity-reports'));
+        $this->assertTrue(Gate::forUser($owner)->allows('view-entity-dashboard'));
+        $this->assertFalse(Gate::forUser($owner)->allows('manage-users-cross-entity'));
+        $this->assertFalse(Gate::forUser($owner)->allows('manage-entity-settings'));
+
+        $this->assertSame($totalEmployees, Employee::query()->count());
     }
 }

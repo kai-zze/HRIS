@@ -77,10 +77,10 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(User::class, UserPolicy::class);
         Gate::policy(Role::class, RolePolicy::class);
 
-        Gate::define('view-all-entities', fn (User $user) => $user->hasRole(RoleName::SuperAdmin->value));
-        Gate::define('switch-entity', fn (User $user) => $user->hasRole(RoleName::SuperAdmin->value));
+        Gate::define('view-all-entities', fn (User $user) => $user->hasGroupWideAccess());
+        Gate::define('switch-entity', fn (User $user) => $user->hasGroupWideAccess());
         Gate::define('manage-users-cross-entity', fn (User $user) => $user->hasRole(RoleName::SuperAdmin->value));
-        Gate::define('view-cross-entity-reports', fn (User $user) => $user->hasRole(RoleName::SuperAdmin->value));
+        Gate::define('view-cross-entity-reports', fn (User $user) => $user->hasGroupWideAccess());
         Gate::define('manage-entity-settings', function (User $user, ?int $entityId = null) {
             if ($user->hasRole(RoleName::SuperAdmin->value)) {
                 return true;
@@ -92,7 +92,7 @@ class AppServiceProvider extends ServiceProvider
             return false;
         });
         Gate::define('view-entity-dashboard', function (User $user, ?int $entityId = null) {
-            if ($user->hasRole(RoleName::SuperAdmin->value)) {
+            if ($user->hasGroupWideAccess()) {
                 return true;
             }
             if ($user->hasRole(RoleName::HrAdmin->value)) {
