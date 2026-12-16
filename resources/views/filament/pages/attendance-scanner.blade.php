@@ -447,7 +447,7 @@
                                     {{ $dtr->time_out ? \Carbon\Carbon::parse($dtr->time_out)->format('h:i A') : '—' }}
                                 </td>
                                 <td class="px-5 py-3 text-xs text-zinc-600 dark:text-zinc-400">
-                                    {{ $dtr->late_minutes > 0 ? "{$dtr->late_minutes} min" : '—' }}
+                                    {{ $dtr->late_minutes > 0 ? \App\Filament\Pages\Attendance::formatMinutes((int) $dtr->late_minutes) : '—' }}
                                 </td>
                                 <td class="px-5 py-3">
                                     <span class="inline-flex rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-semibold text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200">
