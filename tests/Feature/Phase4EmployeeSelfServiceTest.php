@@ -90,10 +90,12 @@ class Phase4EmployeeSelfServiceTest extends TestCase
     {
         $otherEmployee = Employee::withoutGlobalScopes()->where('id', '!=', $this->employee->id)->firstOrFail();
 
+        $targetDate = now()->addDays(10)->toDateString();
+
         $myDtr = DailyTimeRecord::withoutGlobalScopes()->create([
             'employee_id' => $this->employee->id,
             'entity_id' => $this->entity->id,
-            'record_date' => today()->toDateString(),
+            'record_date' => $targetDate,
             'status' => AttendanceStatus::Present,
             'regular_hours' => 8.0,
         ]);
@@ -101,7 +103,7 @@ class Phase4EmployeeSelfServiceTest extends TestCase
         $otherDtr = DailyTimeRecord::withoutGlobalScopes()->create([
             'employee_id' => $otherEmployee->id,
             'entity_id' => $otherEmployee->entity_id,
-            'record_date' => today()->toDateString(),
+            'record_date' => $targetDate,
             'status' => AttendanceStatus::Late,
             'regular_hours' => 7.5,
         ]);

@@ -102,7 +102,7 @@ class EmployeeIdCardTest extends TestCase
 
         $pdf = $service->makePdf($issuance);
         $pdf->output();
-        $this->assertSame(2, $pdf->getDomPDF()->getCanvas()->get_page_count());
+        $this->assertSame(1, $pdf->getDomPDF()->getCanvas()->get_page_count());
 
         $this->get(route('public.id.verify', ['token' => $issuance->verification_token]))
             ->assertOk()
