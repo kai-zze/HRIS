@@ -94,7 +94,13 @@ p,
 
 @media (max-width: 640px) {
     .fi-topbar .fi-global-search {
-        max-width: 9rem;
+        flex: 1 1 5.5rem;
+        min-width: 0;
+        max-width: 8.5rem;
+    }
+
+    .fi-topbar .fi-global-search-field .fi-input-wrp {
+        min-width: 0;
     }
 }
 
@@ -121,6 +127,13 @@ p,
     .fi-topbar {
         padding-inline: max(0.5rem, env(safe-area-inset-left, 0px)) max(0.5rem, env(safe-area-inset-right, 0px)) !important;
         gap: 0.375rem;
+        flex-wrap: wrap;
+    }
+
+    .fi-topbar-open-sidebar-btn,
+    .fi-topbar-close-sidebar-btn {
+        margin-inline-end: 0.25rem !important;
+        flex-shrink: 0;
     }
 
     .fi-topbar-start {
@@ -137,13 +150,18 @@ p,
     }
 
     .fi-topbar-end {
-        flex-shrink: 0;
+        flex: 1 1 0%;
         min-width: 0;
-        gap: 0.375rem;
+        justify-content: flex-end;
+        gap: 0.375rem !important;
+    }
+
+    .fi-topbar-end > * {
+        min-width: 0;
     }
 
     /* Compact 2x2 KPI grid on phones so all 4 stats fit above the fold */
-    .fi-wi-stats-overview-stats-ctn {
+    .fi-wi-stats-overview .grid {
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
         gap: 0.75rem !important;
     }
