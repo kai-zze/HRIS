@@ -2,6 +2,7 @@
     <div
         x-ref="kioskRoot"
         class="{{ $kioskMode ? 'space-y-6 rounded-2xl bg-zinc-50 p-4 sm:p-6 dark:bg-zinc-950' : 'space-y-6' }}"
+        :class="isFullscreen ? 'bg-zinc-50 p-4 sm:p-6 overflow-y-auto dark:bg-zinc-950' : ''"
         x-data="{
             clock: '',
             dateLabel: '',
@@ -268,12 +269,15 @@
             <p x-show="cameraError" x-cloak x-text="cameraError" class="mt-3 text-xs font-medium text-red-600 dark:text-red-400"></p>
 
             <div x-show="cameraActive" x-cloak class="mt-5">
-                <div class="relative mx-auto w-full max-w-md overflow-hidden rounded-xl border border-zinc-200 bg-black dark:border-zinc-700" style="aspect-ratio: 4 / 3;">
+                <div
+                    class="relative mx-auto w-full overflow-hidden rounded-xl border border-zinc-200 bg-black dark:border-zinc-700"
+                    style="max-width: min(420px, 100%); max-height: 46dvh; aspect-ratio: 4 / 3;"
+                >
                     <video x-ref="cameraVideo" playsinline muted autoplay class="h-full w-full object-cover"></video>
                     <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
-                        <div class="h-44 w-44 rounded-2xl border-2 border-white/80 shadow-[0_0_0_9999px_rgba(0,0,0,0.35)]"></div>
+                        <div style="width: 150px; height: 150px; border-radius: 1rem; border: 2px solid rgba(255,255,255,0.85); box-shadow: 0 0 0 9999px rgba(0,0,0,0.38);"></div>
                     </div>
-                    <span class="pointer-events-none absolute bottom-2.5 left-1/2 -translate-x-1/2 rounded-full bg-black/70 px-3 py-1 text-[11px] font-medium text-white">
+                    <span class="pointer-events-none absolute bottom-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-black/70 px-3 py-1 text-[11px] font-medium text-white">
                         Hold QR ID inside the frame
                     </span>
                 </div>
