@@ -452,9 +452,14 @@
                                 </td>
                                 <td class="px-5 py-3 text-xs font-medium text-zinc-700 dark:text-zinc-300">
                                     @if ($dtr->time_in && $dtr->time_out)
-                                        {{ number_format((float) $dtr->regular_hours, 1) }} hrs
+                                        @php
+                                            $workedMins = (float) $dtr->regular_hours > 0
+                                                ? (int) round((float) $dtr->regular_hours * 60)
+                                                : max(0, (int) \Carbon\Carbon::parse($dtr->time_in)->diffInMinutes(\Carbon\Carbon::parse($dtr->time_out), false));
+                                        @endphp
+                                        {{ \App\Filament\Pages\Attendance::formatMinutes($workedMins) }}
                                         @if ((float) $dtr->overtime_hours > 0)
-                                            <span class="text-sky-600 dark:text-sky-400">(+{{ number_format((float) $dtr->overtime_hours, 1) }} OT)</span>
+                                            <span class="text-sky-600 dark:text-sky-400">(+{{ \App\Filament\Pages\Attendance::formatMinutes((int) round((float) $dtr->overtime_hours * 60)) }} OT)</span>
                                         @endif
                                     @elseif ($dtr->time_in && $isToday)
                                         @php
