@@ -104,16 +104,18 @@ p,
     }
 }
 
-.fi-topbar-start,
-.fi-topbar-start > a,
-.fi-topbar-start .fi-logo {
-    width: auto !important;
-    max-width: none !important;
-    height: auto !important;
-    overflow: visible !important;
-    display: flex !important;
-    align-items: center !important;
-    background: transparent !important;
+@media (min-width: 1024px) {
+    .fi-topbar-start,
+    .fi-topbar-start > a,
+    .fi-topbar-start .fi-logo {
+        width: auto !important;
+        max-width: none !important;
+        height: auto !important;
+        overflow: visible !important;
+        display: flex !important;
+        align-items: center !important;
+        background: transparent !important;
+    }
 }
 
 .fi-topbar-start .fi-logo img,
@@ -123,30 +125,24 @@ p,
     background: transparent !important;
 }
 
+@media (max-width: 1023px) {
+    .fi-topbar-start,
+    .fi-topbar-collapse-sidebar-btn-ctn {
+        display: none !important;
+    }
+}
+
 @media (max-width: 767px) {
     .fi-topbar {
         padding-inline: max(0.5rem, env(safe-area-inset-left, 0px)) max(0.5rem, env(safe-area-inset-right, 0px)) !important;
         gap: 0.375rem;
-        flex-wrap: wrap;
+        flex-wrap: nowrap;
     }
 
     .fi-topbar-open-sidebar-btn,
     .fi-topbar-close-sidebar-btn {
         margin-inline-end: 0.25rem !important;
         flex-shrink: 0;
-    }
-
-    .fi-topbar-start {
-        min-width: 0 !important;
-        flex: 1 1 auto !important;
-        overflow: hidden !important;
-    }
-
-    .fi-topbar-start > a,
-    .fi-topbar-start .fi-logo {
-        min-width: 0 !important;
-        max-width: 100% !important;
-        overflow: hidden !important;
     }
 
     .fi-topbar-end {
@@ -158,6 +154,10 @@ p,
 
     .fi-topbar-end > * {
         min-width: 0;
+    }
+
+    .fi-topbar .fi-user-menu {
+        flex-shrink: 0;
     }
 
     /* Compact 2x2 KPI grid on phones so all 4 stats fit above the fold */
