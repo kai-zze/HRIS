@@ -20,6 +20,11 @@ class Login extends HrisLogin
 
     public function authenticate(): ?LoginResponse
     {
+        $intended = session()->get('url.intended');
+        if (is_string($intended) && str_contains($intended, '/portal')) {
+            session()->forget('url.intended');
+        }
+
         try {
             return parent::authenticate();
         } catch (ValidationException $e) {

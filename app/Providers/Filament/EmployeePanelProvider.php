@@ -49,6 +49,7 @@ class EmployeePanelProvider extends PanelProvider
                     ->url(fn (): string => url('/admin'))
                     ->visible(fn (): bool => auth()->user()?->hasAnyRole([
                         RoleName::SuperAdmin->value,
+                        RoleName::Owner->value,
                         RoleName::HrAdmin->value,
                     ])),
             ])
