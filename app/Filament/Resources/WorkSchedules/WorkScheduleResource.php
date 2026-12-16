@@ -7,6 +7,7 @@ use App\Filament\Resources\WorkSchedules\Pages\CreateWorkSchedule;
 use App\Filament\Resources\WorkSchedules\Pages\EditWorkSchedule;
 use App\Filament\Resources\WorkSchedules\Pages\ListWorkSchedules;
 use App\Models\Entity;
+use App\Models\User;
 use App\Models\WorkSchedule;
 use BackedEnum;
 use Filament\Actions\BulkActionGroup;
@@ -23,6 +24,7 @@ use Filament\Forms\Components\TimePicker;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
@@ -31,6 +33,7 @@ use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Illuminate\Support\Facades\Auth;
 use UnitEnum;
 
 class WorkScheduleResource extends Resource
@@ -54,8 +57,59 @@ class WorkScheduleResource extends Resource
                         Select::make('entity_id')
                             ->label('Entity')
                             ->options(fn () => Entity::pluck('short_name', 'id'))
+                            ->default(fn () => Auth::user()?->entity_id)
+                            ->disabled(fn () => Auth::user() instanceof User && ! Auth::user()->hasGroupWideAccess())
+                            ->dehydrated()
                             ->required(),
-                        TextInput::make('name')->required()->placeholder('Regular Day Shift')->columnSpan(2),
+                        Select::make('shift_template')
+                            ->label('Shift Template')
+                            ->options([
+                                'opening' => 'Opening (7:00 AM – 4:00 PM)',
+                                'closing' => 'Closing (1:00 PM – 10:00 PM)',
+                                'regular' => 'Regular Day (8:00 AM – 5:00 PM)',
+                                'custom' => 'Custom Schedule',
+                            ])
+                            ->default('custom')
+                            ->dehydrated(false)
+                            ->live()
+                            ->visibleOn('create')
+                            ->afterStateUpdated(function (Set $set, ?string $state): void {
+                                $presets = [
+                                    'opening' => [
+                                        'name' => 'Opening',
+                                        'time_in' => '07:00:00',
+                                        'time_out' => '16:00:00',
+                                        'break_minutes' => 60,
+                                        'grace_period_minutes' => 15,
+                                        'working_days' => ['mon', 'tue', 'wed', 'thu', 'fri', 'sat'],
+                                    ],
+                                    'closing' => [
+                                        'name' => 'Closing',
+                                        'time_in' => '13:00:00',
+                                        'time_out' => '22:00:00',
+                                        'break_minutes' => 60,
+                                        'grace_period_minutes' => 15,
+                                        'working_days' => ['mon', 'tue', 'wed', 'thu', 'fri', 'sat'],
+                                    ],
+                                    'regular' => [
+                                        'name' => 'Regular Day Shift',
+                                        'time_in' => '08:00:00',
+                                        'time_out' => '17:00:00',
+                                        'break_minutes' => 60,
+                                        'grace_period_minutes' => 15,
+                                        'working_days' => ['mon', 'tue', 'wed', 'thu', 'fri'],
+                                    ],
+                                ];
+
+                                if (! isset($presets[$state])) {
+                                    return;
+                                }
+
+                                foreach ($presets[$state] as $field => $value) {
+                                    $set($field, $value);
+                                }
+                            }),
+                        TextInput::make('name')->required()->placeholder('Opening / Closing / Regular Day Shift'),
                         TimePicker::make('time_in')->seconds(false)->required()->default('08:00:00'),
                         TimePicker::make('time_out')->seconds(false)->required()->default('17:00:00'),
                         TextInput::make('break_minutes')->numeric()->default(60)->required(),
