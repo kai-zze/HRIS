@@ -32,6 +32,7 @@ class MonthlyPayrollExpensesChartWidget extends ChartWidget
 
         return $user instanceof User && $user->hasAnyRole([
             RoleName::SuperAdmin->value,
+            RoleName::Owner->value,
             RoleName::HrAdmin->value,
         ]);
     }

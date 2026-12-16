@@ -21,6 +21,7 @@ class ViewPayrollRun extends ViewRecord
                 ->label('Recalculate Run')
                 ->icon('heroicon-o-calculator')
                 ->color('warning')
+                ->visible(fn (): bool => auth()->user()?->can('update', $this->record) ?? false)
                 ->action(function () {
                     app(PayrollComputationService::class)->computePayrollRun($this->record);
                     Notification::make()->title('Payroll Recalculated')->success()->send();

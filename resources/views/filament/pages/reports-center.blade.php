@@ -15,11 +15,11 @@
                     </div>
                 </div>
                 @if($canFilterEntities)
-                    <div class="flex items-center gap-3">
+                    <div class="flex w-full flex-col items-stretch gap-2 sm:w-auto sm:flex-row sm:items-center sm:gap-3">
                         <label class="text-xs font-semibold text-zinc-600 dark:text-zinc-400">Filter Entity:</label>
                         <select
                             wire:model.live="selectedEntityId"
-                            class="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs text-zinc-800 focus:border-zinc-500 focus:ring-zinc-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                            class="w-full sm:w-auto rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs text-zinc-800 focus:border-zinc-500 focus:ring-zinc-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
                         >
                             <option value="">All Operating Entities</option>
                             @foreach(\App\Models\Entity::cachedActiveRows() as $ent)
@@ -64,7 +64,7 @@
                     <p class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed mb-4">
                         Export daily punch analytics, calculated late minutes, undertime, absences, and overtime multipliers.
                     </p>
-                    <div class="grid grid-cols-2 gap-3 mb-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
                         <div>
                             <label class="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1">Start Date:</label>
                             <input
@@ -99,7 +99,7 @@
                     <p class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed mb-4">
                         Itemized remittance schedule comparing employee deductions against employer counterparts for government filing (SSS, PhilHealth, Pag-IBIG, BIR).
                     </p>
-                    <div class="grid grid-cols-2 gap-3 mb-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
                         <div>
                             <label class="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1">Calendar Year:</label>
                             <input

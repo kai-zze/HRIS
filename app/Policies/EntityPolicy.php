@@ -15,13 +15,14 @@ class EntityPolicy
     {
         return $user->hasAnyRole([
             RoleName::SuperAdmin->value,
+            RoleName::Owner->value,
             RoleName::HrAdmin->value,
         ]);
     }
 
     public function view(User $user, Entity $entity): bool
     {
-        if ($user->hasRole(RoleName::SuperAdmin->value)) {
+        if ($user->hasGroupWideAccess()) {
             return true;
         }
 
@@ -80,6 +81,6 @@ class EntityPolicy
 
     public function switchEntity(User $user): bool
     {
-        return $user->hasRole(RoleName::SuperAdmin->value);
+        return $user->hasGroupWideAccess();
     }
 }

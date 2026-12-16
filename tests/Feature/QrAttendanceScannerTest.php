@@ -9,6 +9,7 @@ use App\Models\DailyTimeRecord;
 use App\Models\Employee;
 use App\Models\Entity;
 use App\Models\User;
+use App\Services\EntityContextService;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
@@ -143,5 +144,42 @@ class QrAttendanceScannerTest extends TestCase
             ->assertSet('selectedDate', '2026-12-07');
 
         Carbon::setTestNow();
+    }
+
+    public function test_blocks_scanning_employee_from_different_entity_when_scoped(): void
+    {
+        [$admin, $stcEmployee] = $this->createSuperAdminAndEmployee();
+
+        $otherEntity = Entity::create([
+            'code' => 'REDGOOSE',
+            'name' => 'Red Goose Corp',
+            'short_name' => 'Red Goose',
+            'is_active' => true,
+        ]);
+
+        $otherEmployee = Employee::create([
+            'entity_id' => $otherEntity->id,
+            'employee_number' => 'RG-2026-0001',
+            'first_name' => 'Pedro',
+            'last_name' => 'Cruz',
+            'email' => 'pedro@km100group.ph',
+            'birthdate' => '1995-01-01',
+            'sex' => 'male',
+            'employment_status' => EmploymentStatus::Regular,
+            'date_hired' => '2025-01-01',
+            'basic_salary' => 20000,
+        ]);
+
+        $this->actingAs($admin);
+        session()->start();
+        app(EntityContextService::class)->setActiveEntity($stcEmployee->entity_id);
+
+        Livewire::test(Attendance::class)
+            ->set('scanInput', $otherEmployee->employee_number)
+            ->call('processScan')
+            ->assertSet('lastResult.type', 'error')
+            ->assertSet('lastResult.title', 'Entity Mismatch');
+
+        $this->assertSame(0, DailyTimeRecord::withoutGlobalScopes()->where('employee_id', $otherEmployee->id)->count());
     }
 }

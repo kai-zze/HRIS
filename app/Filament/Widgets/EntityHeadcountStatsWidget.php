@@ -27,6 +27,8 @@ class EntityHeadcountStatsWidget extends StatsOverviewWidget
 
     protected static ?int $sort = 1;
 
+    protected int|array|null $columns = ['default' => 2, 'md' => 2, 'xl' => 4];
+
     protected ?string $pollingInterval = null;
 
     protected function getStats(): array

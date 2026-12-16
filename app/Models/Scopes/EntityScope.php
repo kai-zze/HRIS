@@ -26,7 +26,7 @@ class EntityScope implements Scope
 
         $column = $model->qualifyColumn('entity_id');
 
-        if (! $user->hasRole(RoleName::SuperAdmin->value)) {
+        if (! $user->hasGroupWideAccess()) {
             $builder->where($column, $user->entity_id ?? -1);
 
             return;

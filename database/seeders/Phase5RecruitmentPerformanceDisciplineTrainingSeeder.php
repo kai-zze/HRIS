@@ -146,7 +146,7 @@ class Phase5RecruitmentPerformanceDisciplineTrainingSeeder extends Seeder
             ]
         );
 
-        $employees = Employee::withoutGlobalScopes()->limit(10)->get();
+        $employees = Employee::withoutGlobalScopes()->get();
 
         foreach ($employees as $index => $emp) {
             // Training participation

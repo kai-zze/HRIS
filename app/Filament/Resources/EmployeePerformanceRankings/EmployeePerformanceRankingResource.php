@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\EmployeePerformanceRankings;
 
+use App\Filament\Concerns\RestrictsToHrAndSuperAdmin;
 use App\Filament\Resources\EmployeePerformanceRankings\Pages\ListEmployeePerformanceRankings;
 use App\Filament\Resources\EmployeePerformanceRankings\Tables\EmployeePerformanceRankingsTable;
 use App\Models\EmployeePerformanceRanking;
@@ -13,6 +14,8 @@ use UnitEnum;
 
 class EmployeePerformanceRankingResource extends Resource
 {
+    use RestrictsToHrAndSuperAdmin;
+
     protected static ?string $model = EmployeePerformanceRanking::class;
 
     protected static bool $shouldRegisterNavigation = false;

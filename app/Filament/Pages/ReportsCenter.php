@@ -2,7 +2,7 @@
 
 namespace App\Filament\Pages;
 
-use App\Filament\Concerns\RestrictsToHrAndSuperAdmin;
+use App\Enums\RoleName;
 use App\Models\User;
 use App\Services\EntityContextService;
 use App\Services\ReportExportService;
@@ -16,7 +16,6 @@ use UnitEnum;
 
 class ReportsCenter extends Page
 {
-    use RestrictsToHrAndSuperAdmin;
     protected static string|array $routeMiddleware = [];
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-chart-bar-square';
@@ -43,10 +42,21 @@ class ReportsCenter extends Page
 
     public int $leaveYear = 0;
 
+    public static function canAccess(): bool
+    {
+        $user = Auth::user();
+
+        return $user instanceof User && $user->hasAnyRole([
+            RoleName::SuperAdmin->value,
+            RoleName::Owner->value,
+            RoleName::HrAdmin->value,
+        ]);
+    }
+
     public function mount(): void
     {
         $user = Auth::user();
-        $this->canFilterEntities = $user instanceof User && $user->isSuperAdmin();
+        $this->canFilterEntities = $user instanceof User && $user->hasGroupWideAccess();
         $this->selectedEntityId = $this->canFilterEntities
             ? app(EntityContextService::class)->activeEntityId()
             : ($user?->entity_id ?? -1);
@@ -104,7 +114,7 @@ class ReportsCenter extends Page
     {
         $user = Auth::user();
 
-        if ($user instanceof User && $user->isSuperAdmin()) {
+        if ($user instanceof User && $user->hasGroupWideAccess()) {
             return $this->selectedEntityId ?: null;
         }
 

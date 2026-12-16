@@ -151,11 +151,19 @@ class Attendance extends Page
         }
 
         $user = Auth::user();
-        if ($user instanceof User && ! $user->isSuperAdmin() && $user->entity_id !== null && $employee->entity_id !== $user->entity_id) {
+        $scopedEntityId = $user instanceof User
+            ? ($user->isSuperAdmin()
+                ? app(EntityContextService::class)->activeEntityId()
+                : ($user->entity_id ?? -1))
+            : null;
+
+        if ($scopedEntityId !== null && (int) $employee->entity_id !== (int) $scopedEntityId) {
+            $companyName = $employee->entity?->short_name ?? 'another company';
+
             $this->lastResult = [
                 'type' => 'error',
                 'title' => 'Entity Mismatch',
-                'message' => "{$employee->full_name} belongs to another company.",
+                'message' => "{$employee->full_name} belongs to {$companyName}, not the active company scope.",
             ];
 
             return;
@@ -185,7 +193,7 @@ class Attendance extends Page
 
             $this->clearWidgetCache();
 
-            $lateNote = $dtr->late_minutes > 0 ? " ({$dtr->late_minutes} mins late)" : ' (On time)';
+            $lateNote = $dtr->late_minutes > 0 ? ' ('.static::formatMinutes((int) $dtr->late_minutes).' late)' : ' (On time)';
             $this->lastResult = $this->formatEmployeeResult(
                 $employee,
                 $dtr->late_minutes > 0 ? 'warning' : 'success',
@@ -325,6 +333,18 @@ class Attendance extends Page
     /**
      * @return array{type: string, title: string, message: string, employee: string, employee_number: string, entity: string, department: string, photo: string|null, initials: string, time: string|null}
      */
+    public static function formatMinutes(int $minutes): string
+    {
+        if ($minutes >= 60) {
+            $hours = intdiv($minutes, 60);
+            $remainder = $minutes % 60;
+
+            return $remainder > 0 ? "{$hours}h {$remainder}m" : "{$hours}h";
+        }
+
+        return $minutes === 1 ? '1 min' : "{$minutes} mins";
+    }
+
     private function formatEmployeeResult(
         Employee $employee,
         string $type,

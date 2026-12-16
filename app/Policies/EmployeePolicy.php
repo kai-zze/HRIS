@@ -15,13 +15,14 @@ class EmployeePolicy
     {
         return $user->hasAnyRole([
             RoleName::SuperAdmin->value,
+            RoleName::Owner->value,
             RoleName::HrAdmin->value,
         ]);
     }
 
     public function view(User $user, Employee $employee): bool
     {
-        if ($user->hasRole(RoleName::SuperAdmin->value)) {
+        if ($user->hasGroupWideAccess()) {
             return true;
         }
 

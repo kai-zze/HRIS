@@ -23,7 +23,7 @@ class EntityContextService
             return null;
         }
 
-        if (! $user->hasRole(RoleName::SuperAdmin->value)) {
+        if (! $user->hasGroupWideAccess()) {
             return $user->entity_id ? (int) $user->entity_id : -1;
         }
 
@@ -57,7 +57,7 @@ class EntityContextService
     {
         $user = Auth::user();
 
-        if (! $user instanceof User || ! $user->hasRole(RoleName::SuperAdmin->value)) {
+        if (! $user instanceof User || ! $user->hasGroupWideAccess()) {
             return;
         }
 
@@ -86,6 +86,6 @@ class EntityContextService
     {
         $user ??= Auth::hasUser() ? Auth::user() : null;
 
-        return $user instanceof User && $user->hasRole(RoleName::SuperAdmin->value);
+        return $user instanceof User && $user->hasGroupWideAccess();
     }
 }

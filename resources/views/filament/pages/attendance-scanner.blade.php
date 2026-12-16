@@ -2,12 +2,21 @@
     <div
         x-ref="kioskRoot"
         class="{{ $kioskMode ? 'space-y-6 rounded-2xl bg-zinc-50 p-4 sm:p-6 dark:bg-zinc-950' : 'space-y-6' }}"
+        :class="isFullscreen ? 'bg-zinc-50 p-4 sm:p-6 overflow-y-auto dark:bg-zinc-950' : ''"
         x-data="{
             clock: '',
             dateLabel: '',
             showLogInKiosk: false,
             isFullscreen: false,
             soundOn: @entangle('soundEnabled'),
+            cameraActive: false,
+            cameraError: '',
+            cameraStream: null,
+            scanTimer: null,
+            scanCooldownUntil: 0,
+            qrDetector: null,
+            scanCanvas: null,
+            scanCtx: null,
             updateClock() {
                 const now = new Date();
                 this.clock = now.toLocaleTimeString('en-PH', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -45,6 +54,97 @@
                     document.exitFullscreen?.().catch(() => {});
                 }
                 this.focusInput();
+            },
+            async toggleCamera() {
+                if (this.cameraActive) {
+                    this.stopCamera();
+                    return;
+                }
+                await this.startCamera();
+            },
+            async startCamera() {
+                this.cameraError = '';
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    this.cameraError = 'Camera access requires HTTPS or localhost in a supported browser.';
+                    return;
+                }
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({
+                        video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+                        audio: false,
+                    });
+                    this.cameraStream = stream;
+                    this.cameraActive = true;
+                    await this.$nextTick();
+                    const video = this.$refs.cameraVideo;
+                    if (video) {
+                        video.srcObject = stream;
+                        await video.play();
+                    }
+                    if ('BarcodeDetector' in window) {
+                        this.qrDetector = new window.BarcodeDetector({ formats: ['qr_code'] });
+                    } else if (!window.jsQR) {
+                        await new Promise((resolve, reject) => {
+                            const s = document.createElement('script');
+                            s.src = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js';
+                            s.onload = resolve;
+                            s.onerror = () => reject(new Error('Could not load QR decoder.'));
+                            document.head.appendChild(s);
+                        });
+                    }
+                    this.scanLoop();
+                } catch (err) {
+                    this.stopCamera();
+                    this.cameraError = err?.message || 'Unable to access camera. Please allow camera permission.';
+                }
+            },
+            stopCamera() {
+                if (this.scanTimer) {
+                    cancelAnimationFrame(this.scanTimer);
+                    this.scanTimer = null;
+                }
+                if (this.cameraStream) {
+                    this.cameraStream.getTracks().forEach((t) => t.stop());
+                    this.cameraStream = null;
+                }
+                if (this.$refs.cameraVideo) {
+                    this.$refs.cameraVideo.srcObject = null;
+                }
+                this.cameraActive = false;
+            },
+            async scanLoop() {
+                if (!this.cameraActive) return;
+                const video = this.$refs.cameraVideo;
+                if (video && video.readyState >= 2 && Date.now() >= this.scanCooldownUntil) {
+                    try {
+                        let code = null;
+                        if (this.qrDetector) {
+                            const hits = await this.qrDetector.detect(video);
+                            if (hits && hits.length > 0) {
+                                code = hits[0].rawValue;
+                            }
+                        } else if (window.jsQR && video.videoWidth > 0) {
+                            if (!this.scanCanvas) {
+                                this.scanCanvas = document.createElement('canvas');
+                                this.scanCtx = this.scanCanvas.getContext('2d', { willReadFrequently: true });
+                            }
+                            this.scanCanvas.width = video.videoWidth;
+                            this.scanCanvas.height = video.videoHeight;
+                            this.scanCtx.drawImage(video, 0, 0, video.videoWidth, video.videoHeight);
+                            const img = this.scanCtx.getImageData(0, 0, video.videoWidth, video.videoHeight);
+                            const hit = window.jsQR(img.data, img.width, img.height, { inversionAttempts: 'dontInvert' });
+                            if (hit?.data) {
+                                code = hit.data;
+                            }
+                        }
+                        if (code && code.trim() !== '') {
+                            this.scanCooldownUntil = Date.now() + 2000;
+                            this.$wire.set('scanInput', code.trim());
+                            await this.$wire.processScan();
+                        }
+                    } catch (_) {}
+                }
+                this.scanTimer = requestAnimationFrame(() => this.scanLoop());
             }
         }"
         x-init="
@@ -52,6 +152,7 @@
             setInterval(() => updateClock(), 1000);
             focusInput();
             document.addEventListener('fullscreenchange', () => { isFullscreen = Boolean(document.fullscreenElement); });
+            window.addEventListener('beforeunload', () => stopCamera());
         "
         @scan-processed.window="playTone($event.detail?.type || 'success'); focusInput();"
     >
@@ -150,11 +251,37 @@
                 />
                 <button
                     type="submit"
-                    class="inline-flex items-center justify-center gap-2 rounded-lg bg-zinc-900 px-6 {{ $kioskMode ? 'py-4 text-base' : 'py-3 text-sm' }} font-semibold text-white transition hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+                    class="km-touch-target inline-flex items-center justify-center gap-2 rounded-lg bg-zinc-900 px-6 {{ $kioskMode ? 'py-4 text-base' : 'py-3 text-sm' }} font-semibold text-white transition hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
                 >
                     Record Scan
                 </button>
+                <button
+                    type="button"
+                    @click="toggleCamera()"
+                    class="km-touch-target inline-flex items-center justify-center gap-2 rounded-lg border px-4 {{ $kioskMode ? 'py-4 text-base' : 'py-3 text-sm' }} font-semibold transition"
+                    :class="cameraActive ? 'border-red-300 bg-red-50 text-red-700 hover:bg-red-100 dark:border-red-800 dark:bg-red-950/40 dark:text-red-300' : 'border-zinc-300 bg-white text-zinc-800 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700'"
+                >
+                    <x-heroicon-o-camera class="h-4 w-4 shrink-0" />
+                    <span x-text="cameraActive ? 'Stop Camera' : 'Scan with Camera'"></span>
+                </button>
             </form>
+
+            <p x-show="cameraError" x-cloak x-text="cameraError" class="mt-3 text-xs font-medium text-red-600 dark:text-red-400"></p>
+
+            <div x-show="cameraActive" x-cloak class="mt-5">
+                <div
+                    class="relative mx-auto w-full overflow-hidden rounded-xl border border-zinc-200 bg-black dark:border-zinc-700"
+                    style="max-width: min(420px, 100%); max-height: 46dvh; aspect-ratio: 4 / 3;"
+                >
+                    <video x-ref="cameraVideo" playsinline muted autoplay class="h-full w-full object-cover"></video>
+                    <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
+                        <div style="width: 150px; height: 150px; border-radius: 1rem; border: 2px solid rgba(255,255,255,0.85); box-shadow: 0 0 0 9999px rgba(0,0,0,0.38);"></div>
+                    </div>
+                    <span class="pointer-events-none absolute bottom-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-black/70 px-3 py-1 text-[11px] font-medium text-white">
+                        Hold QR ID inside the frame
+                    </span>
+                </div>
+            </div>
 
             @if ($lastResult)
                 @php
@@ -298,6 +425,7 @@
                             <th class="px-5 py-3">Time In</th>
                             <th class="px-5 py-3">Time Out</th>
                             <th class="px-5 py-3">Late</th>
+                            <th class="px-5 py-3">Hours</th>
                             <th class="px-5 py-3">Status</th>
                         </tr>
                     </thead>
@@ -320,7 +448,30 @@
                                     {{ $dtr->time_out ? \Carbon\Carbon::parse($dtr->time_out)->format('h:i A') : '—' }}
                                 </td>
                                 <td class="px-5 py-3 text-xs text-zinc-600 dark:text-zinc-400">
-                                    {{ $dtr->late_minutes > 0 ? "{$dtr->late_minutes} min" : '—' }}
+                                    {{ $dtr->late_minutes > 0 ? \App\Filament\Pages\Attendance::formatMinutes((int) $dtr->late_minutes) : '—' }}
+                                </td>
+                                <td class="px-5 py-3 text-xs font-medium text-zinc-700 dark:text-zinc-300">
+                                    @if ($dtr->time_in && $dtr->time_out)
+                                        @php
+                                            $workedMins = (float) $dtr->regular_hours > 0
+                                                ? (int) round((float) $dtr->regular_hours * 60)
+                                                : max(0, (int) \Carbon\Carbon::parse($dtr->time_in)->diffInMinutes(\Carbon\Carbon::parse($dtr->time_out), false));
+                                        @endphp
+                                        {{ \App\Filament\Pages\Attendance::formatMinutes($workedMins) }}
+                                        @if ((float) $dtr->overtime_hours > 0)
+                                            <span class="text-sky-600 dark:text-sky-400">(+{{ \App\Filament\Pages\Attendance::formatMinutes((int) round((float) $dtr->overtime_hours * 60)) }} OT)</span>
+                                        @endif
+                                    @elseif ($dtr->time_in && $isToday)
+                                        @php
+                                            $timeInAt = \Carbon\Carbon::parse($todayStr.' '.$dtr->time_in);
+                                            $elapsedMins = max(0, (int) $timeInAt->diffInMinutes(now(), false));
+                                        @endphp
+                                        <span class="font-semibold text-emerald-700 dark:text-emerald-400">On duty ({{ \App\Filament\Pages\Attendance::formatMinutes($elapsedMins) }})</span>
+                                    @elseif ($dtr->time_in)
+                                        <span class="text-amber-600 dark:text-amber-400">Missing out</span>
+                                    @else
+                                        —
+                                    @endif
                                 </td>
                                 <td class="px-5 py-3">
                                     <span class="inline-flex rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-semibold text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200">
@@ -330,7 +481,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="px-5 py-8 text-center text-sm text-zinc-500">
+                                <td colspan="8" class="px-5 py-8 text-center text-sm text-zinc-500">
                                     No attendance records found for {{ $this->selectedDateLabel }}.
                                 </td>
                             </tr>
