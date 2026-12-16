@@ -22,6 +22,7 @@ use App\Policies\RolePolicy;
 use App\Policies\UserPolicy;
 use App\Services\EntityContextService;
 use Filament\Notifications\Notification;
+use Filament\Resources\Pages\CreateRecord;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Event;
@@ -123,6 +124,8 @@ class AppServiceProvider extends ServiceProvider
         });
 
         $this->applyPersistedSettings();
+
+        CreateRecord::disableCreateAnother();
     }
 
     private function applyPersistedSettings(): void
