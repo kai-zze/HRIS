@@ -480,7 +480,11 @@
                         @endif
                     </td>
                     <td class="sig-gap"></td>
-                    <td></td>
+                    <td>
+                        @if (! empty($hrSignature) && file_exists($hrSignature))
+                            <img src="{{ $hrSignature }}" class="signature-img" alt="Authorized HR Signature">
+                        @endif
+                    </td>
                 </tr>
             </table>
             <table style="width: 47.6mm; border-collapse: collapse;">

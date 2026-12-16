@@ -234,4 +234,27 @@ class EmployeeIdCardTest extends TestCase
             ->assertDontSeeText('Maria Santos')
             ->assertDontSeeText('Private Emergency Person');
     }
+
+    public function test_authorized_hr_signature_is_resolved_from_issuer_profile(): void
+    {
+        Employee::create([
+            'user_id' => $this->hr->id,
+            'entity_id' => $this->entity->id,
+            'employee_number' => 'STC-2026-0101',
+            'first_name' => 'HR',
+            'last_name' => 'Signer',
+            'birthdate' => '1990-01-01',
+            'sex' => 'female',
+            'civil_status' => 'single',
+            'date_hired' => '2024-01-01',
+            'employment_status' => EmploymentStatus::Regular,
+            'signature_path' => 'signatures/hr-signer.png',
+        ]);
+
+        $service = app(EmployeeIdCardService::class);
+        $issuance = $service->ensureIssuance($this->employee, $this->hr);
+
+        $this->assertStringContainsString('signatures/hr-signer.png', (string) $service->hrSignatureUrl($issuance));
+        $this->assertArrayHasKey('hrSignature', $service->pdfData($issuance));
+    }
 }

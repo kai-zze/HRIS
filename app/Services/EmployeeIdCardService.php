@@ -175,6 +175,7 @@ class EmployeeIdCardService
             'logo' => $employee->entity?->logo_absolute_path,
             'photo' => $this->photoPath($employee),
             'signature' => $this->signaturePath($employee),
+            'hrSignature' => $this->hrSignaturePath($issuance),
             'initials' => $this->initials($employee),
             'qrCode' => $this->qrDataUri($issuance->verificationUrl()),
             'verificationUrl' => $issuance->verificationUrl(),
@@ -258,6 +259,50 @@ class EmployeeIdCardService
     {
         if (filled($employee->signature_path)) {
             return asset('storage/'.ltrim((string) $employee->signature_path, '/'));
+        }
+
+        return null;
+    }
+
+    public function hrSignatureUrl(EmployeeIdIssuance $issuance): ?string
+    {
+        $hrEmployee = $this->authorizedHrEmployee($issuance);
+
+        return $hrEmployee ? $this->signatureUrl($hrEmployee) : null;
+    }
+
+    protected function hrSignaturePath(EmployeeIdIssuance $issuance): ?string
+    {
+        $hrEmployee = $this->authorizedHrEmployee($issuance);
+
+        return $hrEmployee ? $this->signaturePath($hrEmployee) : null;
+    }
+
+    protected function authorizedHrEmployee(EmployeeIdIssuance $issuance): ?Employee
+    {
+        $issuance->loadMissing(['issuedBy', 'employee']);
+
+        $issuerProfile = $issuance->issuedBy?->employeeProfile();
+        if ($issuerProfile && filled($issuerProfile->signature_path)) {
+            return $issuerProfile;
+        }
+
+        $entityId = $issuance->employee?->entity_id;
+        if (! $entityId) {
+            return null;
+        }
+
+        $hrUsers = User::query()
+            ->where('entity_id', $entityId)
+            ->where('is_active', true)
+            ->role(RoleName::HrAdmin->value)
+            ->get();
+
+        foreach ($hrUsers as $hrUser) {
+            $profile = $hrUser->employeeProfile();
+            if ($profile && filled($profile->signature_path)) {
+                return $profile;
+            }
         }
 
         return null;

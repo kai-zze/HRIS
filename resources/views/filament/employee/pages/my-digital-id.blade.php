@@ -73,6 +73,7 @@
                 $cardNameLength = mb_strlen($cardName);
                 $cardNameSize = $cardNameLength > 34 ? '13px' : ($cardNameLength > 24 ? '15px' : '18px');
                 $signatureUrl = app(\App\Services\EmployeeIdCardService::class)->signatureUrl($employee);
+                $hrSignatureUrl = app(\App\Services\EmployeeIdCardService::class)->hrSignatureUrl($issuance);
             @endphp
             <div style="display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: center; gap: clamp(1.5rem, 4vw, 3rem);">
                 {{-- Front --}}
@@ -258,7 +259,11 @@
                                     <div style="border-top: 1px solid #a1a1aa; padding-top: 4px; font-size: 7.5px; text-align: center; color: #71717a;">Employee signature</div>
                                 </div>
                                 <div style="flex: 1;">
-                                    <div style="height: 26px; margin-bottom: 2px;"></div>
+                                    <div style="height: 26px; display: flex; align-items: flex-end; justify-content: center; margin-bottom: 2px;">
+                                        @if ($hrSignatureUrl)
+                                            <img src="{{ $hrSignatureUrl }}" alt="Authorized HR signature" style="max-height: 24px; max-width: 100%; object-fit: contain; mix-blend-mode: multiply;">
+                                        @endif
+                                    </div>
                                     <div style="border-top: 1px solid #a1a1aa; padding-top: 4px; font-size: 7.5px; text-align: center; color: #71717a;">Authorized HR</div>
                                 </div>
                             </div>
