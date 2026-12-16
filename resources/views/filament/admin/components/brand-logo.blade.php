@@ -13,7 +13,7 @@
     $logoHeight = $isWideLogo ? 40 : 38;
 @endphp
 
-<div class="flex items-center gap-2.5" style="display: flex; align-items: center; gap: 0.625rem; height: 64px; min-height: 64px; background: transparent !important;">
+<div class="flex min-w-0 max-w-full items-center gap-2.5 overflow-hidden" style="display: flex; align-items: center; gap: 0.625rem; height: 56px; min-height: 56px; background: transparent !important;">
     @if ($activeEntity && $logoUrl)
         <img
             src="{{ $logoUrl }}"
@@ -24,12 +24,12 @@
             loading="eager"
         />
         @unless ($isWideLogo)
-            <div style="display: flex; flex-direction: column; min-width: 0; line-height: 1.2;">
-                <span style="font-size: 13.5px; font-weight: 700; color: var(--km-ink); white-space: nowrap;">
+            <div class="min-w-0 flex flex-col" style="line-height: 1.2;">
+                <span class="truncate text-[13.5px] font-bold" style="color: var(--km-ink);">
                     {{ $activeEntity->short_name ?: $title }}
                 </span>
                 @if ($activeEntity->name && $activeEntity->name !== $activeEntity->short_name)
-                    <span style="font-size: 11px; font-weight: 500; color: var(--km-ink-muted); white-space: nowrap;">
+                    <span class="hidden sm:block truncate text-[11px] font-medium" style="color: var(--km-ink-muted);">
                         {{ $activeEntity->name }}
                     </span>
                 @endif
@@ -42,11 +42,11 @@
             style="width: 30px; height: 30px; border-radius: 7px; display: block; flex: 0 0 auto;"
             loading="eager"
         />
-        <div style="display: flex; flex-direction: column; min-width: 0; line-height: 1.2;">
-            <span style="font-size: 13.5px; font-weight: 700; color: var(--km-ink); white-space: nowrap;">
+        <div class="min-w-0 flex flex-col" style="line-height: 1.2;">
+            <span class="truncate text-[13.5px] font-bold" style="color: var(--km-ink);">
                 KM100 Group
             </span>
-            <span style="font-size: 11px; font-weight: 500; color: var(--km-ink-muted); white-space: nowrap;">
+            <span class="hidden sm:block truncate text-[11px] font-medium" style="color: var(--km-ink-muted);">
                 Human Resource Information System
             </span>
         </div>
