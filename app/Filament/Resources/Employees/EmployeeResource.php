@@ -47,7 +47,7 @@ class EmployeeResource extends Resource
 
         $user = Auth::user();
 
-        if ($user instanceof User && ! $user->isSuperAdmin()) {
+        if ($user instanceof User && ! $user->hasGroupWideAccess()) {
             $query->where('entity_id', $user->entity_id ?? -1);
         } else {
             $activeEntityId = app(EntityContextService::class)->activeEntityId();

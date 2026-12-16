@@ -37,7 +37,7 @@ class EntityResource extends Resource
     {
         $user = Auth::user();
 
-        return $user instanceof User && $user->isSuperAdmin();
+        return $user instanceof User && $user->hasGroupWideAccess();
     }
 
     public static function getEloquentQuery(): Builder
@@ -47,7 +47,7 @@ class EntityResource extends Resource
 
         $user = Auth::user();
 
-        if ($user instanceof User && ! $user->isSuperAdmin()) {
+        if ($user instanceof User && ! $user->hasGroupWideAccess()) {
             $query->whereKey($user->entity_id ?? -1);
         }
 

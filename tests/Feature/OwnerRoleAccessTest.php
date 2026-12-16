@@ -138,6 +138,11 @@ class OwnerRoleAccessTest extends TestCase
         $this->assertFalse(Gate::forUser($owner)->allows('create', PayrollRun::class));
         $this->assertFalse(Gate::forUser($owner)->allows('update', $payrollRun));
         $this->assertFalse(Gate::forUser($owner)->allows('delete', $payrollRun));
+
+        $this->assertTrue(EntityResource::shouldRegisterNavigation());
+        $this->assertSame(Entity::query()->count(), EntityResource::getEloquentQuery()->count());
+        $this->assertSame(Employee::withoutGlobalScopes()->count(), EmployeeResource::getEloquentQuery()->count());
+        $this->assertSame(1, PayrollRunResource::getEloquentQuery()->count());
     }
 
     public function test_owner_sees_focused_executive_pages_and_cannot_access_operational_or_system_pages(): void
