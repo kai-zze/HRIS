@@ -76,11 +76,11 @@
             @endphp
             <div style="display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: center; gap: clamp(1.5rem, 4vw, 3rem);">
                 {{-- Front --}}
-                <div style="display: flex; flex-direction: column; align-items: center;">
+                <div style="display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 300px;">
                     <div style="margin-bottom: 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #71717a;">
                         Front
                     </div>
-                    <div style="width: min(300px, 100%); min-height: 476px; overflow: hidden; border: 1px solid #e4e4e7; border-radius: 16px; background: #ffffff; color-scheme: only light; padding: 16px 14px 14px; box-shadow: 0 18px 40px rgba(24, 24, 27, 0.12); display: flex; flex-direction: column; justify-content: space-between;">
+                    <div style="width: 100%; height: 476px; overflow: hidden; border: 1px solid #e4e4e7; border-radius: 16px; background: #ffffff; color-scheme: only light; padding: 16px 14px 14px; box-shadow: 0 18px 40px rgba(24, 24, 27, 0.12); display: flex; flex-direction: column; justify-content: space-between;">
                         <div>
                             @if ($isWideLogo && $employee->entity?->logo_url)
                             <div style="display: flex; flex-direction: column; align-items: center; text-align: center;">
@@ -154,11 +154,11 @@
                 </div>
 
                 {{-- Back --}}
-                <div style="display: flex; flex-direction: column; align-items: center;">
+                <div style="display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 300px;">
                     <div style="margin-bottom: 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #71717a;">
                         Back
                     </div>
-                    <div style="width: min(300px, 100%); min-height: 476px; overflow: hidden; border: 1px solid #e4e4e7; border-radius: 16px; background: #ffffff; color-scheme: only light; padding: 16px 14px 14px; box-shadow: 0 18px 40px rgba(24, 24, 27, 0.12); display: flex; flex-direction: column; justify-content: space-between;">
+                    <div style="width: 100%; height: 476px; overflow: hidden; border: 1px solid #e4e4e7; border-radius: 16px; background: #ffffff; color-scheme: only light; padding: 16px 14px 14px; box-shadow: 0 18px 40px rgba(24, 24, 27, 0.12); display: flex; flex-direction: column; justify-content: space-between;">
                         <div>
                             @if ($isWideLogo && $employee->entity?->logo_url)
                                 <div style="display: flex; flex-direction: column; align-items: center; text-align: center;">
