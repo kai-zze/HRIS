@@ -1,13 +1,13 @@
 <div
     id="km-doc-lightbox"
-    style="display: none; position: fixed; inset: 0; z-index: 9999; background: rgba(9, 9, 11, 0.82); backdrop-filter: blur(4px); align-items: center; justify-content: center; padding: 1.5rem;"
+    style="display: none; position: fixed; inset: 0; z-index: 9999; background: rgba(9, 9, 11, 0.82); backdrop-filter: blur(4px); align-items: center; justify-content: center; padding: max(0.75rem, env(safe-area-inset-top, 0px)) max(0.75rem, env(safe-area-inset-right, 0px)) max(0.75rem, env(safe-area-inset-bottom, 0px)) max(0.75rem, env(safe-area-inset-left, 0px));"
     role="dialog"
     aria-modal="true"
     aria-labelledby="km-doc-lightbox-title"
 >
     <div
         id="km-doc-lightbox-card"
-        style="width: fit-content; min-width: min(320px, 92vw); max-width: 92vw; max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; border-radius: 0.75rem; border: 1px solid var(--km-border); background: var(--km-surface); box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.35);"
+        style="width: fit-content; min-width: min(320px, 94vw); max-width: 94vw; max-height: 90dvh; display: flex; flex-direction: column; overflow: hidden; border-radius: 0.75rem; border: 1px solid var(--km-border); background: var(--km-surface); box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.35);"
     >
         <div style="display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.625rem 0.875rem; border-bottom: 1px solid var(--km-border); background: var(--km-surface);">
             <span id="km-doc-lightbox-title" style="color: var(--km-ink); font-size: 0.875rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"></span>
@@ -15,25 +15,28 @@
                 <button
                     type="button"
                     id="km-doc-lightbox-zoom"
-                    style="display: none; align-items: center; gap: 0.375rem; height: 1.875rem; padding: 0 0.625rem; border-radius: 0.5rem; border: 1px solid var(--km-border); background: var(--km-sidebar); color: var(--km-ink-strong); font-size: 0.75rem; font-weight: 600; cursor: pointer;"
+                    class="km-touch-target"
+                    style="display: none; align-items: center; gap: 0.375rem; min-height: 2.25rem; padding: 0 0.625rem; border-radius: 0.5rem; border: 1px solid var(--km-border); background: var(--km-sidebar); color: var(--km-ink-strong); font-size: 0.75rem; font-weight: 600; cursor: pointer;"
                 >Zoom 1.5×</button>
                 <a
                     id="km-doc-lightbox-download"
                     href="#"
-                    style="display: none; align-items: center; gap: 0.375rem; height: 1.875rem; padding: 0 0.625rem; border-radius: 0.5rem; border: 1px solid var(--km-border); background: var(--km-sidebar); color: var(--km-ink-strong); font-size: 0.75rem; font-weight: 600; text-decoration: none; cursor: pointer;"
+                    class="km-touch-target"
+                    style="display: none; align-items: center; gap: 0.375rem; min-height: 2.25rem; padding: 0 0.625rem; border-radius: 0.5rem; border: 1px solid var(--km-border); background: var(--km-sidebar); color: var(--km-ink-strong); font-size: 0.75rem; font-weight: 600; text-decoration: none; cursor: pointer;"
                 >Download</a>
                 <button
                     type="button"
                     id="km-doc-lightbox-close"
+                    class="km-touch-target"
                     aria-label="Close preview"
-                    style="display: inline-flex; align-items: center; justify-content: center; width: 1.875rem; height: 1.875rem; border-radius: 0.5rem; border: 1px solid var(--km-border); background: var(--km-sidebar); color: var(--km-ink); font-size: 1.125rem; line-height: 1; cursor: pointer;"
+                    style="display: inline-flex; align-items: center; justify-content: center; min-width: 2.25rem; min-height: 2.25rem; border-radius: 0.5rem; border: 1px solid var(--km-border); background: var(--km-sidebar); color: var(--km-ink); font-size: 1.125rem; line-height: 1; cursor: pointer;"
                 >&times;</button>
             </div>
         </div>
 
         <div
             id="km-doc-lightbox-stage"
-            style="position: relative; flex: 1 1 auto; max-height: calc(90vh - 3.25rem); overflow: auto; display: flex; align-items: center; justify-content: center; padding: 0; background: transparent;"
+            style="position: relative; flex: 1 1 auto; max-height: calc(90dvh - 3.25rem); overflow: auto; display: flex; align-items: center; justify-content: center; padding: 0; background: transparent;"
         >
             <div
                 id="km-doc-lightbox-loading"
@@ -46,13 +49,13 @@
                 src=""
                 alt="Document preview"
                 decoding="async"
-                style="display: none; width: auto; height: auto; max-width: 92vw; max-height: calc(90vh - 3.25rem); object-fit: contain;"
+                style="display: none; width: auto; height: auto; max-width: 94vw; max-height: calc(90dvh - 3.25rem); object-fit: contain;"
             />
             <iframe
                 id="km-doc-lightbox-frame"
                 src=""
                 title="Document preview"
-                style="display: none; width: min(900px, 92vw); height: calc(90vh - 3.25rem); min-height: 480px; border: none; background: #ffffff;"
+                style="display: none; width: min(900px, 94vw); height: calc(90dvh - 3.25rem); min-height: min(480px, 60dvh); border: none; background: #ffffff;"
             ></iframe>
         </div>
     </div>
