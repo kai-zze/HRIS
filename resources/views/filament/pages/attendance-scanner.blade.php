@@ -425,6 +425,7 @@
                             <th class="px-5 py-3">Time In</th>
                             <th class="px-5 py-3">Time Out</th>
                             <th class="px-5 py-3">Late</th>
+                            <th class="px-5 py-3">Hours</th>
                             <th class="px-5 py-3">Status</th>
                         </tr>
                     </thead>
@@ -449,6 +450,24 @@
                                 <td class="px-5 py-3 text-xs text-zinc-600 dark:text-zinc-400">
                                     {{ $dtr->late_minutes > 0 ? \App\Filament\Pages\Attendance::formatMinutes((int) $dtr->late_minutes) : '—' }}
                                 </td>
+                                <td class="px-5 py-3 text-xs font-medium text-zinc-700 dark:text-zinc-300">
+                                    @if ($dtr->time_in && $dtr->time_out)
+                                        {{ number_format((float) $dtr->regular_hours, 1) }} hrs
+                                        @if ((float) $dtr->overtime_hours > 0)
+                                            <span class="text-sky-600 dark:text-sky-400">(+{{ number_format((float) $dtr->overtime_hours, 1) }} OT)</span>
+                                        @endif
+                                    @elseif ($dtr->time_in && $isToday)
+                                        @php
+                                            $timeInAt = \Carbon\Carbon::parse($todayStr.' '.$dtr->time_in);
+                                            $elapsedMins = max(0, (int) $timeInAt->diffInMinutes(now(), false));
+                                        @endphp
+                                        <span class="font-semibold text-emerald-700 dark:text-emerald-400">On duty ({{ \App\Filament\Pages\Attendance::formatMinutes($elapsedMins) }})</span>
+                                    @elseif ($dtr->time_in)
+                                        <span class="text-amber-600 dark:text-amber-400">Missing out</span>
+                                    @else
+                                        —
+                                    @endif
+                                </td>
                                 <td class="px-5 py-3">
                                     <span class="inline-flex rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-semibold text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200">
                                         {{ $dtr->status instanceof \BackedEnum ? ucfirst(str_replace('_', ' ', $dtr->status->value)) : $dtr->status }}
@@ -457,7 +476,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="px-5 py-8 text-center text-sm text-zinc-500">
+                                <td colspan="8" class="px-5 py-8 text-center text-sm text-zinc-500">
                                     No attendance records found for {{ $this->selectedDateLabel }}.
                                 </td>
                             </tr>
