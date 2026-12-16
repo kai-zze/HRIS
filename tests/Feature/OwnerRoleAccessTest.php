@@ -3,8 +3,22 @@
 namespace Tests\Feature;
 
 use App\Enums\RoleName;
+use App\Filament\Pages\Attendance;
+use App\Filament\Pages\Dashboard;
+use App\Filament\Pages\ReportsCenter;
+use App\Filament\Pages\SystemSettings;
+use App\Filament\Resources\DailyTimeRecords\DailyTimeRecordResource;
+use App\Filament\Resources\EmployeePerformanceRankings\EmployeePerformanceRankingResource;
+use App\Filament\Resources\Employees\EmployeeResource;
+use App\Filament\Resources\Entities\EntityResource;
+use App\Filament\Resources\LeaveRequests\LeaveRequestResource;
+use App\Filament\Resources\PayrollRuns\PayrollRunResource;
+use App\Filament\Resources\Roles\RoleResource;
+use App\Filament\Resources\Users\UserResource;
+use App\Filament\Widgets\MonthlyPayrollExpensesChartWidget;
 use App\Models\Employee;
 use App\Models\Entity;
+use App\Models\PayrollRun;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\EntityContextService;
@@ -81,5 +95,75 @@ class OwnerRoleAccessTest extends TestCase
         $this->assertFalse(Gate::forUser($owner)->allows('manage-entity-settings'));
 
         $this->assertSame($totalEmployees, Employee::query()->count());
+    }
+
+    public function test_owner_has_readonly_access_to_entities_employees_and_payroll_runs(): void
+    {
+        $this->seed([
+            EntitySeeder::class,
+            DepartmentPositionSeeder::class,
+            RolePermissionSeeder::class,
+            UserSeeder::class,
+            EmployeeSeeder::class,
+        ]);
+
+        $owner = User::query()->where('email', 'owner@km100group.ph')->firstOrFail();
+        $entity = Entity::query()->firstOrFail();
+        $employee = Employee::withoutGlobalScopes()->firstOrFail();
+        $payrollRun = PayrollRun::withoutGlobalScopes()->create([
+            'entity_id' => $entity->id,
+            'name' => 'Test Cutoff',
+            'cutoff_start' => '2026-12-01',
+            'cutoff_end' => '2026-12-15',
+            'payout_date' => '2026-12-20',
+            'status' => 'draft',
+        ]);
+
+        $this->actingAs($owner);
+
+        $this->assertTrue(Gate::forUser($owner)->allows('viewAny', Entity::class));
+        $this->assertTrue(Gate::forUser($owner)->allows('view', $entity));
+        $this->assertFalse(Gate::forUser($owner)->allows('create', Entity::class));
+        $this->assertFalse(Gate::forUser($owner)->allows('update', $entity));
+        $this->assertFalse(Gate::forUser($owner)->allows('delete', $entity));
+
+        $this->assertTrue(Gate::forUser($owner)->allows('viewAny', Employee::class));
+        $this->assertTrue(Gate::forUser($owner)->allows('view', $employee));
+        $this->assertFalse(Gate::forUser($owner)->allows('create', Employee::class));
+        $this->assertFalse(Gate::forUser($owner)->allows('update', $employee));
+        $this->assertFalse(Gate::forUser($owner)->allows('delete', $employee));
+
+        $this->assertTrue(Gate::forUser($owner)->allows('viewAny', PayrollRun::class));
+        $this->assertTrue(Gate::forUser($owner)->allows('view', $payrollRun));
+        $this->assertFalse(Gate::forUser($owner)->allows('create', PayrollRun::class));
+        $this->assertFalse(Gate::forUser($owner)->allows('update', $payrollRun));
+        $this->assertFalse(Gate::forUser($owner)->allows('delete', $payrollRun));
+    }
+
+    public function test_owner_sees_focused_executive_pages_and_cannot_access_operational_or_system_pages(): void
+    {
+        $this->seed([
+            EntitySeeder::class,
+            RolePermissionSeeder::class,
+            UserSeeder::class,
+        ]);
+
+        $owner = User::query()->where('email', 'owner@km100group.ph')->firstOrFail();
+        $this->actingAs($owner);
+
+        $this->assertTrue(Dashboard::canAccess());
+        $this->assertTrue(ReportsCenter::canAccess());
+        $this->assertTrue(MonthlyPayrollExpensesChartWidget::canView());
+        $this->assertTrue(EntityResource::canViewAny());
+        $this->assertTrue(EmployeeResource::canViewAny());
+        $this->assertTrue(PayrollRunResource::canViewAny());
+
+        $this->assertFalse(SystemSettings::canAccess());
+        $this->assertFalse(Attendance::canAccess());
+        $this->assertFalse(DailyTimeRecordResource::canAccess());
+        $this->assertFalse(EmployeePerformanceRankingResource::canAccess());
+        $this->assertFalse(LeaveRequestResource::canAccess());
+        $this->assertFalse(UserResource::canViewAny());
+        $this->assertFalse(RoleResource::canViewAny());
     }
 }

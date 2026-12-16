@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\DailyTimeRecords;
 
+use App\Filament\Concerns\RestrictsToHrAndSuperAdmin;
 use App\Filament\Resources\DailyTimeRecords\Pages\CreateDailyTimeRecord;
 use App\Filament\Resources\DailyTimeRecords\Pages\EditDailyTimeRecord;
 use App\Filament\Resources\DailyTimeRecords\Pages\ListDailyTimeRecords;
@@ -21,6 +22,8 @@ use UnitEnum;
 
 class DailyTimeRecordResource extends Resource
 {
+    use RestrictsToHrAndSuperAdmin;
+
     protected static ?string $model = DailyTimeRecord::class;
 
     protected static bool $shouldRegisterNavigation = false;

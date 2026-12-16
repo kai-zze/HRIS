@@ -92,7 +92,7 @@ class PayrollRunsTable
                         ->label('Generate / Recalculate')
                         ->icon('heroicon-o-calculator')
                         ->color('warning')
-                        ->visible(fn (PayrollRun $record) => in_array($record->status, ['draft', 'review'], true))
+                        ->visible(fn (PayrollRun $record) => in_array($record->status, ['draft', 'review'], true) && (Auth::user()?->can('update', $record) ?? false))
                         ->requiresConfirmation()
                         ->modalHeading('Compute Payroll Items')
                         ->modalDescription('This will calculate basic pay, DTR attendance deductions, overtime, statutory contributions (SSS, PhilHealth, Pag-IBIG), withholding tax, and active loans for all active employees in this entity.')
@@ -122,7 +122,7 @@ class PayrollRunsTable
                         ->label('Approve Payroll')
                         ->icon('heroicon-o-check-badge')
                         ->color('success')
-                        ->visible(fn (PayrollRun $record) => in_array($record->status, ['draft', 'review']))
+                        ->visible(fn (PayrollRun $record) => in_array($record->status, ['draft', 'review']) && (Auth::user()?->can('update', $record) ?? false))
                         ->requiresConfirmation()
                         ->action(function (PayrollRun $record) {
                             $record->update([
@@ -140,7 +140,7 @@ class PayrollRunsTable
                         ->label('Lock Run (Finalize)')
                         ->icon('heroicon-o-lock-closed')
                         ->color('danger')
-                        ->visible(fn (PayrollRun $record) => $record->status === 'approved')
+                        ->visible(fn (PayrollRun $record) => $record->status === 'approved' && (Auth::user()?->can('update', $record) ?? false))
                         ->requiresConfirmation()
                         ->action(function (PayrollRun $record) {
                             $record->update(['status' => 'locked']);
