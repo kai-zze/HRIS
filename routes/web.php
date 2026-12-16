@@ -31,7 +31,7 @@ Route::get('/portal/attendance-badge/pdf/{employeeId}', function (int $employeeI
     $isEntityHr = $user->hasRole(RoleName::HrAdmin->value)
         && $employee->entity_id === $user->entity_id;
 
-    abort_unless($user->isSuperAdmin() || $isOwnBadge || $isEntityHr, 403);
+    abort_unless($user->hasGroupWideAccess() || $isOwnBadge || $isEntityHr, 403);
 
     $avatarPath = method_exists($employee, 'getFirstMediaPath')
         ? $employee->getFirstMediaPath('avatar')
@@ -85,7 +85,7 @@ Route::get('/portal/my-documents/{document}', function (Request $request, int $d
     $isEntityHr = $user->hasRole(RoleName::HrAdmin->value)
         && $doc->employee?->entity_id === $user->entity_id;
 
-    abort_unless($user->isSuperAdmin() || $isOwn || $isEntityHr, 403);
+    abort_unless($user->hasGroupWideAccess() || $isOwn || $isEntityHr, 403);
 
     $isDownload = $request->boolean('download');
     $disposition = $isDownload ? 'attachment' : 'inline';
