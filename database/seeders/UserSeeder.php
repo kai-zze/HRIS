@@ -32,7 +32,7 @@ class UserSeeder extends Seeder
             ['email' => 'superadmin@km100group.ph'],
             [
                 'entity_id' => null,
-                'name' => 'Marco Antonio Reyes',
+                'name' => 'System Administrator',
                 'password' => $password,
                 'is_active' => true,
                 'email_verified_at' => now(),
