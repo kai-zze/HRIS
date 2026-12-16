@@ -1141,3 +1141,160 @@ html {
 .fi-ta-row {
     transition: background-color 120ms ease;
 }
+
+/* ---------- Planned Animations (Operate Mode + Reduced Motion Safe) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+    @keyframes kmStatEnter {
+        from {
+            opacity: 0;
+            translate: 0 6px;
+        }
+        to {
+            opacity: 1;
+            translate: 0 0;
+        }
+    }
+
+    @keyframes kmReticlePulse {
+        0%, 100% {
+            opacity: 0.85;
+            transform: scale(1);
+        }
+        50% {
+            opacity: 1;
+            transform: scale(1.02);
+        }
+    }
+
+    .fi-wi-stats-overview-stat {
+        animation: kmStatEnter 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .fi-wi-stats-overview-stat:nth-child(2) {
+        animation-delay: 40ms;
+    }
+
+    .fi-wi-stats-overview-stat:nth-child(3) {
+        animation-delay: 80ms;
+    }
+
+    .fi-wi-stats-overview-stat:nth-child(4) {
+        animation-delay: 120ms;
+    }
+
+    .km-qr-reticle {
+        animation: kmReticlePulse 2.4s ease-in-out infinite;
+    }
+}
+
+@media (hover: hover) {
+    .fi-wi-stats-overview-stat .fi-wi-stats-overview-stat-content {
+        transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .fi-wi-stats-overview-stat:hover .fi-wi-stats-overview-stat-content {
+        transform: translateY(-2px);
+    }
+}
+
+/* QR scan banner & camera viewfinder entry */
+.km-scan-result,
+.km-camera-frame {
+    opacity: 1;
+    translate: 0 0;
+    transition:
+        opacity 200ms cubic-bezier(0.16, 1, 0.3, 1),
+        translate 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@starting-style {
+    .km-scan-result {
+        opacity: 0;
+        translate: 0 8px;
+    }
+
+    .km-camera-frame {
+        opacity: 0;
+        translate: 0 6px;
+    }
+}
+
+/* Document lightbox entry & [data-closing] exit */
+#km-doc-lightbox {
+    opacity: 1;
+    transition: opacity 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+#km-doc-lightbox-card {
+    opacity: 1;
+    transform: scale(1);
+    transition:
+        opacity 180ms cubic-bezier(0.16, 1, 0.3, 1),
+        transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@starting-style {
+    #km-doc-lightbox {
+        opacity: 0;
+    }
+
+    #km-doc-lightbox-card {
+        opacity: 0;
+        transform: scale(0.97);
+    }
+}
+
+#km-doc-lightbox[data-closing] {
+    opacity: 0;
+    transition-duration: 140ms;
+}
+
+#km-doc-lightbox[data-closing] #km-doc-lightbox-card {
+    opacity: 0;
+    transform: scale(0.97);
+    transition-duration: 140ms;
+}
+
+/* Form validation error reveal */
+.fi-fo-field-wrp-error-message {
+    opacity: 1;
+    translate: 0 0;
+    transition:
+        opacity 180ms cubic-bezier(0.16, 1, 0.3, 1),
+        translate 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@starting-style {
+    .fi-fo-field-wrp-error-message {
+        opacity: 0;
+        translate: 0 -4px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .km-scan-result,
+    .km-camera-frame,
+    .fi-fo-field-wrp-error-message,
+    #km-doc-lightbox-card,
+    .fi-wi-stats-overview-stat:hover .fi-wi-stats-overview-stat-content {
+        translate: none !important;
+        transform: none !important;
+    }
+
+    @starting-style {
+        .km-scan-result,
+        .km-camera-frame,
+        .fi-fo-field-wrp-error-message {
+            translate: none !important;
+        }
+
+        #km-doc-lightbox-card {
+            transform: none !important;
+        }
+    }
+
+    .km-qr-reticle,
+    .fi-wi-stats-overview-stat {
+        animation: none !important;
+    }
+}
