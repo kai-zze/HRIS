@@ -1,6 +1,6 @@
 <div
     id="km-doc-lightbox"
-    style="display: none; position: fixed; inset: 0; z-index: 9999; background: rgba(9, 9, 11, 0.82); backdrop-filter: blur(4px); align-items: center; justify-content: center; padding: max(0.75rem, env(safe-area-inset-top, 0px)) max(0.75rem, env(safe-area-inset-right, 0px)) max(0.75rem, env(safe-area-inset-bottom, 0px)) max(0.75rem, env(safe-area-inset-left, 0px));"
+    style="display: none; opacity: 0; transition: opacity 150ms cubic-bezier(0.22, 1, 0.36, 1); position: fixed; inset: 0; z-index: 9999; background: rgba(9, 9, 11, 0.82); backdrop-filter: blur(4px); align-items: center; justify-content: center; padding: max(0.75rem, env(safe-area-inset-top, 0px)) max(0.75rem, env(safe-area-inset-right, 0px)) max(0.75rem, env(safe-area-inset-bottom, 0px)) max(0.75rem, env(safe-area-inset-left, 0px));"
     role="dialog"
     aria-modal="true"
     aria-labelledby="km-doc-lightbox-title"
@@ -101,6 +101,7 @@
             const frame = document.getElementById('km-doc-lightbox-frame');
             const loading = document.getElementById('km-doc-lightbox-loading');
             if (!modal) return;
+            modal.style.opacity = '0';
             modal.style.display = 'none';
             setZoom(false);
             if (loading) loading.style.display = 'none';
@@ -177,6 +178,9 @@
             }
 
             modal.style.display = 'flex';
+            requestAnimationFrame(() => {
+                modal.style.opacity = '1';
+            });
         };
 
         document.addEventListener('pointerenter', (event) => {

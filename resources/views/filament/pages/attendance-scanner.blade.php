@@ -152,6 +152,7 @@
             setInterval(() => updateClock(), 1000);
             focusInput();
             document.addEventListener('fullscreenchange', () => { isFullscreen = Boolean(document.fullscreenElement); });
+            document.addEventListener('livewire:navigating', () => stopCamera());
             window.addEventListener('beforeunload', () => stopCamera());
         "
         @scan-processed.window="playTone($event.detail?.type || 'success'); focusInput();"
