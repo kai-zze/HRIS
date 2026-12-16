@@ -1,0 +1,45 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Enums\RoleName;
+use App\Models\Role;
+use App\Models\User;
+use Database\Seeders\EntitySeeder;
+use Database\Seeders\RolePermissionSeeder;
+use Database\Seeders\UserSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class OwnerRoleAccessTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_owner_role_and_user_are_seeded_with_readonly_permissions(): void
+    {
+        $this->seed([
+            EntitySeeder::class,
+            RolePermissionSeeder::class,
+            UserSeeder::class,
+        ]);
+
+        $this->assertSame('Owner', RoleName::Owner->value);
+
+        $owner = User::query()->where('email', 'owner@km100group.ph')->first();
+        $this->assertInstanceOf(User::class, $owner);
+        $this->assertNull($owner->entity_id);
+        $this->assertTrue($owner->is_active);
+        $this->assertTrue($owner->hasRole(RoleName::Owner->value));
+        $this->assertFalse($owner->hasRole(RoleName::SuperAdmin->value));
+
+        $role = Role::query()->where('name', RoleName::Owner->value)->first();
+        $this->assertNotNull($role);
+        $this->assertTrue($role->hasPermissionTo('entities.view'));
+        $this->assertTrue($role->hasPermissionTo('employees.view'));
+        $this->assertFalse($role->hasPermissionTo('entities.create'));
+        $this->assertFalse($role->hasPermissionTo('employees.create'));
+        $this->assertFalse($role->hasPermissionTo('employees.update'));
+        $this->assertFalse($role->hasPermissionTo('employees.delete'));
+        $this->assertFalse($role->hasPermissionTo('roles.manage'));
+    }
+}

@@ -50,6 +50,12 @@ class RolePermissionSeeder extends Seeder
         $superAdmin = Role::findOrCreate(RoleName::SuperAdmin->value, 'web');
         $superAdmin->syncPermissions($permissions);
 
+        $owner = Role::findOrCreate(RoleName::Owner->value, 'web');
+        $owner->syncPermissions([
+            'entities.view',
+            'employees.view',
+        ]);
+
         $hrAdmin = Role::findOrCreate(RoleName::HrAdmin->value, 'web');
         $hrAdmin->syncPermissions([
             'entities.view',

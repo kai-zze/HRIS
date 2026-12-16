@@ -40,6 +40,19 @@ class UserSeeder extends Seeder
         );
         $superAdmin->syncRoles([RoleName::SuperAdmin->value]);
 
+        // 1b. Group Owner (global read-only executive access, no fixed entity lock)
+        $owner = User::query()->updateOrCreate(
+            ['email' => 'owner@km100group.ph'],
+            [
+                'entity_id' => null,
+                'name' => 'Company Owner',
+                'password' => $password,
+                'is_active' => true,
+                'email_verified_at' => now(),
+            ],
+        );
+        $owner->syncRoles([RoleName::Owner->value]);
+
         // 2. HR Admins per entity
         $leadership = [
             EntityCode::Stc->value => [
