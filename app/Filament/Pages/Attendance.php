@@ -114,21 +114,7 @@ class Attendance extends Page
         }
 
         $user = Auth::user();
-        $isKioskOnly = $user instanceof User && $user->hasRole(RoleName::AttendanceKiosk->value);
-
-        $employee = app(EmployeeIdCardService::class)->resolveEmployeeFromScan($raw);
-
-        if (! $employee) {
-            $employee = Employee::withoutGlobalScopes()
-                ->with(['entity', 'department', 'position'])
-                ->where(function ($query) use ($raw, $isKioskOnly): void {
-                    $query->where('qr_token', $raw);
-                    if (! $isKioskOnly) {
-                        $query->orWhereRaw('LOWER(employee_number) = ?', [strtolower($raw)]);
-                    }
-                })
-                ->first();
-        }
+        $employee = $this->findScannedEmployee($raw, $user);
 
         if (! $employee) {
             $this->lastResult = [
@@ -150,13 +136,7 @@ class Attendance extends Page
             return;
         }
 
-        $user = Auth::user();
-        $scopedEntityId = $user instanceof User
-            ? ($user->isSuperAdmin()
-                ? app(EntityContextService::class)->activeEntityId()
-                : ($user->entity_id ?? -1))
-            : null;
-
+        $scopedEntityId = $this->resolveScopedEntityId($user);
         if ($scopedEntityId !== null && (int) $employee->entity_id !== (int) $scopedEntityId) {
             $companyName = $employee->entity?->short_name ?? 'another company';
 
@@ -171,75 +151,19 @@ class Attendance extends Page
 
         $today = Carbon::today();
         $now = Carbon::now();
-        $nowTime = $now->format('H:i:s');
-        $displayTime = $now->format('h:i A');
-
         $existing = DailyTimeRecord::withoutGlobalScopes()
             ->where('employee_id', $employee->id)
             ->whereDate('record_date', $today)
             ->first();
 
-        $service = app(AttendanceService::class);
-
         if (! $existing || ! $existing->time_in) {
-            $dtr = $service->computeAttendance(
-                $employee,
-                $today,
-                $nowTime,
-                null,
-                'qr_scan',
-                'QR Scanner Time-In'
-            );
-
-            $this->clearWidgetCache();
-
-            $lateNote = $dtr->late_minutes > 0 ? ' ('.static::formatMinutes((int) $dtr->late_minutes).' late)' : ' (On time)';
-            $this->lastResult = $this->formatEmployeeResult(
-                $employee,
-                $dtr->late_minutes > 0 ? 'warning' : 'success',
-                'Time-In Recorded',
-                "{$employee->full_name} ({$employee->entity?->short_name}) timed in at {$displayTime}{$lateNote}.",
-                $displayTime,
-            );
-            $this->dispatch('scan-processed', type: $this->lastResult['type']);
+            $this->recordTimeIn($employee, $today, $now);
 
             return;
         }
 
         if (! $existing->time_out) {
-            $timeInCarbon = Carbon::parse($today->toDateString().' '.$existing->time_in);
-            if ($timeInCarbon->diffInSeconds($now, false) < 60) {
-                $this->lastResult = $this->formatEmployeeResult(
-                    $employee,
-                    'warning',
-                    'Already Timed In',
-                    "{$employee->full_name} just timed in at ".$timeInCarbon->format('h:i A').'. Wait at least 1 minute before timing out.',
-                    $timeInCarbon->format('h:i A'),
-                );
-                $this->dispatch('scan-processed', type: 'warning');
-
-                return;
-            }
-
-            $dtr = $service->computeAttendance(
-                $employee,
-                $today,
-                $existing->time_in,
-                $nowTime,
-                'qr_scan',
-                'QR Scanner Time-Out'
-            );
-
-            $this->clearWidgetCache();
-
-            $this->lastResult = $this->formatEmployeeResult(
-                $employee,
-                'success',
-                'Time-Out Recorded',
-                "{$employee->full_name} timed out at {$displayTime} • Regular hours: {$dtr->regular_hours} hrs.",
-                $displayTime,
-            );
-            $this->dispatch('scan-processed', type: 'success');
+            $this->recordTimeOut($employee, $existing, $today, $now);
 
             return;
         }
@@ -251,6 +175,100 @@ class Attendance extends Page
             "{$employee->full_name} already logged Time-In (".Carbon::parse($existing->time_in)->format('h:i A').') and Time-Out ('.Carbon::parse($existing->time_out)->format('h:i A').').',
         );
         $this->dispatch('scan-processed', type: 'info');
+    }
+
+    private function findScannedEmployee(string $raw, mixed $user): ?Employee
+    {
+        $employee = app(EmployeeIdCardService::class)->resolveEmployeeFromScan($raw);
+        if ($employee) {
+            return $employee;
+        }
+
+        $isKioskOnly = $user instanceof User && $user->hasRole(RoleName::AttendanceKiosk->value);
+
+        return Employee::withoutGlobalScopes()
+            ->with(['entity', 'department', 'position'])
+            ->where(function ($query) use ($raw, $isKioskOnly): void {
+                $query->where('qr_token', $raw);
+                if (! $isKioskOnly) {
+                    $query->orWhereRaw('LOWER(employee_number) = ?', [strtolower($raw)]);
+                }
+            })
+            ->first();
+    }
+
+    private function resolveScopedEntityId(mixed $user): ?int
+    {
+        if (! $user instanceof User) {
+            return null;
+        }
+
+        return $user->isSuperAdmin()
+            ? app(EntityContextService::class)->activeEntityId()
+            : ($user->entity_id ?? -1);
+    }
+
+    private function recordTimeIn(Employee $employee, Carbon $today, Carbon $now): void
+    {
+        $displayTime = $now->format('h:i A');
+        $dtr = app(AttendanceService::class)->computeAttendance(
+            $employee,
+            $today,
+            $now->format('H:i:s'),
+            null,
+            'qr_scan',
+            'QR Scanner Time-In'
+        );
+
+        $this->clearWidgetCache();
+
+        $lateNote = $dtr->late_minutes > 0 ? ' ('.static::formatMinutes((int) $dtr->late_minutes).' late)' : ' (On time)';
+        $this->lastResult = $this->formatEmployeeResult(
+            $employee,
+            $dtr->late_minutes > 0 ? 'warning' : 'success',
+            'Time-In Recorded',
+            "{$employee->full_name} ({$employee->entity?->short_name}) timed in at {$displayTime}{$lateNote}.",
+            $displayTime,
+        );
+        $this->dispatch('scan-processed', type: $this->lastResult['type']);
+    }
+
+    private function recordTimeOut(Employee $employee, DailyTimeRecord $existing, Carbon $today, Carbon $now): void
+    {
+        $timeInCarbon = Carbon::parse($today->toDateString().' '.$existing->time_in);
+        if ($timeInCarbon->diffInSeconds($now, false) < 60) {
+            $this->lastResult = $this->formatEmployeeResult(
+                $employee,
+                'warning',
+                'Already Timed In',
+                "{$employee->full_name} just timed in at ".$timeInCarbon->format('h:i A').'. Wait at least 1 minute before timing out.',
+                $timeInCarbon->format('h:i A'),
+            );
+            $this->dispatch('scan-processed', type: 'warning');
+
+            return;
+        }
+
+        $displayTime = $now->format('h:i A');
+        $dtr = app(AttendanceService::class)->computeAttendance(
+            $employee,
+            $today,
+            $existing->time_in,
+            $now->format('H:i:s'),
+            'qr_scan',
+            'QR Scanner Time-Out'
+        );
+
+        $this->clearWidgetCache();
+
+        $this->lastResult = $this->formatEmployeeResult(
+            $employee,
+            'success',
+            'Time-Out Recorded',
+            "{$employee->full_name} timed out at {$displayTime} • Regular hours: {$dtr->regular_hours} hrs.",
+            $displayTime,
+        );
+        $this->dispatch('scan-processed', type: 'success');
     }
 
     public function getTodayScansProperty(): Collection

@@ -9,7 +9,6 @@ use App\Filament\Resources\DailyTimeRecords\Pages\ListDailyTimeRecords;
 use App\Filament\Resources\DailyTimeRecords\Schemas\DailyTimeRecordForm;
 use App\Filament\Resources\DailyTimeRecords\Tables\DailyTimeRecordsTable;
 use App\Models\DailyTimeRecord;
-use App\Models\User;
 use App\Services\EntityContextService;
 use BackedEnum;
 use Filament\Resources\Resource;
@@ -17,7 +16,6 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\Auth;
 use UnitEnum;
 
 class DailyTimeRecordResource extends Resource
@@ -50,17 +48,7 @@ class DailyTimeRecordResource extends Resource
     {
         $query = parent::getEloquentQuery()->with(['employee.entity', 'employee.department']);
 
-        $user = Auth::user();
-        if ($user instanceof User && ! $user->isSuperAdmin()) {
-            $query->where('entity_id', $user->entity_id ?? -1);
-        } else {
-            $activeEntityId = app(EntityContextService::class)->activeEntityId();
-            if ($activeEntityId && $activeEntityId > 0) {
-                $query->where('entity_id', $activeEntityId);
-            }
-        }
-
-        return $query;
+        return app(EntityContextService::class)->scopeQuery($query);
     }
 
     public static function form(Schema $schema): Schema

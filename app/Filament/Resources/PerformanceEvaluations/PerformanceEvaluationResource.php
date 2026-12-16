@@ -2,7 +2,7 @@
 
 namespace App\Filament\Resources\PerformanceEvaluations;
 
-use App\Enums\RoleName;
+use App\Filament\Concerns\RestrictsToHrAndSuperAdmin;
 use App\Filament\Resources\PerformanceEvaluations\Pages\CreatePerformanceEvaluation;
 use App\Filament\Resources\PerformanceEvaluations\Pages\EditPerformanceEvaluation;
 use App\Filament\Resources\PerformanceEvaluations\Pages\ListPerformanceEvaluations;
@@ -21,6 +21,8 @@ use UnitEnum;
 
 class PerformanceEvaluationResource extends Resource
 {
+    use RestrictsToHrAndSuperAdmin;
+
     protected static ?string $model = PerformanceEvaluation::class;
 
     protected static string|array $routeMiddleware = [];
@@ -30,16 +32,6 @@ class PerformanceEvaluationResource extends Resource
     protected static string|UnitEnum|null $navigationGroup = 'Performance & Talent';
 
     protected static ?int $navigationSort = 1;
-
-    public static function canAccess(): bool
-    {
-        $user = Auth::user();
-
-        return $user?->hasAnyRole([
-            RoleName::SuperAdmin->value,
-            RoleName::HrAdmin->value,
-        ]) ?? false;
-    }
 
     public static function getEloquentQuery(): Builder
     {

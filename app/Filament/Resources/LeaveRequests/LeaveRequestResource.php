@@ -2,7 +2,7 @@
 
 namespace App\Filament\Resources\LeaveRequests;
 
-use App\Enums\RoleName;
+use App\Filament\Concerns\RestrictsToHrAndSuperAdmin;
 use App\Filament\Resources\LeaveRequests\Pages\CreateLeaveRequest;
 use App\Filament\Resources\LeaveRequests\Pages\EditLeaveRequest;
 use App\Filament\Resources\LeaveRequests\Pages\ListLeaveRequests;
@@ -23,6 +23,8 @@ use UnitEnum;
 
 class LeaveRequestResource extends Resource
 {
+    use RestrictsToHrAndSuperAdmin;
+
     protected static ?string $model = LeaveRequest::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCalendar;
@@ -30,16 +32,6 @@ class LeaveRequestResource extends Resource
     protected static string|UnitEnum|null $navigationGroup = 'Time & Leave';
 
     protected static ?int $navigationSort = 3;
-
-    public static function canAccess(): bool
-    {
-        $user = Auth::user();
-
-        return $user?->hasAnyRole([
-            RoleName::SuperAdmin->value,
-            RoleName::HrAdmin->value,
-        ]) ?? false;
-    }
 
     public static function canCreate(): bool
     {

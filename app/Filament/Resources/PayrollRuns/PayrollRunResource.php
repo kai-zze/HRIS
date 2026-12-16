@@ -10,14 +10,12 @@ use App\Filament\Resources\PayrollRuns\RelationManagers\PayrollItemsRelationMana
 use App\Filament\Resources\PayrollRuns\Schemas\PayrollRunForm;
 use App\Filament\Resources\PayrollRuns\Tables\PayrollRunsTable;
 use App\Models\PayrollRun;
-use App\Models\User;
 use App\Services\EntityContextService;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\Auth;
 use UnitEnum;
 
 class PayrollRunResource extends Resource
@@ -55,17 +53,7 @@ class PayrollRunResource extends Resource
             ])
             ->with(['entity:id,short_name']);
 
-        $user = Auth::user();
-        if ($user instanceof User && ! $user->hasGroupWideAccess()) {
-            $query->where('entity_id', $user->entity_id ?? -1);
-        } else {
-            $activeEntityId = app(EntityContextService::class)->activeEntityId();
-            if ($activeEntityId && $activeEntityId > 0) {
-                $query->where('entity_id', $activeEntityId);
-            }
-        }
-
-        return $query;
+        return app(EntityContextService::class)->scopeQuery($query);
     }
 
     public static function form(Schema $schema): Schema

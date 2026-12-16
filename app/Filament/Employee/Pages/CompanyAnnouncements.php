@@ -3,7 +3,6 @@
 namespace App\Filament\Employee\Pages;
 
 use App\Models\Announcement;
-use App\Models\Employee;
 use BackedEnum;
 use Filament\Pages\Page;
 use Illuminate\Database\Eloquent\Collection;
@@ -26,7 +25,7 @@ class CompanyAnnouncements extends Page
     public function getAnnouncementsProperty(): Collection
     {
         $user = auth()->user();
-        $employee = $user?->employee ?? Employee::withoutGlobalScopes()->where('email', $user?->email)->first();
+        $employee = $user?->employeeProfile();
         $entityId = $employee?->entity_id ?? $user?->entity_id;
 
         return Announcement::query()

@@ -2,7 +2,6 @@
 
 namespace App\Models\Scopes;
 
-use App\Enums\RoleName;
 use App\Models\User;
 use App\Services\EntityContextService;
 use Illuminate\Database\Eloquent\Builder;

@@ -11,7 +11,6 @@ use App\Filament\Resources\Employees\Schemas\EmployeeForm;
 use App\Filament\Resources\Employees\Schemas\EmployeeInfolist;
 use App\Filament\Resources\Employees\Tables\EmployeesTable;
 use App\Models\Employee;
-use App\Models\User;
 use App\Services\EntityContextService;
 use BackedEnum;
 use Filament\Resources\Resource;
@@ -20,7 +19,6 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
-use Illuminate\Support\Facades\Auth;
 use UnitEnum;
 
 class EmployeeResource extends Resource
@@ -45,18 +43,7 @@ class EmployeeResource extends Resource
                 'supervisor:id,first_name,last_name',
             ]);
 
-        $user = Auth::user();
-
-        if ($user instanceof User && ! $user->hasGroupWideAccess()) {
-            $query->where('entity_id', $user->entity_id ?? -1);
-        } else {
-            $activeEntityId = app(EntityContextService::class)->activeEntityId();
-            if ($activeEntityId && $activeEntityId > 0) {
-                $query->where('entity_id', $activeEntityId);
-            }
-        }
-
-        return $query;
+        return app(EntityContextService::class)->scopeQuery($query);
     }
 
     public static function form(Schema $schema): Schema

@@ -2,7 +2,6 @@
 
 namespace App\Filament\Employee\Resources\MyLeaveRequests\Schemas;
 
-use App\Models\Employee;
 use App\Models\LeaveType;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Radio;
@@ -17,8 +16,7 @@ class MyLeaveRequestForm
 {
     public static function configure(Schema $schema): Schema
     {
-        $user = auth()->user();
-        $employee = $user?->employee ?? Employee::withoutGlobalScopes()->where('email', $user?->email)->first();
+        $employee = auth()->user()?->employeeProfile();
 
         return $schema->components([
             Section::make('File Leave Request')

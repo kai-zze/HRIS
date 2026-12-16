@@ -33,7 +33,7 @@ class MyPerformance extends Page
     public function mount(): void
     {
         $user = auth()->user();
-        $this->employee = $user?->employee ?? Employee::withoutGlobalScopes()->where('email', $user?->email)->first();
+        $this->employee = $user?->employeeProfile();
 
         if ($this->employee) {
             $this->ranking = EmployeePerformanceRanking::withoutGlobalScopes()

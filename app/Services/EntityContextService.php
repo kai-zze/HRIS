@@ -2,9 +2,9 @@
 
 namespace App\Services;
 
-use App\Enums\RoleName;
 use App\Models\Entity;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
 
 class EntityContextService
@@ -87,5 +87,24 @@ class EntityContextService
         $user ??= Auth::hasUser() ? Auth::user() : null;
 
         return $user instanceof User && $user->hasGroupWideAccess();
+    }
+
+    /**
+     * Restrict a query to the current user's assigned entity or active group-wide scope.
+     */
+    public function scopeQuery(Builder $query, string $column = 'entity_id'): Builder
+    {
+        $user = Auth::user();
+
+        if ($user instanceof User && ! $user->hasGroupWideAccess()) {
+            return $query->where($column, $user->entity_id ?? -1);
+        }
+
+        $activeEntityId = $this->activeEntityId();
+        if ($activeEntityId && $activeEntityId > 0) {
+            return $query->where($column, $activeEntityId);
+        }
+
+        return $query;
     }
 }
