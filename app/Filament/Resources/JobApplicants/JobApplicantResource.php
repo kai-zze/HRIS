@@ -25,9 +25,9 @@ class JobApplicantResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-user-group';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Performance & Talent';
+    protected static string|UnitEnum|null $navigationGroup = 'Recruitment';
 
-    protected static ?int $navigationSort = 5;
+    protected static ?int $navigationSort = 2;
 
     public static function form(Schema $schema): Schema
     {

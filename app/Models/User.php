@@ -136,9 +136,13 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
 
     public function hasGroupWideAccess(): bool
     {
-        return $this->hasAnyRole([
+        if ($this->hasAnyRole([
             RoleName::SuperAdmin->value,
             RoleName::Owner->value,
-        ]);
+        ])) {
+            return true;
+        }
+
+        return $this->hasRole(RoleName::HrAdmin->value) && $this->entity_id === null;
     }
 }

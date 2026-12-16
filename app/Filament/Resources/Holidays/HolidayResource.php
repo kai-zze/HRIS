@@ -26,13 +26,14 @@ use UnitEnum;
 class HolidayResource extends Resource
 {
     use RestrictsToHrAndSuperAdmin;
+
     protected static ?string $model = Holiday::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCalendar;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Time & Leave';
+    protected static string|UnitEnum|null $navigationGroup = 'Settings';
 
-    protected static ?int $navigationSort = 5;
+    protected static ?int $navigationSort = 2;
 
     public static function form(Schema $schema): Schema
     {

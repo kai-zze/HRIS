@@ -2,8 +2,11 @@
 
 namespace App\Filament\Auth;
 
+use App\Models\User;
 use Filament\Actions\Action;
+use Filament\Auth\Http\Responses\Contracts\LoginResponse;
 use Filament\Auth\Pages\Login as BaseLogin;
+use Filament\Facades\Filament;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\Flex;
@@ -13,7 +16,9 @@ use Filament\Support\Components\Attributes\Unexposed;
 use Filament\Support\Enums\IconPosition;
 use Filament\Support\Enums\VerticalAlignment;
 use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\HtmlString;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Shared sign-in screen for both the HR/Admin and Employee panels.
@@ -37,6 +42,74 @@ abstract class HrisLogin extends BaseLogin
     public function getSubheading(): string|Htmlable|null
     {
         return 'Enter your credentials to continue.';
+    }
+
+    public function authenticate(): ?LoginResponse
+    {
+        $currentPanelId = Filament::getCurrentPanel()?->getId();
+        $intended = session()->get('url.intended');
+
+        if (is_string($intended) && $currentPanelId === 'admin' && str_contains($intended, '/portal')) {
+            session()->forget('url.intended');
+        }
+
+        try {
+            $response = parent::authenticate();
+            $user = Filament::auth()->user();
+
+            if (
+                $currentPanelId === 'portal'
+                && $user instanceof User
+                && $user->canAccessPanel(Filament::getPanel('admin'))
+            ) {
+                session()->forget('url.intended');
+
+                return $this->redirectToPanel('/admin');
+            }
+
+            return $response;
+        } catch (ValidationException $e) {
+            $data = $this->form->getState();
+            $user = User::query()->where('email', $data['email'] ?? '')->first();
+
+            if (
+                $user instanceof User
+                && ! $user->is_active
+                && Hash::check((string) ($data['password'] ?? ''), (string) $user->password)
+            ) {
+                throw ValidationException::withMessages([
+                    'data.email' => 'Your account has been deactivated or locked. Please contact your Super Admin.',
+                ]);
+            }
+
+            if (
+                $user instanceof User
+                && $user->is_active
+                && Hash::check((string) ($data['password'] ?? ''), (string) $user->password)
+                && ! $user->canAccessPanel(Filament::getPanel('admin'))
+                && $user->canAccessPanel(Filament::getPanel('portal'))
+            ) {
+                Filament::auth()->login($user, (bool) ($data['remember'] ?? false));
+                session()->regenerate();
+
+                return $this->redirectToPanel('/portal');
+            }
+
+            throw $e;
+        }
+    }
+
+    private function redirectToPanel(string $path): LoginResponse
+    {
+        return new class($path) implements LoginResponse
+        {
+            public function __construct(private readonly string $path) {}
+
+            public function toResponse($request)
+            {
+                return redirect()->to($this->path);
+            }
+        };
     }
 
     #[Unexposed]

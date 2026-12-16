@@ -77,9 +77,6 @@ trait ConfiguresHrisPanel
                         .dark {
                             --km-brand-soft: color-mix(in oklab, {$brandIdentity} 16%, var(--km-surface));
                         }
-                        .fi-topbar {
-                            border-top: 2px solid var(--km-brand-identity);
-                        }
                     </style>";
                 },
             )

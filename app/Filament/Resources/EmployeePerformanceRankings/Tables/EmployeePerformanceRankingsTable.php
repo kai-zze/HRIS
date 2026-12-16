@@ -20,16 +20,19 @@ class EmployeePerformanceRankingsTable
                 TextColumn::make('rank_overall')
                     ->label('Rank')
                     ->sortable()
-                    ->formatStateUsing(function ($state) {
-                        return match ($state) {
-                            1 => '🥇 #1',
-                            2 => '🥈 #2',
-                            3 => '🥉 #3',
-                            null => '—',
-                            default => "#{$state}",
-                        };
+                    ->badge()
+                    ->color(fn ($state): string => match ((int) $state) {
+                        1 => 'warning',
+                        2 => 'gray',
+                        3 => 'info',
+                        default => 'gray',
                     })
-                    ->weight('bold')
+                    ->formatStateUsing(fn ($state): string => match ((int) $state) {
+                        1 => '🥇 #1',
+                        2 => '🥈 #2',
+                        3 => '🥉 #3',
+                        default => $state ? "#{$state}" : '—',
+                    })
                     ->alignCenter(),
 
                 TextColumn::make('employee.full_name')

@@ -68,23 +68,28 @@ class EntityOverviewTableWidget extends TableWidget
                 TextColumn::make('departments_count')
                     ->label('Departments')
                     ->numeric()
-                    ->alignEnd(),
+                    ->alignCenter()
+                    ->extraCellAttributes(['class' => 'tabular-nums']),
                 TextColumn::make('positions_count')
                     ->label('Positions')
                     ->numeric()
-                    ->alignEnd(),
+                    ->alignCenter()
+                    ->extraCellAttributes(['class' => 'tabular-nums']),
                 TextColumn::make('employees_count')
                     ->label('201 Headcount')
                     ->numeric()
-                    ->alignEnd()
-                    ->weight('bold'),
+                    ->alignCenter()
+                    ->weight('bold')
+                    ->extraCellAttributes(['class' => 'tabular-nums']),
                 TextColumn::make('total_accounts')
                     ->label('User Accounts')
                     ->numeric()
-                    ->alignEnd(),
+                    ->alignCenter()
+                    ->extraCellAttributes(['class' => 'tabular-nums']),
                 IconColumn::make('is_active')
                     ->label('Active')
-                    ->boolean(),
+                    ->boolean()
+                    ->alignCenter(),
             ])
             ->paginated(false);
     }

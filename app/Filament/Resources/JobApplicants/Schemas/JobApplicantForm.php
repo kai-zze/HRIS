@@ -77,6 +77,8 @@ class JobApplicantForm
                             ]),
                         FileUpload::make('resume_path')
                             ->label('Resume / Curriculum Vitae (PDF)')
+                            ->disk('public')
+                            ->visibility('public')
                             ->acceptedFileTypes(['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'])
                             ->directory('resumes'),
                     ]),

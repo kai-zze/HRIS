@@ -42,6 +42,8 @@ class LeaveRequestForm
                         Toggle::make('is_half_day')->label('Half Day Only'),
                         FileUpload::make('attachment_path')
                             ->label('Medical Certificate / Attachment')
+                            ->disk('public')
+                            ->visibility('public')
                             ->directory('leave-attachments')
                             ->columnSpan(2),
                         Textarea::make('reason')->columnSpanFull()->required()->rows(2),

@@ -31,7 +31,7 @@ class LeaveRequestResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Time & Leave';
 
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 2;
 
     public static function canCreate(): bool
     {
@@ -63,7 +63,7 @@ class LeaveRequestResource extends Resource
             ]);
 
         $user = Auth::user();
-        if ($user instanceof User && ! $user->isSuperAdmin()) {
+        if ($user instanceof User && ! $user->hasGroupWideAccess()) {
             $query->whereHas('employee', fn ($q) => $q->where('entity_id', $user->entity_id ?? -1));
         } else {
             $activeEntityId = app(EntityContextService::class)->activeEntityId();

@@ -18,15 +18,16 @@ use UnitEnum;
 class JobPostingResource extends Resource
 {
     use RestrictsToHrAndSuperAdmin;
+
     protected static ?string $model = JobPosting::class;
 
     protected static string|array $routeMiddleware = [];
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-briefcase';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Performance & Talent';
+    protected static string|UnitEnum|null $navigationGroup = 'Recruitment';
 
-    protected static ?int $navigationSort = 4;
+    protected static ?int $navigationSort = 1;
 
     public static function form(Schema $schema): Schema
     {

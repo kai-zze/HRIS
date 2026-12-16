@@ -44,6 +44,19 @@
             >
                 Loading document…
             </div>
+            <div
+                id="km-doc-lightbox-error"
+                style="display: none; flex-direction: column; align-items: center; justify-content: center; gap: 0.75rem; padding: 1.5rem 2.5rem; color: var(--km-ink-muted); font-size: 0.875rem; font-weight: 500; text-align: center;"
+            >
+                <span>Preview unavailable for this file.</span>
+                <a
+                    id="km-doc-lightbox-error-link"
+                    href="#"
+                    target="_blank"
+                    rel="noopener"
+                    style="display: inline-flex; align-items: center; min-height: 2.25rem; padding: 0 0.75rem; border-radius: 0.5rem; border: 1px solid var(--km-border); background: var(--km-sidebar); color: var(--km-ink-strong); font-size: 0.75rem; font-weight: 600; text-decoration: none;"
+                >Open in new tab</a>
+            </div>
             <img
                 id="km-doc-lightbox-img"
                 src=""
@@ -100,6 +113,7 @@
             const img = document.getElementById('km-doc-lightbox-img');
             const frame = document.getElementById('km-doc-lightbox-frame');
             const loading = document.getElementById('km-doc-lightbox-loading');
+            const error = document.getElementById('km-doc-lightbox-error');
             if (!modal || modal.style.display === 'none') return;
 
             modal.setAttribute('data-closing', '');
@@ -116,6 +130,7 @@
                 modal.style.display = 'none';
                 setZoom(false);
                 if (loading) loading.style.display = 'none';
+                if (error) error.style.display = 'none';
                 if (img) img.src = '';
                 if (frame) frame.src = '';
             }
@@ -127,6 +142,8 @@
             const img = document.getElementById('km-doc-lightbox-img');
             const frame = document.getElementById('km-doc-lightbox-frame');
             const loading = document.getElementById('km-doc-lightbox-loading');
+            const error = document.getElementById('km-doc-lightbox-error');
+            const errorLink = document.getElementById('km-doc-lightbox-error-link');
             const zoomBtn = document.getElementById('km-doc-lightbox-zoom');
             const downloadEl = document.getElementById('km-doc-lightbox-download');
             if (!modal || !url) return;
@@ -145,6 +162,26 @@
                 }
             }
 
+            if (error) error.style.display = 'none';
+            if (errorLink) errorLink.href = url;
+
+            const showError = () => {
+                if (loading) loading.style.display = 'none';
+                if (error) error.style.display = 'flex';
+            };
+
+            // Never leave the spinner up forever if the browser silently stalls.
+            if (window.__kmDocLightboxTimer) clearTimeout(window.__kmDocLightboxTimer);
+            window.__kmDocLightboxTimer = setTimeout(showError, 15000);
+
+            const done = () => {
+                if (window.__kmDocLightboxTimer) {
+                    clearTimeout(window.__kmDocLightboxTimer);
+                    window.__kmDocLightboxTimer = null;
+                }
+                if (loading) loading.style.display = 'none';
+            };
+
             const cleanPath = url.split('?')[0].toLowerCase();
             const renderAsPdf = isPdf !== null ? Boolean(isPdf) : cleanPath.endsWith('.pdf');
 
@@ -156,9 +193,10 @@
                 if (frame) {
                     frame.style.display = 'none';
                     frame.onload = () => {
-                        if (loading) loading.style.display = 'none';
+                        done();
                         frame.style.display = 'block';
                     };
+                    frame.onerror = showError;
                     frame.src = url;
                 }
             } else {
@@ -167,7 +205,7 @@
                 if (img) {
                     img.style.display = 'none';
                     img.onload = () => {
-                        if (loading) loading.style.display = 'none';
+                        done();
                         if (img.naturalHeight && img.naturalHeight < 520) {
                             img.style.height = 'min(72vh, 560px)';
                             img.style.width = 'auto';
@@ -180,12 +218,10 @@
                         }
                         img.style.display = 'block';
                     };
-                    img.onerror = () => {
-                        if (loading) loading.style.display = 'none';
-                    };
+                    img.onerror = showError;
                     img.src = url;
                     if (img.complete && img.naturalWidth > 0) {
-                        if (loading) loading.style.display = 'none';
+                        done();
                         img.style.display = 'block';
                     }
                 }

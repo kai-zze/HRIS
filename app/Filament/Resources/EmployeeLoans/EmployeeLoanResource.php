@@ -43,7 +43,7 @@ class EmployeeLoanResource extends Resource
 
         $user = Auth::user();
 
-        if ($user instanceof User && ! $user->isSuperAdmin()) {
+        if ($user instanceof User && ! $user->hasGroupWideAccess()) {
             $query->whereHas('employee', fn ($q) => $q->where('entity_id', $user->entity_id ?? -1));
 
             return $query;

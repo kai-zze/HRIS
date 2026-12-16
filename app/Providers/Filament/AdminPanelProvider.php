@@ -33,12 +33,30 @@ class AdminPanelProvider extends PanelProvider
             ->profile(EditProfile::class, isSimple: false)
             ->navigation(fn (): bool => ! (auth()->user()?->hasRole(RoleName::AttendanceKiosk->value) ?? false))
             ->navigationGroups([
-                NavigationGroup::make('Core HR'),
-                NavigationGroup::make('Time & Leave'),
-                NavigationGroup::make('Payroll & Compensation'),
-                NavigationGroup::make('Performance & Talent'),
-                NavigationGroup::make('Organization'),
-                NavigationGroup::make('System & Compliance'),
+                NavigationGroup::make('Core HR')
+                    ->icon('heroicon-o-users')
+                    ->collapsible(),
+                NavigationGroup::make('Organization')
+                    ->icon('heroicon-o-building-office-2')
+                    ->collapsed(),
+                NavigationGroup::make('Time & Leave')
+                    ->icon('heroicon-o-clock')
+                    ->collapsible(),
+                NavigationGroup::make('Payroll & Compensation')
+                    ->icon('heroicon-o-banknotes')
+                    ->collapsible(),
+                NavigationGroup::make('Performance & Training')
+                    ->icon('heroicon-o-chart-bar-square')
+                    ->collapsed(),
+                NavigationGroup::make('Recruitment')
+                    ->icon('heroicon-o-user-plus')
+                    ->collapsed(),
+                NavigationGroup::make('System & Compliance')
+                    ->icon('heroicon-o-shield-check')
+                    ->collapsed(),
+                NavigationGroup::make('Settings')
+                    ->icon('heroicon-o-cog-6-tooth')
+                    ->collapsed(),
             ])
             ->userMenuItems([
                 MenuItem::make()

@@ -35,6 +35,21 @@ class WorkSchedule extends Model
         ];
     }
 
+    protected static function booted(): void
+    {
+        static::saving(function (WorkSchedule $schedule): void {
+            if (! $schedule->is_default || ! $schedule->entity_id) {
+                return;
+            }
+
+            static::withoutGlobalScopes()
+                ->where('entity_id', $schedule->entity_id)
+                ->when($schedule->exists, fn ($query) => $query->whereKeyNot($schedule->getKey()))
+                ->where('is_default', true)
+                ->update(['is_default' => false]);
+        });
+    }
+
     public function employees(): HasMany
     {
         return $this->hasMany(Employee::class);

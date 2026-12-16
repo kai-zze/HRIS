@@ -41,7 +41,7 @@ class Attendance extends Page
 
     protected static ?string $title = 'Attendance & QR Scan';
 
-    protected static ?int $navigationSort = 0;
+    protected static ?int $navigationSort = 1;
 
     protected string $view = 'filament.pages.attendance-scanner';
 

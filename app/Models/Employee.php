@@ -146,6 +146,48 @@ class Employee extends Model implements HasMedia
         return $this->belongsTo(WorkSchedule::class)->withDefault();
     }
 
+    public function scheduleAssignments(): HasMany
+    {
+        return $this->hasMany(EmployeeScheduleAssignment::class)
+            ->orderByDesc('effective_from')
+            ->orderByDesc('id');
+    }
+
+    /**
+     * Resolve the applicable WorkSchedule for a given calendar date,
+     * preferring any advance/date-effective assignment before falling back
+     * to the employee's base schedule or the entity default.
+     */
+    public function resolveScheduleForDate(\Carbon\CarbonInterface $date): ?WorkSchedule
+    {
+        $dateString = $date->toDateString();
+
+        $assignment = $this->scheduleAssignments()
+            ->with('workSchedule')
+            ->whereDate('effective_from', '<=', $dateString)
+            ->where(function ($query) use ($dateString): void {
+                $query->whereNull('effective_until')
+                    ->orWhereDate('effective_until', '>=', $dateString);
+            })
+            ->first();
+
+        if ($assignment?->workSchedule) {
+            return $assignment->workSchedule;
+        }
+
+        if ($this->work_schedule_id && $this->workSchedule?->exists) {
+            return $this->workSchedule;
+        }
+
+        return WorkSchedule::withoutGlobalScopes()
+            ->where('entity_id', $this->entity_id)
+            ->where('is_default', true)
+            ->first()
+            ?? WorkSchedule::withoutGlobalScopes()
+                ->where('entity_id', $this->entity_id)
+                ->first();
+    }
+
     public function salaryStructure(): HasOne
     {
         return $this->hasOne(SalaryStructure::class);

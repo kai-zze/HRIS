@@ -7,6 +7,7 @@ use App\Enums\DocumentType;
 use App\Enums\EmploymentStatus;
 use App\Enums\Gender;
 use App\Enums\MovementType;
+use App\Filament\Resources\WorkSchedules\WorkScheduleResource;
 use App\Models\Department;
 use App\Models\Employee;
 use App\Models\Entity;
@@ -15,6 +16,7 @@ use App\Models\User;
 use App\Models\WorkSchedule;
 use App\Services\EntityContextService;
 use Carbon\Carbon;
+use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Hidden;
@@ -22,6 +24,7 @@ use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\TimePicker;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
@@ -64,7 +67,7 @@ class EmployeeForm
                                             ->options(fn () => Entity::query()->pluck('short_name', 'id'))
                                             ->default(fn () => Auth::user()?->entity_id ?? app(EntityContextService::class)->activeEntityId())
                                             ->placeholder('Select company')
-                                            ->disabled(fn () => Auth::user() instanceof User && ! Auth::user()->isSuperAdmin())
+                                            ->disabled(fn () => Auth::user() instanceof User && ! Auth::user()->hasGroupWideAccess())
                                             ->dehydrated()
                                             ->required()
                                             ->live()
@@ -213,6 +216,65 @@ class EmployeeForm
                                                     ? sprintf('%s (%s - %s)', $ws->name, Carbon::parse($ws->time_in)->format('g:i A'), Carbon::parse($ws->time_out)->format('g:i A'))
                                                     : 'Monday - Friday (8:00 AM - 5:00 PM)');
                                             })
+                                            ->createOptionForm([
+                                                Select::make('shift_template')
+                                                    ->label('Shift Template')
+                                                    ->options([
+                                                        ...WorkScheduleResource::shiftTemplateOptions(),
+                                                        'custom' => 'Custom Schedule',
+                                                    ])
+                                                    ->default('custom')
+                                                    ->dehydrated(false)
+                                                    ->live()
+                                                    ->afterStateUpdated(function (Set $set, ?string $state): void {
+                                                        $presets = WorkScheduleResource::shiftTemplates();
+                                                        if (! isset($presets[$state])) {
+                                                            return;
+                                                        }
+                                                        foreach ($presets[$state] as $field => $value) {
+                                                            if ($field === 'label') {
+                                                                continue;
+                                                            }
+                                                            $set($field, $value);
+                                                        }
+                                                    }),
+                                                TextInput::make('name')->required()->placeholder('Opening / Closing / Mid Shift'),
+                                                TimePicker::make('time_in')->seconds(false)->required()->default('08:00:00'),
+                                                TimePicker::make('time_out')->seconds(false)->required()->default('17:00:00'),
+                                                TextInput::make('break_minutes')->numeric()->default(60)->required(),
+                                                TextInput::make('grace_period_minutes')->numeric()->default(15)->required(),
+                                                CheckboxList::make('working_days')
+                                                    ->label('Working Days')
+                                                    ->options([
+                                                        'mon' => 'Monday',
+                                                        'tue' => 'Tuesday',
+                                                        'wed' => 'Wednesday',
+                                                        'thu' => 'Thursday',
+                                                        'fri' => 'Friday',
+                                                        'sat' => 'Saturday',
+                                                        'sun' => 'Sunday',
+                                                    ])
+                                                    ->default(['mon', 'tue', 'wed', 'thu', 'fri'])
+                                                    ->columns(4),
+                                            ])
+                                            ->createOptionUsing(function (array $data, Get $get, Set $set): int {
+                                                $entityId = (int) ($get('entity_id') ?? Auth::user()?->entity_id ?? app(EntityContextService::class)->activeEntityId());
+                                                $ws = WorkSchedule::create([
+                                                    ...$data,
+                                                    'entity_id' => $entityId,
+                                                    'is_default' => false,
+                                                    'is_active' => true,
+                                                ]);
+
+                                                $set('work_schedule', sprintf(
+                                                    '%s (%s - %s)',
+                                                    $ws->name,
+                                                    Carbon::parse($ws->time_in)->format('g:i A'),
+                                                    Carbon::parse($ws->time_out)->format('g:i A'),
+                                                ));
+
+                                                return $ws->id;
+                                            })
                                             ->required()
                                             ->columnSpan(2),
                                         Hidden::make('work_schedule')
@@ -354,6 +416,8 @@ class EmployeeForm
                                                 TextInput::make('title')->required()->placeholder('e.g. 2026 NBI Clearance'),
                                                 FileUpload::make('file_path')
                                                     ->label('Document File')
+                                                    ->disk('public')
+                                                    ->visibility('public')
                                                     ->directory('employee-201-docs')
                                                     ->storeFileNamesIn('file_name')
                                                     ->acceptedFileTypes([

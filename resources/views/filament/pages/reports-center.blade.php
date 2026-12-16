@@ -42,7 +42,7 @@
                             <x-heroicon-o-users class="h-5 w-5 text-zinc-500 dark:text-zinc-400" />
                             <h3 class="font-bold text-base text-zinc-900 dark:text-white">Headcount & Demographics</h3>
                         </div>
-                        <span class="text-xs text-zinc-400 font-medium">DOLE Compliant</span>
+                        <span class="text-xs text-zinc-600 dark:text-zinc-300 font-medium">DOLE Compliant</span>
                     </div>
                     <p class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed mb-6">
                         Comprehensive employee roster broken down by entity, department, position, regularization status, civil status, and salary rates.
@@ -59,7 +59,7 @@
                             <x-heroicon-o-clock class="h-5 w-5 text-zinc-500 dark:text-zinc-400" />
                             <h3 class="font-bold text-base text-zinc-900 dark:text-white">Attendance, Tardiness & OT</h3>
                         </div>
-                        <span class="text-xs text-zinc-400 font-medium">QR & DTR Logs</span>
+                        <span class="text-xs text-zinc-600 dark:text-zinc-300 font-medium">QR & DTR Logs</span>
                     </div>
                     <p class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed mb-4">
                         Export daily punch analytics, calculated late minutes, undertime, absences, and overtime multipliers.
@@ -94,7 +94,7 @@
                             <x-heroicon-o-banknotes class="h-5 w-5 text-zinc-500 dark:text-zinc-400" />
                             <h3 class="font-bold text-base text-zinc-900 dark:text-white">Statutory Remittance</h3>
                         </div>
-                        <span class="text-xs text-zinc-400 font-medium">{{ $statutoryYear }} Tables</span>
+                        <span class="text-xs text-zinc-600 dark:text-zinc-300 font-medium">{{ $statutoryYear }} Tables</span>
                     </div>
                     <p class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed mb-4">
                         Itemized remittance schedule comparing employee deductions against employer counterparts for government filing (SSS, PhilHealth, Pag-IBIG, BIR).
@@ -132,7 +132,7 @@
                             <x-heroicon-o-calendar-days class="h-5 w-5 text-zinc-500 dark:text-zinc-400" />
                             <h3 class="font-bold text-base text-zinc-900 dark:text-white">Leave Balances & Utilization</h3>
                         </div>
-                        <span class="text-xs text-zinc-400 font-medium">Year-End Audit</span>
+                        <span class="text-xs text-zinc-600 dark:text-zinc-300 font-medium">Year-End Audit</span>
                     </div>
                     <p class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed mb-4">
                         Annual leave reconciliation showing allocated credits, approved days taken, pending requests, and balances available for conversion or forfeiture.

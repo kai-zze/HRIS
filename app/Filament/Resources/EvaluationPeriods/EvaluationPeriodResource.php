@@ -18,15 +18,16 @@ use UnitEnum;
 class EvaluationPeriodResource extends Resource
 {
     use RestrictsToHrAndSuperAdmin;
+
     protected static ?string $model = EvaluationPeriod::class;
 
     protected static string|array $routeMiddleware = [];
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-calendar';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Performance & Talent';
+    protected static string|UnitEnum|null $navigationGroup = 'Settings';
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 4;
 
     public static function form(Schema $schema): Schema
     {

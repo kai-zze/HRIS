@@ -12,8 +12,10 @@ use App\Models\Department;
 use App\Models\Employee;
 use App\Models\Entity;
 use App\Models\User;
+use App\Models\WorkSchedule;
 use App\Services\EntityContextService;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Carbon\Carbon;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkAction;
@@ -22,6 +24,8 @@ use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\RestoreBulkAction;
 use Filament\Actions\ViewAction;
+use Filament\Forms\Components\Select;
+use Filament\Notifications\Notification;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
@@ -66,6 +70,22 @@ class EmployeesTable
                     ->placeholder('Unassigned')
                     ->sortable()
                     ->wrap(),
+                TextColumn::make('workSchedule.name')
+                    ->label('Schedule')
+                    ->state(function (Employee $record): string {
+                        if ($record->work_schedule_id && $record->workSchedule?->exists) {
+                            return sprintf(
+                                '%s (%s – %s)',
+                                $record->workSchedule->name,
+                                Carbon::parse($record->workSchedule->time_in)->format('g:i A'),
+                                Carbon::parse($record->workSchedule->time_out)->format('g:i A'),
+                            );
+                        }
+
+                        return $record->work_schedule ?: 'Entity Default';
+                    })
+                    ->wrap()
+                    ->sortable(),
                 TextColumn::make('employment_status')
                     ->label('Status')
                     ->sortable(),
@@ -90,10 +110,25 @@ class EmployeesTable
                 SelectFilter::make('entity_id')
                     ->label('Entity')
                     ->options(fn () => Entity::cachedOptions())
-                    ->visible(fn () => Auth::user() instanceof User && Auth::user()->isSuperAdmin()),
+                    ->visible(fn () => Auth::user() instanceof User && Auth::user()->hasGroupWideAccess()),
                 SelectFilter::make('department_id')
                     ->label('Department')
                     ->options(fn () => Department::query()->pluck('name', 'id')),
+                SelectFilter::make('work_schedule_id')
+                    ->label('Work Schedule')
+                    ->options(fn () => WorkSchedule::query()
+                        ->with('entity')
+                        ->where('is_active', true)
+                        ->get()
+                        ->mapWithKeys(fn (WorkSchedule $ws): array => [
+                            $ws->id => trim(sprintf(
+                                '%s%s (%s – %s)',
+                                $ws->entity?->short_name ? "[{$ws->entity->short_name}] " : '',
+                                $ws->name,
+                                Carbon::parse($ws->time_in)->format('g:i A'),
+                                Carbon::parse($ws->time_out)->format('g:i A'),
+                            )),
+                        ])),
                 SelectFilter::make('employment_status')
                     ->label('Employment Status')
                     ->options(EmploymentStatus::class),
@@ -142,6 +177,53 @@ class EmployeesTable
                         return Excel::download(new EmployeesExport(EmployeeResource::getEloquentQuery()), 'KM100-Employees-'.date('Y-m-d').'.xlsx');
                     }),
                 BulkActionGroup::make([
+                    BulkAction::make('assignWorkSchedule')
+                        ->label('Assign Work Schedule')
+                        ->icon('heroicon-o-calendar-days')
+                        ->visible(fn (): bool => EmployeeResource::canEdit(new Employee))
+                        ->form([
+                            Select::make('work_schedule_id')
+                                ->label('Work Schedule')
+                                ->options(fn () => WorkSchedule::query()
+                                    ->with('entity')
+                                    ->where('is_active', true)
+                                    ->orderByDesc('is_default')
+                                    ->get()
+                                    ->mapWithKeys(fn (WorkSchedule $ws): array => [
+                                        $ws->id => trim(sprintf(
+                                            '%s%s (%s – %s)',
+                                            $ws->entity?->short_name ? "[{$ws->entity->short_name}] " : '',
+                                            $ws->name,
+                                            Carbon::parse($ws->time_in)->format('g:i A'),
+                                            Carbon::parse($ws->time_out)->format('g:i A'),
+                                        )),
+                                    ]))
+                                ->searchable()
+                                ->required(),
+                        ])
+                        ->action(function (Collection $records, array $data): void {
+                            $schedule = WorkSchedule::withoutGlobalScopes()->findOrFail((int) $data['work_schedule_id']);
+                            $label = sprintf(
+                                '%s (%s - %s)',
+                                $schedule->name,
+                                Carbon::parse($schedule->time_in)->format('g:i A'),
+                                Carbon::parse($schedule->time_out)->format('g:i A'),
+                            );
+
+                            foreach ($records as $employee) {
+                                $employee->update([
+                                    'work_schedule_id' => $schedule->id,
+                                    'work_schedule' => $label,
+                                ]);
+                            }
+
+                            Notification::make()
+                                ->title('Work Schedule Assigned')
+                                ->body("Assigned {$schedule->name} to {$records->count()} employee(s).")
+                                ->success()
+                                ->send();
+                        })
+                        ->deselectRecordsAfterCompletion(),
                     BulkAction::make('exportBulkExcel')
                         ->label('Export Selected to Excel')
                         ->icon('heroicon-o-arrow-down-tray')

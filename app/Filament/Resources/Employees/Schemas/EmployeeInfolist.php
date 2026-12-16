@@ -60,6 +60,20 @@ class EmployeeInfolist
                                         TextEntry::make('supervisor.full_name')
                                             ->label('Supervisor')
                                             ->placeholder('—'),
+                                        TextEntry::make('work_schedule')
+                                            ->label('Work Schedule')
+                                            ->state(function (Employee $record): string {
+                                                if ($record->work_schedule_id && $record->workSchedule?->exists) {
+                                                    return sprintf(
+                                                        '%s (%s - %s)',
+                                                        $record->workSchedule->name,
+                                                        \Carbon\Carbon::parse($record->workSchedule->time_in)->format('g:i A'),
+                                                        \Carbon\Carbon::parse($record->workSchedule->time_out)->format('g:i A'),
+                                                    );
+                                                }
+
+                                                return $record->work_schedule ?: 'Entity Default';
+                                            }),
                                     ]),
 
                                 Section::make('Personal & Contact Info')
@@ -128,6 +142,15 @@ class EmployeeInfolist
                                             ->alignEnd()
                                             ->view('filament.components.employee-document-actions'),
                                     ]),
+                            ]),
+
+                        Tab::make('Work Schedule')
+                            ->icon('heroicon-o-calendar-days')
+                            ->schema([
+                                ViewEntry::make('schedule_calendar')
+                                    ->hiddenLabel()
+                                    ->view('filament.components.employee-schedule-tab')
+                                    ->columnSpanFull(),
                             ]),
                     ])
                     ->columnSpanFull(),

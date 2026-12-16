@@ -24,7 +24,7 @@ class EmployeePerformanceRankingResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-trophy';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Performance & Growth';
+    protected static string|UnitEnum|null $navigationGroup = 'Performance & Training';
 
     protected static ?string $navigationLabel = 'Top Performers Leaderboard';
 

@@ -6,6 +6,7 @@ use App\Filament\Concerns\RestrictsToHrAndSuperAdmin;
 use App\Filament\Resources\WorkSchedules\Pages\CreateWorkSchedule;
 use App\Filament\Resources\WorkSchedules\Pages\EditWorkSchedule;
 use App\Filament\Resources\WorkSchedules\Pages\ListWorkSchedules;
+use App\Filament\Resources\WorkSchedules\RelationManagers\EmployeesRelationManager;
 use App\Models\Entity;
 use App\Models\User;
 use App\Models\WorkSchedule;
@@ -39,13 +40,81 @@ use UnitEnum;
 class WorkScheduleResource extends Resource
 {
     use RestrictsToHrAndSuperAdmin;
+
     protected static ?string $model = WorkSchedule::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCalendarDays;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Time & Leave';
+    protected static string|UnitEnum|null $navigationGroup = 'Settings';
 
-    protected static ?int $navigationSort = 1;
+    protected static ?int $navigationSort = 3;
+
+    /**
+     * Pre-configured shift template definitions keyed by template identifier.
+     *
+     * @return array<string, array{
+     *     label: string,
+     *     name: string,
+     *     time_in: string,
+     *     time_out: string,
+     *     break_minutes: int,
+     *     grace_period_minutes: int,
+     *     working_days: list<string>,
+     * }>
+     */
+    public static function shiftTemplates(): array
+    {
+        return [
+            'opening' => [
+                'label' => 'Opening (7:00 AM – 4:00 PM)',
+                'name' => 'Opening',
+                'time_in' => '07:00:00',
+                'time_out' => '16:00:00',
+                'break_minutes' => 60,
+                'grace_period_minutes' => 15,
+                'working_days' => ['mon', 'tue', 'wed', 'thu', 'fri', 'sat'],
+            ],
+            'mid' => [
+                'label' => 'Mid Shift (11:00 AM – 8:00 PM)',
+                'name' => 'Mid Shift',
+                'time_in' => '11:00:00',
+                'time_out' => '20:00:00',
+                'break_minutes' => 60,
+                'grace_period_minutes' => 15,
+                'working_days' => ['mon', 'tue', 'wed', 'thu', 'fri', 'sat'],
+            ],
+            'closing' => [
+                'label' => 'Closing (3:00 PM – 12:00 AM)',
+                'name' => 'Closing',
+                'time_in' => '15:00:00',
+                'time_out' => '00:00:00',
+                'break_minutes' => 60,
+                'grace_period_minutes' => 15,
+                'working_days' => ['mon', 'tue', 'wed', 'thu', 'fri', 'sat'],
+            ],
+            'regular' => [
+                'label' => 'Regular Day (8:00 AM – 5:00 PM)',
+                'name' => 'Regular Day Shift',
+                'time_in' => '08:00:00',
+                'time_out' => '17:00:00',
+                'break_minutes' => 60,
+                'grace_period_minutes' => 15,
+                'working_days' => ['mon', 'tue', 'wed', 'thu', 'fri'],
+            ],
+        ];
+    }
+
+    /**
+     * Dropdown options for built-in shift templates.
+     *
+     * @return array<string, string>
+     */
+    public static function shiftTemplateOptions(): array
+    {
+        return collect(static::shiftTemplates())
+            ->mapWithKeys(fn (array $template, string $key): array => [$key => $template['label']])
+            ->all();
+    }
 
     public static function form(Schema $schema): Schema
     {
@@ -64,9 +133,7 @@ class WorkScheduleResource extends Resource
                         Select::make('shift_template')
                             ->label('Shift Template')
                             ->options([
-                                'opening' => 'Opening (7:00 AM – 4:00 PM)',
-                                'closing' => 'Closing (1:00 PM – 10:00 PM)',
-                                'regular' => 'Regular Day (8:00 AM – 5:00 PM)',
+                                ...static::shiftTemplateOptions(),
                                 'custom' => 'Custom Schedule',
                             ])
                             ->default('custom')
@@ -74,38 +141,16 @@ class WorkScheduleResource extends Resource
                             ->live()
                             ->visibleOn('create')
                             ->afterStateUpdated(function (Set $set, ?string $state): void {
-                                $presets = [
-                                    'opening' => [
-                                        'name' => 'Opening',
-                                        'time_in' => '07:00:00',
-                                        'time_out' => '16:00:00',
-                                        'break_minutes' => 60,
-                                        'grace_period_minutes' => 15,
-                                        'working_days' => ['mon', 'tue', 'wed', 'thu', 'fri', 'sat'],
-                                    ],
-                                    'closing' => [
-                                        'name' => 'Closing',
-                                        'time_in' => '13:00:00',
-                                        'time_out' => '22:00:00',
-                                        'break_minutes' => 60,
-                                        'grace_period_minutes' => 15,
-                                        'working_days' => ['mon', 'tue', 'wed', 'thu', 'fri', 'sat'],
-                                    ],
-                                    'regular' => [
-                                        'name' => 'Regular Day Shift',
-                                        'time_in' => '08:00:00',
-                                        'time_out' => '17:00:00',
-                                        'break_minutes' => 60,
-                                        'grace_period_minutes' => 15,
-                                        'working_days' => ['mon', 'tue', 'wed', 'thu', 'fri'],
-                                    ],
-                                ];
+                                $presets = static::shiftTemplates();
 
                                 if (! isset($presets[$state])) {
                                     return;
                                 }
 
                                 foreach ($presets[$state] as $field => $value) {
+                                    if ($field === 'label') {
+                                        continue;
+                                    }
                                     $set($field, $value);
                                 }
                             }),
@@ -143,6 +188,11 @@ class WorkScheduleResource extends Resource
                 TextColumn::make('time_in')->time('g:i A'),
                 TextColumn::make('time_out')->time('g:i A'),
                 TextColumn::make('grace_period_minutes')->label('Grace')->formatStateUsing(fn ($state) => "{$state}m"),
+                TextColumn::make('employees_count')
+                    ->counts('employees')
+                    ->label('Employees')
+                    ->sortable()
+                    ->alignCenter(),
                 IconColumn::make('is_default')->label('Default')->boolean(),
                 IconColumn::make('is_active')->label('Active')->boolean(),
             ])
@@ -169,6 +219,13 @@ class WorkScheduleResource extends Resource
             ->withoutGlobalScopes([
                 SoftDeletingScope::class,
             ]);
+    }
+
+    public static function getRelations(): array
+    {
+        return [
+            EmployeesRelationManager::class,
+        ];
     }
 
     public static function getPages(): array

@@ -9,10 +9,9 @@
     }
 @endphp
 
-@if (request()->routeIs('filament.admin.auth.login'))
+@if (request()->routeIs('filament.admin.auth.login') || request()->is('portal/login'))
     <p class="km-auth-switch">
-        New to Multi-Company HRIS?
-        <a href="/admin/register">Create an account</a>
+        Need access? Contact your HR Administrator.
     </p>
 @elseif (request()->routeIs('filament.admin.auth.register'))
     <p class="km-auth-switch">
