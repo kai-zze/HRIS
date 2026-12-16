@@ -282,4 +282,35 @@ class Phase4EmployeeSelfServiceTest extends TestCase
         $this->assertSame($period->id, $page->ranking->evaluation_period_id);
         $this->assertSame(1, $page->ranking->rank_overall);
     }
+
+    public function test_employee_can_file_unpaid_leave_with_zero_credits(): void
+    {
+        $unpaidType = LeaveType::create([
+            'entity_id' => $this->entity->id,
+            'code' => 'LWOP',
+            'name' => 'Leave Without Pay',
+            'is_paid' => false,
+            'default_credit_days' => 0,
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($this->user);
+
+        Livewire::test(CreateMyLeaveRequest::class)
+            ->fillForm([
+                'leave_type_id' => $unpaidType->id,
+                'start_date' => '2026-12-21',
+                'end_date' => '2026-12-21',
+                'is_half_day' => false,
+                'reason' => 'Personal errand (unpaid)',
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $this->assertDatabaseHas('leave_requests', [
+            'employee_id' => $this->employee->id,
+            'leave_type_id' => $unpaidType->id,
+            'status' => RequestStatus::Pending->value,
+        ]);
+    }
 }

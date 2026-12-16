@@ -4,6 +4,7 @@ namespace App\Filament\Employee\Resources\MyLeaveRequests\Pages;
 
 use App\Enums\RequestStatus;
 use App\Filament\Employee\Resources\MyLeaveRequests\MyLeaveRequestResource;
+use App\Models\LeaveType;
 use App\Services\LeaveBalanceService;
 use Carbon\Carbon;
 use Filament\Notifications\Notification;
@@ -47,20 +48,25 @@ class CreateMyLeaveRequest extends CreateRecord
             $days = $startDate->diffInDaysFiltered(fn (Carbon $date) => ! $date->isWeekend(), $endDate) + 1;
         }
 
-        // Validate credit balance
-        $leaveBalanceService = app(LeaveBalanceService::class);
-        $available = $leaveBalanceService->getAvailableBalance($employee, $data['leave_type_id'], (int) $startDate->year);
+        // Validate credit balance only for paid leave types
+        $leaveType = LeaveType::withoutGlobalScopes()->find($data['leave_type_id']);
+        $isPaidLeave = $leaveType ? (bool) $leaveType->is_paid : true;
 
-        if ($available < $days) {
-            Notification::make()
-                ->title('Insufficient Leave Balance')
-                ->body(sprintf('You only have %.1f day(s) remaining for this leave type, but requested %.1f day(s).', $available, $days))
-                ->danger()
-                ->send();
+        if ($isPaidLeave) {
+            $leaveBalanceService = app(LeaveBalanceService::class);
+            $available = $leaveBalanceService->getAvailableBalance($employee, $data['leave_type_id'], (int) $startDate->year);
 
-            throw ValidationException::withMessages([
-                'data.leave_type_id' => sprintf('Insufficient leave credits. Remaining: %.1f, Requested: %.1f', $available, $days),
-            ]);
+            if ($available < $days) {
+                Notification::make()
+                    ->title('Insufficient Leave Balance')
+                    ->body(sprintf('You only have %.1f day(s) remaining for this leave type, but requested %.1f day(s).', $available, $days))
+                    ->danger()
+                    ->send();
+
+                throw ValidationException::withMessages([
+                    'data.leave_type_id' => sprintf('Insufficient leave credits. Remaining: %.1f, Requested: %.1f', $available, $days),
+                ]);
+            }
         }
 
         $data['employee_id'] = $employee->id;

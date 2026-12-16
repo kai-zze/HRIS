@@ -90,6 +90,7 @@ class PayrollComputationService
         $employee->loadMissing(['salaryStructure', 'salaryAllowances', 'salaryDeductions', 'loans']);
 
         $dtrs = DailyTimeRecord::withoutGlobalScopes()
+            ->with('leaveRequest.leaveType')
             ->where('employee_id', $employee->id)
             ->whereBetween('record_date', [$run->cutoff_start, $run->cutoff_end])
             ->get();
@@ -150,6 +151,12 @@ class PayrollComputationService
         foreach ($dtrs as $dtr) {
             if ($dtr->status === AttendanceStatus::Absent) {
                 $absentDays += 1.00;
+            } elseif (
+                $dtr->status === AttendanceStatus::OnLeave
+                && $dtr->leaveRequest?->leaveType
+                && ! $dtr->leaveRequest->leaveType->is_paid
+            ) {
+                $absentDays += $dtr->leaveRequest->is_half_day ? 0.50 : 1.00;
             }
 
             $lateMinutes += (int) $dtr->late_minutes;

@@ -77,6 +77,10 @@ class LeaveBalanceService
      */
     public function addPending(LeaveRequest $request): void
     {
+        if (! $this->isPaidLeave($request)) {
+            return;
+        }
+
         $credit = $this->creditFor($request);
         $days = (float) $request->number_of_days;
 
@@ -90,6 +94,10 @@ class LeaveBalanceService
      */
     public function releasePending(LeaveRequest $request): void
     {
+        if (! $this->isPaidLeave($request)) {
+            return;
+        }
+
         $credit = $this->creditFor($request);
         $days = (float) $request->number_of_days;
 
@@ -102,6 +110,10 @@ class LeaveBalanceService
      */
     public function deductBalance(LeaveRequest $request): void
     {
+        if (! $this->isPaidLeave($request)) {
+            return;
+        }
+
         $credit = $this->creditFor($request);
         $days = (float) $request->number_of_days;
 
@@ -109,6 +121,13 @@ class LeaveBalanceService
         $credit->pending_days = max(0, (float) $credit->pending_days - $days);
         $credit->remaining_days = max(0, (float) $credit->allocated_days - (float) $credit->used_days);
         $credit->save();
+    }
+
+    private function isPaidLeave(LeaveRequest $request): bool
+    {
+        $request->loadMissing('leaveType');
+
+        return $request->leaveType ? (bool) $request->leaveType->is_paid : true;
     }
 
     private function creditFor(LeaveRequest $request): LeaveCredit
