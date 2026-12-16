@@ -386,21 +386,25 @@ select,
     touch-action: manipulation;
 }
 
-/* Crisp 2px monochrome top progress hairline for instant 0ms tap feedback */
+/* Crisp 3px top progress bar so SPA navigation loading is clearly visible */
 #nprogress {
     pointer-events: none;
+    position: relative;
+    z-index: 9999;
 }
 
 #nprogress .bar,
 .livewire-progress-bar {
-    background: var(--km-brand) !important;
-    height: 2px !important;
+    background: linear-gradient(90deg, var(--km-brand-aa), var(--km-brand), #38bdf8) !important;
+    height: 3px !important;
+    z-index: 9999 !important;
+    box-shadow: 0 1px 8px color-mix(in oklab, var(--km-brand) 45%, transparent) !important;
 }
 
 #nprogress .peg {
     box-shadow:
-        0 0 8px var(--km-brand),
-        0 0 4px var(--km-brand) !important;
+        0 0 10px var(--km-brand),
+        0 0 5px #38bdf8 !important;
 }
 
 #nprogress .spinner {
