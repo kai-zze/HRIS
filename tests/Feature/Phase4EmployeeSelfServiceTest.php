@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\AttendanceStatus;
 use App\Enums\RequestStatus;
 use App\Filament\Employee\Pages\CompanyAnnouncements;
+use App\Filament\Employee\Pages\MyPerformance;
 use App\Filament\Employee\Pages\MyProfile;
 use App\Filament\Employee\Resources\MyDailyTimeRecords\MyDailyTimeRecordResource;
 use App\Filament\Employee\Resources\MyDailyTimeRecords\Pages\ListMyDailyTimeRecords;
@@ -12,7 +13,9 @@ use App\Filament\Employee\Resources\MyLeaveRequests\Pages\CreateMyLeaveRequest;
 use App\Models\Announcement;
 use App\Models\DailyTimeRecord;
 use App\Models\Employee;
+use App\Models\EmployeePerformanceRanking;
 use App\Models\Entity;
+use App\Models\EvaluationPeriod;
 use App\Models\LeaveCredit;
 use App\Models\LeaveType;
 use App\Models\User;
@@ -223,5 +226,60 @@ class Phase4EmployeeSelfServiceTest extends TestCase
         $this->assertContains('Group-wide Townhall Notice', $visibleTitles);
         $this->assertContains('Test Entity Staff Meeting', $visibleTitles);
         $this->assertNotContains('Other Entity Confidential Notice', $visibleTitles);
+    }
+
+    public function test_employee_can_view_performance_ranking_from_group_wide_evaluation_period(): void
+    {
+        $period = EvaluationPeriod::withoutGlobalScopes()->create([
+            'entity_id' => null,
+            'name' => 'Group Q1 2026',
+            'period_type' => 'quarterly',
+            'start_date' => '2026-01-01',
+            'end_date' => '2026-03-31',
+            'status' => 'Active',
+            'weight_evaluation' => 50,
+            'weight_attendance' => 20,
+            'weight_training' => 15,
+            'weight_discipline' => 10,
+            'weight_commendations' => 5,
+        ]);
+
+        // Newer period with no rankings yet should not hide the employee's latest ranked period
+        EvaluationPeriod::withoutGlobalScopes()->create([
+            'entity_id' => null,
+            'name' => 'Group Q2 2026 (Draft)',
+            'period_type' => 'quarterly',
+            'start_date' => '2026-04-01',
+            'end_date' => '2026-06-30',
+            'status' => 'Active',
+            'weight_evaluation' => 50,
+            'weight_attendance' => 20,
+            'weight_training' => 15,
+            'weight_discipline' => 10,
+            'weight_commendations' => 5,
+        ]);
+
+        EmployeePerformanceRanking::withoutGlobalScopes()->create([
+            'evaluation_period_id' => $period->id,
+            'entity_id' => $this->entity->id,
+            'employee_id' => $this->employee->id,
+            'evaluation_score' => 90,
+            'attendance_score' => 95,
+            'training_score' => 85,
+            'discipline_score' => 100,
+            'commendation_score' => 80,
+            'final_score' => 90.5,
+            'rank_overall' => 1,
+            'tier' => 'Gold',
+        ]);
+
+        $this->actingAs($this->user);
+
+        $page = new MyPerformance;
+        $page->mount();
+
+        $this->assertNotNull($page->ranking);
+        $this->assertSame($period->id, $page->ranking->evaluation_period_id);
+        $this->assertSame(1, $page->ranking->rank_overall);
     }
 }

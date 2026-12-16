@@ -36,16 +36,25 @@ class MyPerformance extends Page
         $this->employee = $user?->employee ?? Employee::withoutGlobalScopes()->where('email', $user?->email)->first();
 
         if ($this->employee) {
-            $latestPeriod = EvaluationPeriod::query()->latest('start_date')->first();
-            if ($latestPeriod) {
-                $this->ranking = EmployeePerformanceRanking::withoutGlobalScopes()
-                    ->where('employee_id', $this->employee->id)
-                    ->where('evaluation_period_id', $latestPeriod->id)
-                    ->first();
+            $this->ranking = EmployeePerformanceRanking::withoutGlobalScopes()
+                ->where('employee_id', $this->employee->id)
+                ->with('evaluationPeriod')
+                ->latest('id')
+                ->first();
 
+            $periodId = $this->ranking?->evaluation_period_id
+                ?? EvaluationPeriod::withoutGlobalScopes()
+                    ->where(function ($query) {
+                        $query->whereNull('entity_id')
+                            ->orWhere('entity_id', $this->employee->entity_id);
+                    })
+                    ->latest('start_date')
+                    ->value('id');
+
+            if ($periodId) {
                 $this->evaluation = PerformanceEvaluation::query()
                     ->where('employee_id', $this->employee->id)
-                    ->where('evaluation_period_id', $latestPeriod->id)
+                    ->where('evaluation_period_id', $periodId)
                     ->with('criteria')
                     ->latest()
                     ->first();
