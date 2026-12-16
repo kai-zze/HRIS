@@ -108,17 +108,20 @@
 
         .role {
             margin-top: 0.6mm;
-            font-size: 5.8pt;
+            font-size: 4.5pt;
             font-weight: bold;
             text-transform: uppercase;
-            color: #52525b;
+            color: #71717a;
             letter-spacing: 0.15mm;
         }
 
         .dept {
-            margin-top: 0.3mm;
-            font-size: 5.2pt;
-            color: #71717a;
+            margin-top: 0.5mm;
+            font-size: 5.8pt;
+            font-weight: bold;
+            text-transform: uppercase;
+            color: #3f3f46;
+            letter-spacing: 0.1mm;
         }
 
         .qr-table {
@@ -180,11 +183,10 @@
                 </tr>
             </table>
 
-            <div class="name">{{ $employee->first_name }} {{ $employee->last_name }}</div>
-            <div class="role">{{ $roleLabel }}</div>
-            @if ($employee->department?->name)
-                <div class="dept">{{ $employee->department->name }}</div>
-            @endif
+            <div class="name">{{ $employee->card_display_name ?? trim("{$employee->first_name} {$employee->last_name}") }}</div>
+            <div class="role">Employee ID</div>
+            <div class="empno">{{ $employee->employee_number }}</div>
+            <div class="dept">{{ $roleLabel }}</div>
 
             <table class="qr-table">
                 <tr>
@@ -193,7 +195,6 @@
                     </td>
                 </tr>
             </table>
-            <div class="empno">{{ $employee->employee_number }}</div>
         </div>
     </div>
 </body>

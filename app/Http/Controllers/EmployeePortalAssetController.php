@@ -52,7 +52,7 @@ class EmployeePortalAssetController extends Controller
             'logo' => $employee->entity?->logo_absolute_path,
             'photo' => $avatarPath,
             'initials' => strtoupper(substr($employee->first_name ?? '', 0, 1).substr($employee->last_name ?? '', 0, 1)),
-            'roleLabel' => $employee->position?->name ?? $employee->user?->getRoleNames()->first() ?? 'Employee',
+            'roleLabel' => $employee->position?->title ?? $employee->position?->name ?? $employee->user?->getRoleNames()->first() ?? 'Employee',
         ]);
 
         $pdf->setPaper([0, 0, 153.07, 242.65], 'portrait');
