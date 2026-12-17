@@ -31,6 +31,8 @@
 /vendor
 _ide_helper.php
 /codebase.txt
+/.impeccable/hook.cache.json
+/public/tmp/
 Homestead.json
 Homestead.yaml
 Thumbs.db
