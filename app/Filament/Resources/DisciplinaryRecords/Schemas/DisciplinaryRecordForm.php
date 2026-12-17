@@ -3,6 +3,8 @@
 namespace App\Filament\Resources\DisciplinaryRecords\Schemas;
 
 use App\Models\Employee;
+use App\Models\User;
+use App\Services\EntityContextService;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -10,6 +12,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Illuminate\Support\Facades\Auth;
 
 class DisciplinaryRecordForm
 {
@@ -21,12 +24,12 @@ class DisciplinaryRecordForm
                     Grid::make(3)->schema([
                         Select::make('employee_id')
                             ->label('Employee')
-                            ->options(fn () => Employee::withoutGlobalScopes()->get()->pluck('full_name', 'id'))
+                            ->options(fn () => Employee::query()->orderBy('last_name')->get()->pluck('full_name', 'id'))
                             ->searchable()
                             ->required()
                             ->live()
                             ->afterStateUpdated(function ($state, $set) {
-                                if ($emp = Employee::withoutGlobalScopes()->find($state)) {
+                                if ($emp = Employee::query()->find($state)) {
                                     $set('entity_id', $emp->entity_id);
                                 }
                             })
@@ -34,6 +37,9 @@ class DisciplinaryRecordForm
                         Select::make('entity_id')
                             ->label('Entity')
                             ->relationship('entity', 'name')
+                            ->default(fn () => Auth::user()?->entity_id ?? app(EntityContextService::class)->activeEntityId())
+                            ->disabled(fn (): bool => Auth::user() instanceof User && ! Auth::user()->hasGroupWideAccess())
+                            ->dehydrated()
                             ->required(),
                         TextInput::make('case_number')
                             ->label('Case / Docket Number')

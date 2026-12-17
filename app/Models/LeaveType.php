@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToEntity;
+use App\Services\EntityContextService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Cache;
@@ -10,6 +11,11 @@ use Illuminate\Support\Facades\Cache;
 class LeaveType extends Model
 {
     use BelongsToEntity;
+
+    public function includesGlobalEntityRecords(): bool
+    {
+        return true;
+    }
 
     protected $fillable = [
         'entity_id',
@@ -51,9 +57,12 @@ class LeaveType extends Model
      */
     public static function cachedActiveRows(): array
     {
+        $activeEntityId = app(EntityContextService::class)->activeEntityId();
+        $cacheKey = 'hris.active_leave_types_array.'.($activeEntityId ?? 'all');
+
         /** @var array<int, array<string, mixed>> */
         return Cache::remember(
-            'hris.active_leave_types_array',
+            $cacheKey,
             300,
             fn (): array => static::query()
                 ->where('is_active', true)
@@ -90,8 +99,10 @@ class LeaveType extends Model
         $cacheKey = 'hris.leave_types_options_entity.'.$entityId;
 
         return Cache::remember($cacheKey, 300, function () use ($entityId) {
-            return static::query()
-                ->where('entity_id', $entityId)
+            return static::withoutEntityScope()
+                ->where(function ($query) use ($entityId): void {
+                    $query->whereNull('entity_id')->orWhere('entity_id', $entityId);
+                })
                 ->where('is_active', true)
                 ->orderBy('name')
                 ->pluck('name', 'id')

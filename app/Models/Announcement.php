@@ -17,6 +17,11 @@ class Announcement extends Model
     use LogsActivity;
     use SoftDeletes;
 
+    public function includesGlobalEntityRecords(): bool
+    {
+        return true;
+    }
+
     protected $fillable = [
         'entity_id',
         'author_id',

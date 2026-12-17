@@ -22,7 +22,7 @@
         </div>
     @elseif ($lockedEntity)
         <div
-            class="flex max-w-[6.75rem] min-[390px]:max-w-[8.5rem] sm:max-w-[12rem] lg:max-w-[14rem] items-center rounded-md border border-zinc-200 bg-white px-2.5 py-1.5 shadow-2xs dark:border-zinc-700 dark:bg-zinc-800"
+            class="km-touch-target flex max-w-[6.75rem] min-[390px]:max-w-[8.5rem] sm:max-w-[12rem] lg:max-w-[14rem] items-center rounded-md border border-zinc-200 bg-white px-2.5 py-1.5 shadow-2xs dark:border-zinc-700 dark:bg-zinc-800"
             title="Your access is limited to {{ $lockedEntity->short_name }}"
         >
             <span class="truncate text-xs font-semibold text-zinc-800 dark:text-zinc-200">

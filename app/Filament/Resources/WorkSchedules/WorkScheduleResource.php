@@ -10,6 +10,7 @@ use App\Filament\Resources\WorkSchedules\RelationManagers\EmployeesRelationManag
 use App\Models\Entity;
 use App\Models\User;
 use App\Models\WorkSchedule;
+use App\Services\EntityContextService;
 use BackedEnum;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
@@ -126,7 +127,7 @@ class WorkScheduleResource extends Resource
                         Select::make('entity_id')
                             ->label('Entity')
                             ->options(fn () => Entity::pluck('short_name', 'id'))
-                            ->default(fn () => Auth::user()?->entity_id)
+                            ->default(fn () => Auth::user()?->entity_id ?? app(EntityContextService::class)->activeEntityId())
                             ->disabled(fn () => Auth::user() instanceof User && ! Auth::user()->hasGroupWideAccess())
                             ->dehydrated()
                             ->required(),

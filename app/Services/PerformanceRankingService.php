@@ -55,7 +55,8 @@ class PerformanceRankingService
             ->whereIn('employee_id', $employeeIds)
             ->where('status', 'Completed')
             ->whereHas('program', function ($q) use ($period) {
-                $q->whereBetween('start_date', [$period->start_date, $period->end_date]);
+                $q->withoutEntityScope()
+                    ->whereBetween('start_date', [$period->start_date, $period->end_date]);
             })
             ->selectRaw('employee_id, COUNT(*) as total')
             ->groupBy('employee_id')
@@ -88,6 +89,8 @@ class PerformanceRankingService
         $wDisc = $period->weight_discipline ?: 10;
         $wComm = $period->weight_commendations ?: 5;
         $totalWeight = $wEval + $wAtt + $wTrain + $wDisc + $wComm;
+
+        $computedRankings = collect();
 
         foreach ($employees as $employee) {
             $evalScore = $evalScores->has($employee->id)
@@ -144,10 +147,10 @@ class PerformanceRankingService
                 'manual_adjustment_score' => $manualAdj,
                 'final_score' => $finalScore,
             ]);
-            $ranking->save();
+            $computedRankings->push($ranking);
         }
 
-        $this->recalculateRanks($period);
+        $this->recalculateRanks($period, $computedRankings);
 
         return EmployeePerformanceRanking::withoutGlobalScopes()
             ->where('evaluation_period_id', $period->id)
@@ -158,9 +161,9 @@ class PerformanceRankingService
     /**
      * Recalculate peer-group ranks (overall entity, department, position).
      */
-    public function recalculateRanks(EvaluationPeriod $period): void
+    public function recalculateRanks(EvaluationPeriod $period, ?Collection $rankings = null): void
     {
-        $rankings = EmployeePerformanceRanking::withoutGlobalScopes()
+        $rankings ??= EmployeePerformanceRanking::withoutGlobalScopes()
             ->where('evaluation_period_id', $period->id)
             ->get();
 

@@ -19,16 +19,7 @@ class Setting extends Model
 
     public static function get(string $key, mixed $default = null): mixed
     {
-        /** @var array<string, array{value: string|null, type: string}> $entries */
-        $entries = Cache::remember(
-            static::TYPED_CACHE_KEY,
-            3600,
-            fn (): array => static::query()
-                ->get(['key', 'value', 'type'])
-                ->keyBy('key')
-                ->map(fn (Setting $s): array => ['value' => $s->value, 'type' => $s->type])
-                ->all()
-        );
+        $entries = static::cachedEntries();
 
         if (! array_key_exists($key, $entries)) {
             return $default;
@@ -60,11 +51,26 @@ class Setting extends Model
      */
     public static function allKeyed(): array
     {
-        /** @var array<string, string|null> */
+        return array_map(
+            static fn (array $entry): ?string => $entry['value'],
+            static::cachedEntries()
+        );
+    }
+
+    /**
+     * @return array<string, array{value: string|null, type: string}>
+     */
+    private static function cachedEntries(): array
+    {
+        /** @var array<string, array{value: string|null, type: string}> */
         return Cache::remember(
-            static::CACHE_KEY,
+            static::TYPED_CACHE_KEY,
             3600,
-            fn (): array => static::query()->pluck('value', 'key')->all()
+            fn (): array => static::query()
+                ->get(['key', 'value', 'type'])
+                ->keyBy('key')
+                ->map(fn (Setting $s): array => ['value' => $s->value, 'type' => $s->type])
+                ->all()
         );
     }
 }

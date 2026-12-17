@@ -5,6 +5,7 @@ namespace App\Filament\Resources\DailyTimeRecords\Tables;
 use App\Enums\AttendanceStatus;
 use App\Exports\MonthlyAttendanceSummaryExport;
 use App\Models\Employee;
+use App\Models\User;
 use App\Services\AttendanceService;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
@@ -17,6 +18,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\HtmlString;
 use Maatwebsite\Excel\Facades\Excel;
@@ -87,8 +89,10 @@ class DailyTimeRecordsTable
                     ->options(AttendanceStatus::class),
                 SelectFilter::make('employee_id')
                     ->label('Employee')
-                    ->options(fn () => Employee::all()->pluck('full_name', 'id'))
-                    ->searchable(),
+                    ->relationship('employee', 'last_name')
+                    ->getOptionLabelFromRecordUsing(fn (Employee $record): string => $record->full_name)
+                    ->searchable()
+                    ->preload(false),
             ])
             ->recordActions([
                 EditAction::make(),
@@ -105,7 +109,7 @@ class DailyTimeRecordsTable
                         );
                     }),
                 Action::make('scanQrAttendance')
-                    ->label('Scan QR ID (Coming Soon)')
+                    ->label('Open QR Attendance Scanner')
                     ->icon('heroicon-o-qr-code')
                     ->color('warning')
                     ->modalHeading('QR ID Attendance Terminal')
@@ -161,6 +165,10 @@ class DailyTimeRecordsTable
                         }
 
                         $attendanceService = app(AttendanceService::class);
+                        $user = Auth::user();
+                        $scopedEntityId = ($user instanceof User && ! $user->hasGroupWideAccess())
+                            ? ($user->entity_id ?? -1)
+                            : null;
                         $imported = 0;
 
                         if (($handle = fopen($filePath, 'r')) !== false) {
@@ -172,7 +180,10 @@ class DailyTimeRecordsTable
                                     $timeIn = trim($row[2]) ?: null;
                                     $timeOut = trim($row[3]) ?: null;
 
-                                    $employee = Employee::withoutGlobalScopes()->where('employee_number', $empNumber)->first();
+                                    $employee = Employee::query()
+                                        ->when($scopedEntityId !== null, fn ($q) => $q->where('entity_id', $scopedEntityId))
+                                        ->where('employee_number', $empNumber)
+                                        ->first();
                                     if ($employee) {
                                         $attendanceService->computeAttendance(
                                             $employee,

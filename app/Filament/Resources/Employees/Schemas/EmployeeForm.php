@@ -509,26 +509,36 @@ class EmployeeForm
                                     ]),
                             ]),
 
-                        // Tab 9: Portal Access (Create only)
+                        // Tab 9: Portal Access
                         Tab::make('Portal Access')
                             ->icon('heroicon-o-key')
-                            ->visibleOn('create')
                             ->schema([
                                 Section::make('Employee Portal Access')
-                                    ->description('Optionally provision a login account for the Employee Self-Service Portal as the final step of hiring.')
+                                    ->description('Link an existing user account or provision a new portal login for this employee.')
                                     ->columns(2)
                                     ->schema([
+                                        Select::make('user_id')
+                                            ->label('Linked User Account')
+                                            ->relationship('user', 'email')
+                                            ->getOptionLabelFromRecordUsing(fn (User $record): string => "{$record->name} ({$record->email})")
+                                            ->searchable(['name', 'email'])
+                                            ->preload()
+                                            ->nullable()
+                                            ->visible(fn (Get $get): bool => ! (bool) $get('create_portal_account'))
+                                            ->helperText('Link an existing HR, Admin, or Employee login to this 201 file.')
+                                            ->columnSpanFull(),
                                         Toggle::make('create_portal_account')
                                             ->label('Create Employee Portal Account')
                                             ->helperText('Allows this employee to sign in at /portal/login using the email entered in Personal Information.')
                                             ->default(false)
+                                            ->visibleOn('create')
                                             ->live(),
                                         TextInput::make('portal_password')
                                             ->label('Temporary Password')
                                             ->default('Password123!')
                                             ->minLength(8)
                                             ->required(fn (Get $get): bool => (bool) $get('create_portal_account'))
-                                            ->visible(fn (Get $get): bool => (bool) $get('create_portal_account')),
+                                            ->visible(fn (Get $get, string $operation): bool => $operation === 'create' && (bool) $get('create_portal_account')),
                                     ]),
                             ]),
                     ])

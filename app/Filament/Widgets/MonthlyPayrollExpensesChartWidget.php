@@ -41,7 +41,6 @@ class MonthlyPayrollExpensesChartWidget extends ChartWidget
     {
         $entity = app(EntityContextService::class)->activeEntity();
         $code = EntityCode::tryFrom((string) ($entity?->code ?? ''));
-        $palette = $code?->chartPalette() ?? ['#18181B', '#71717A', '#A1A1AA', '#D4D4D8'];
         $cacheKey = 'hris.widget.payroll_chart.'.($code?->value ?? 'all');
 
         $entityId = $entity?->id;

@@ -86,13 +86,21 @@ abstract class HrisLogin extends BaseLogin
                 $user instanceof User
                 && $user->is_active
                 && Hash::check((string) ($data['password'] ?? ''), (string) $user->password)
-                && ! $user->canAccessPanel(Filament::getPanel('admin'))
-                && $user->canAccessPanel(Filament::getPanel('portal'))
             ) {
-                Filament::auth()->login($user, (bool) ($data['remember'] ?? false));
-                session()->regenerate();
+                if ($user->canAccessPanel(Filament::getPanel('admin'))) {
+                    Filament::auth()->login($user, (bool) ($data['remember'] ?? false));
+                    session()->regenerate();
+                    session()->forget('url.intended');
 
-                return $this->redirectToPanel('/portal');
+                    return $this->redirectToPanel('/admin');
+                }
+
+                if ($user->canAccessPanel(Filament::getPanel('portal'))) {
+                    Filament::auth()->login($user, (bool) ($data['remember'] ?? false));
+                    session()->regenerate();
+
+                    return $this->redirectToPanel('/portal');
+                }
             }
 
             throw $e;

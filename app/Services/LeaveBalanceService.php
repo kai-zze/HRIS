@@ -6,6 +6,7 @@ use App\Models\Employee;
 use App\Models\LeaveCredit;
 use App\Models\LeaveRequest;
 use App\Models\LeaveType;
+use Illuminate\Support\Facades\DB;
 
 class LeaveBalanceService
 {
@@ -14,7 +15,8 @@ class LeaveBalanceService
      */
     public function allocateYearlyCredits(Employee $employee, int $year): void
     {
-        $leaveTypes = LeaveType::where('is_active', true)
+        $leaveTypes = LeaveType::withoutEntityScope()
+            ->where('is_active', true)
             ->where(function ($q) use ($employee) {
                 $q->whereNull('entity_id')->orWhere('entity_id', $employee->entity_id);
             })->get();
@@ -81,12 +83,14 @@ class LeaveBalanceService
             return;
         }
 
-        $credit = $this->creditFor($request);
-        $days = (float) $request->number_of_days;
+        DB::transaction(function () use ($request): void {
+            $credit = $this->creditFor($request);
+            $days = (float) $request->number_of_days;
 
-        $credit->pending_days = (float) $credit->pending_days + $days;
-        $credit->remaining_days = max(0, (float) $credit->allocated_days - (float) $credit->used_days);
-        $credit->save();
+            $credit->pending_days = (float) $credit->pending_days + $days;
+            $credit->remaining_days = max(0, (float) $credit->allocated_days - (float) $credit->used_days);
+            $credit->save();
+        });
     }
 
     /**
@@ -98,11 +102,13 @@ class LeaveBalanceService
             return;
         }
 
-        $credit = $this->creditFor($request);
-        $days = (float) $request->number_of_days;
+        DB::transaction(function () use ($request): void {
+            $credit = $this->creditFor($request);
+            $days = (float) $request->number_of_days;
 
-        $credit->pending_days = max(0, (float) $credit->pending_days - $days);
-        $credit->save();
+            $credit->pending_days = max(0, (float) $credit->pending_days - $days);
+            $credit->save();
+        });
     }
 
     /**
@@ -114,13 +120,15 @@ class LeaveBalanceService
             return;
         }
 
-        $credit = $this->creditFor($request);
-        $days = (float) $request->number_of_days;
+        DB::transaction(function () use ($request): void {
+            $credit = $this->creditFor($request);
+            $days = (float) $request->number_of_days;
 
-        $credit->used_days = (float) $credit->used_days + $days;
-        $credit->pending_days = max(0, (float) $credit->pending_days - $days);
-        $credit->remaining_days = max(0, (float) $credit->allocated_days - (float) $credit->used_days);
-        $credit->save();
+            $credit->used_days = (float) $credit->used_days + $days;
+            $credit->pending_days = max(0, (float) $credit->pending_days - $days);
+            $credit->remaining_days = max(0, (float) $credit->allocated_days - (float) $credit->used_days);
+            $credit->save();
+        });
     }
 
     private function isPaidLeave(LeaveRequest $request): bool
@@ -134,18 +142,27 @@ class LeaveBalanceService
     {
         $year = (int) $request->start_date->format('Y');
 
-        return LeaveCredit::firstOrCreate(
-            [
-                'employee_id' => $request->employee_id,
-                'leave_type_id' => $request->leave_type_id,
-                'year' => $year,
-            ],
-            [
-                'allocated_days' => 15,
-                'used_days' => 0,
-                'pending_days' => 0,
-                'remaining_days' => 15,
-            ]
-        );
+        $credit = LeaveCredit::where('employee_id', $request->employee_id)
+            ->where('leave_type_id', $request->leave_type_id)
+            ->where('year', $year)
+            ->lockForUpdate()
+            ->first();
+
+        if ($credit) {
+            return $credit;
+        }
+
+        $request->loadMissing('leaveType');
+        $defaultDays = $request->leaveType?->default_credit_days ?? 15;
+
+        return LeaveCredit::create([
+            'employee_id' => $request->employee_id,
+            'leave_type_id' => $request->leave_type_id,
+            'year' => $year,
+            'allocated_days' => $defaultDays,
+            'used_days' => 0,
+            'pending_days' => 0,
+            'remaining_days' => $defaultDays,
+        ]);
     }
 }

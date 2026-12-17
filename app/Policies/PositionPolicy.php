@@ -21,11 +21,7 @@ class PositionPolicy
 
     public function view(User $user, Position $position): bool
     {
-        if ($user->hasRole(RoleName::SuperAdmin->value)) {
-            return true;
-        }
-
-        return $user->entity_id === $position->entity_id;
+        return $user->canAccessEntity($position->entity_id);
     }
 
     public function create(User $user): bool
@@ -43,7 +39,7 @@ class PositionPolicy
         }
 
         if ($user->hasRole(RoleName::HrAdmin->value)) {
-            return $user->entity_id === $position->entity_id;
+            return $user->canAccessEntity($position->entity_id);
         }
 
         return false;
@@ -56,7 +52,7 @@ class PositionPolicy
         }
 
         if ($user->hasRole(RoleName::HrAdmin->value)) {
-            return $user->entity_id === $position->entity_id;
+            return $user->canAccessEntity($position->entity_id);
         }
 
         return false;

@@ -1,6 +1,6 @@
 <x-filament-panels::page>
     <div class="mx-auto max-w-4xl py-6">
-        <div class="rounded-2xl border border-gray-200 bg-white p-8 shadow-sm dark:border-white/10 dark:bg-gray-900">
+        <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-8 dark:border-white/10 dark:bg-gray-900">
             <div class="flex flex-col items-center text-center">
                 <div class="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-zinc-100 text-zinc-600 ring-1 ring-zinc-300/40 dark:bg-zinc-800 dark:text-zinc-400">
                     <x-filament::icon
@@ -14,7 +14,7 @@
                     Coming Soon &bull; QR ID Integration in Progress
                 </span>
 
-                <h2 class="text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
+                <h2 class="text-xl font-bold tracking-tight text-gray-900 sm:text-2xl dark:text-white">
                     QR ID Attendance Module
                 </h2>
 

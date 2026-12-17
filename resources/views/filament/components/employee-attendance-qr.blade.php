@@ -88,7 +88,7 @@
     </div>
 
     {{-- Download / Print Actions --}}
-    <div class="id-badge-actions mt-4 flex items-center justify-center gap-2 print:hidden">
+    <div class="id-badge-actions mt-4 flex flex-wrap items-center justify-center gap-2 print:hidden">
         <a
             href="{{ $qrCode }}"
             download="{{ $employee->employee_number }}-QR.svg"

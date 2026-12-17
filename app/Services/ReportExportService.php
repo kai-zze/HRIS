@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Enums\EntityCode;
 use App\Exports\GenericReportExport;
 use App\Models\DailyTimeRecord;
 use App\Models\Employee;
@@ -10,6 +9,7 @@ use App\Models\Entity;
 use App\Models\LeaveCredit;
 use App\Models\PayrollItem;
 use App\Models\User;
+use App\Services\Concerns\SanitizesCsvValues;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
@@ -19,6 +19,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ReportExportService
 {
+    use SanitizesCsvValues;
+
     public function __construct(
         private readonly EntityContextService $entityContext,
     ) {}
@@ -85,7 +87,6 @@ class ReportExportService
             $this->entitySubtitle($entityId),
             $headers,
             $rows,
-            $this->entityBrandHex($entityId),
         );
     }
 
@@ -150,7 +151,6 @@ class ReportExportService
             "{$this->entitySubtitle($entityId)} - {$startDate} to {$endDate}",
             $headers,
             $rows,
-            $this->entityBrandHex($entityId),
         );
     }
 
@@ -246,7 +246,6 @@ class ReportExportService
             "{$this->entitySubtitle($entityId)} - {$period}",
             $headers,
             $rows,
-            $this->entityBrandHex($entityId),
         );
     }
 
@@ -304,7 +303,6 @@ class ReportExportService
             "{$this->entitySubtitle($entityId)} - Year {$year}",
             $headers,
             $rows,
-            $this->entityBrandHex($entityId),
         );
     }
 
@@ -319,7 +317,6 @@ class ReportExportService
         string $subtitle,
         array $headers,
         array $rows,
-        string $brandHex = '#18181B',
     ): StreamedResponse|BinaryFileResponse {
         return match (strtolower($format)) {
             'xlsx' => Excel::download(
@@ -347,17 +344,6 @@ class ReportExportService
                 }
             }),
         };
-    }
-
-    private function entityBrandHex(?int $entityId): string
-    {
-        if (! $entityId || $entityId < 1) {
-            return '#18181B';
-        }
-
-        $code = Entity::query()->whereKey($entityId)->value('code');
-
-        return EntityCode::tryFrom((string) $code)?->brandHex() ?? '#18181B';
     }
 
     private function entitySubtitle(?int $entityId): string
@@ -413,21 +399,5 @@ class ReportExportService
     private function writeRow($handle, array $row): void
     {
         fputcsv($handle, array_map(fn ($value) => $this->sanitizeCsvValue($value), $row));
-    }
-
-    /**
-     * Prevent spreadsheet formula injection (CSV injection) while preserving numbers.
-     */
-    private function sanitizeCsvValue(mixed $value): mixed
-    {
-        if (! is_string($value) || $value === '') {
-            return $value;
-        }
-
-        if (preg_match('/^[=+\-@\t\r]/', $value) === 1) {
-            return "'".$value;
-        }
-
-        return $value;
     }
 }

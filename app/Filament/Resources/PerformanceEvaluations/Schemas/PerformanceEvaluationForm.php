@@ -25,7 +25,7 @@ class PerformanceEvaluationForm
                             ->required(),
                         Select::make('employee_id')
                             ->label('Ratee / Employee')
-                            ->options(fn () => Employee::withoutGlobalScopes()->get()->pluck('full_name', 'id'))
+                            ->options(fn () => Employee::query()->orderBy('last_name')->get()->pluck('full_name', 'id'))
                             ->searchable()
                             ->required(),
                         Select::make('evaluation_type')

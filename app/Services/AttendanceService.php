@@ -8,7 +8,6 @@ use App\Models\Employee;
 use App\Models\Holiday;
 use App\Models\LeaveRequest;
 use App\Models\OvertimeRequest;
-use App\Models\WorkSchedule;
 use Carbon\Carbon;
 
 class AttendanceService
@@ -27,7 +26,8 @@ class AttendanceService
         $recordDate = Carbon::parse($date)->startOfDay();
 
         // Check if day is holiday
-        $holiday = Holiday::where('holiday_date', $recordDate->toDateString())
+        $holiday = Holiday::withoutEntityScope()
+            ->where('holiday_date', $recordDate->toDateString())
             ->where(function ($q) use ($employee) {
                 $q->whereNull('entity_id')->orWhere('entity_id', $employee->entity_id);
             })->first();
@@ -46,7 +46,8 @@ class AttendanceService
         $schedOut = $schedule ? Carbon::parse($recordDate->toDateString().' '.$schedule->time_out) : Carbon::parse($recordDate->toDateString().' 17:00:00');
 
         // Overnight shift support: schedule end before start means next day.
-        if ($schedOut->lte($schedIn)) {
+        $isOvernightSchedule = $schedOut->lte($schedIn);
+        if ($isOvernightSchedule) {
             $schedOut->addDay();
         }
 
@@ -58,17 +59,27 @@ class AttendanceService
         $undertimeMinutes = 0;
         $regularHours = 0;
         $status = AttendanceStatus::Present;
+        $isHalfDayLeave = (bool) ($approvedLeave && $approvedLeave->is_half_day);
 
-        if ($approvedLeave) {
+        if ($approvedLeave && ! $isHalfDayLeave) {
             $status = AttendanceStatus::OnLeave;
         } elseif (! $timeIn && ! $timeOut) {
-            $status = $holiday ? AttendanceStatus::Holiday : AttendanceStatus::Absent;
+            $status = $approvedLeave
+                ? AttendanceStatus::OnLeave
+                : ($holiday ? AttendanceStatus::Holiday : AttendanceStatus::Absent);
         } else {
             $inTime = $timeIn ? Carbon::parse($recordDate->toDateString().' '.$timeIn) : null;
             $outTime = $timeOut ? Carbon::parse($recordDate->toDateString().' '.$timeOut) : null;
 
+            // Overnight shift support: post-midnight clock-in belongs to next calendar day.
+            if ($isOvernightSchedule && $inTime && $inTime->lt($schedIn->copy()->subHours(6))) {
+                $inTime->addDay();
+            }
+
             // Overnight shift support: time-out before time-in means next day.
             if ($inTime && $outTime && $outTime->lte($inTime)) {
+                $outTime->addDay();
+            } elseif ($isOvernightSchedule && ! $inTime && $outTime && $outTime->lt($schedIn->copy()->subHours(6))) {
                 $outTime->addDay();
             }
 
@@ -86,20 +97,27 @@ class AttendanceService
                     : AttendanceStatus::Undertime;
             }
 
-            // Regular working hours
+            // Regular working hours (skip full break deduction on short/half-day shifts <= 4h)
             if ($inTime && $outTime) {
-                $totalMinutes = max(0, $inTime->diffInMinutes($outTime) - $breakMinutes);
+                $rawMinutes = (int) abs($inTime->diffInMinutes($outTime));
+                $appliedBreak = $rawMinutes > 240 ? $breakMinutes : 0;
+                $totalMinutes = max(0, $rawMinutes - $appliedBreak);
                 $regularHours = min($standardHours, round($totalMinutes / 60, 2));
+            }
+
+            if ($isHalfDayLeave) {
+                $status = AttendanceStatus::OnLeave;
             }
         }
 
-        // Check approved overtime for that date
+        // Check approved overtime for that date (require actual clock-in/out on non-absent day)
         $otRequest = OvertimeRequest::where('employee_id', $employee->id)
             ->where('overtime_date', $recordDate->toDateString())
             ->where('status', 'approved')
             ->first();
 
-        $overtimeHours = $otRequest ? (float) $otRequest->hours_requested : 0.0;
+        $hasWorked = $timeIn && $timeOut && $status !== AttendanceStatus::Absent;
+        $overtimeHours = ($otRequest && $hasWorked) ? (float) $otRequest->hours_requested : 0.0;
 
         $attributes = [
             'entity_id' => $employee->entity_id,

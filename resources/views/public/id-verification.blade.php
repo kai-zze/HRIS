@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="robots" content="noindex, nofollow">
     <title>ID Verification{{ $issuance?->employee?->entity?->short_name ? ' — '.$issuance->employee->entity->short_name : '' }}</title>
     <style>
@@ -13,18 +13,23 @@
         body {
             margin: 0;
             min-height: 100vh;
+            min-height: 100dvh;
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
             background: #f4f4f5;
             color: #18181b;
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 24px 16px;
+            padding: max(16px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) max(20px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
+            -webkit-text-size-adjust: 100%;
+            text-size-adjust: 100%;
         }
 
         .shell {
             width: 100%;
             max-width: 440px;
+            margin: auto;
             background: #ffffff;
             border: 1px solid #e4e4e7;
             border-radius: 16px;
@@ -33,14 +38,15 @@
         }
 
         .brandbar {
-            padding: 16px 22px;
+            padding: 14px 16px;
             color: #18181b;
             background: #ffffff;
             border-bottom: 1px solid #e4e4e7;
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
-            gap: 12px;
+            gap: 8px 12px;
         }
 
         .brand-logo-wrap {
@@ -48,11 +54,17 @@
             align-items: center;
             gap: 10px;
             min-width: 0;
+            flex: 1 1 auto;
+        }
+
+        .brand-logo-wrap > div {
+            min-width: 0;
         }
 
         .brand-logo-wide {
-            height: 28px;
-            max-width: 150px;
+            height: auto;
+            max-height: 28px;
+            max-width: min(150px, 56vw);
             width: auto;
             object-fit: contain;
             display: block;
@@ -71,6 +83,7 @@
             line-height: 1.2;
             color: #18181b;
             text-transform: uppercase;
+            overflow-wrap: anywhere;
         }
 
         .brand-address {
@@ -78,6 +91,7 @@
             font-size: 10px;
             color: #71717a;
             line-height: 1.3;
+            overflow-wrap: anywhere;
         }
 
         .brand-sub {
@@ -86,11 +100,11 @@
             color: #71717a;
             letter-spacing: 0.06em;
             text-transform: uppercase;
-            white-space: nowrap;
+            flex: 0 0 auto;
         }
 
         .content {
-            padding: 22px;
+            padding: 20px 16px;
         }
 
         .status {
@@ -129,9 +143,13 @@
 
         .identity {
             display: flex;
-            gap: 16px;
+            gap: 14px;
             align-items: center;
             margin-top: 20px;
+        }
+
+        .identity > :last-child {
+            min-width: 0;
         }
 
         .photo,
@@ -156,9 +174,10 @@
         }
 
         .name {
-            font-size: 22px;
+            font-size: clamp(18px, 5.5vw, 22px);
             font-weight: 800;
             line-height: 1.15;
+            overflow-wrap: anywhere;
         }
 
         .role {
@@ -185,8 +204,10 @@
 
         .meta-row {
             display: flex;
+            flex-wrap: wrap;
             justify-content: space-between;
-            gap: 16px;
+            align-items: baseline;
+            gap: 2px 12px;
             padding: 10px 13px;
             border-bottom: 1px solid #f4f4f5;
             font-size: 12px;
@@ -205,6 +226,8 @@
             font-weight: 700;
             text-align: right;
             word-break: break-word;
+            overflow-wrap: anywhere;
+            margin-left: auto;
         }
 
         .note {
@@ -253,17 +276,44 @@
             border-top: 1px solid #f4f4f5;
             font-size: 10px;
             line-height: 1.5;
-            color: #a1a1aa;
+            color: #52525b;
             text-align: center;
         }
 
         @media (max-width: 420px) {
             .identity {
                 align-items: flex-start;
+                gap: 12px;
             }
 
-            .name {
-                font-size: 19px;
+            .photo,
+            .photo-fallback {
+                width: 76px;
+                height: 76px;
+            }
+
+            .content {
+                padding: 18px 14px;
+            }
+
+            .invalid-body {
+                padding: 22px 16px 26px;
+            }
+
+            .brand-sub {
+                font-size: 9px;
+            }
+        }
+
+        @media (max-width: 340px) {
+            .photo,
+            .photo-fallback {
+                width: 64px;
+                height: 64px;
+            }
+
+            .brandbar {
+                padding: 12px;
             }
         }
     </style>

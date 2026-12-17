@@ -3,10 +3,13 @@
 namespace App\Services;
 
 use App\Models\PayrollRun;
+use App\Services\Concerns\SanitizesCsvValues;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class BankExportService
 {
+    use SanitizesCsvValues;
+
     /**
      * Generate BDO/BPI standard batch payroll CSV stream.
      */
@@ -45,18 +48,18 @@ class BankExportService
                 ->chunkById(500, function ($items) use ($handle, $run) {
                     foreach ($items as $item) {
                         fputcsv($handle, [
-                            $this->sanitize($item->employee->entity->code ?? ''),
-                            $this->sanitize($item->employee->employee_number),
-                            $this->sanitize(sprintf(
+                            $this->sanitizeCsvValue($item->employee->entity->code ?? ''),
+                            $this->sanitizeCsvValue($item->employee->employee_number),
+                            $this->sanitizeCsvValue(sprintf(
                                 '%s, %s %s',
                                 $item->employee->last_name,
                                 $item->employee->first_name,
                                 $item->employee->suffix ?? ''
                             )),
-                            $this->sanitize($item->bank_name ?: 'BDO Unibank'),
-                            $this->sanitize($item->bank_account_number ?: 'N/A'),
+                            $this->sanitizeCsvValue($item->bank_name ?: 'BDO Unibank'),
+                            $this->sanitizeCsvValue($item->bank_account_number ?: 'N/A'),
                             number_format((float) $item->net_pay, 2, '.', ''),
-                            $this->sanitize($run->name),
+                            $this->sanitizeCsvValue($run->name),
                             $run->payout_date->format('Y-m-d'),
                         ]);
                     }
@@ -66,19 +69,5 @@ class BankExportService
         };
 
         return response()->stream($callback, 200, $headers);
-    }
-
-    /**
-     * Neutralize CSV formula injection in text fields.
-     */
-    private function sanitize(?string $value): string
-    {
-        $value = (string) $value;
-
-        if ($value !== '' && in_array($value[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
-            return "'".$value;
-        }
-
-        return $value;
     }
 }

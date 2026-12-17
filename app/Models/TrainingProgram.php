@@ -17,6 +17,11 @@ class TrainingProgram extends Model
     use LogsActivity;
     use SoftDeletes;
 
+    public function includesGlobalEntityRecords(): bool
+    {
+        return true;
+    }
+
     protected $fillable = [
         'entity_id',
         'title',

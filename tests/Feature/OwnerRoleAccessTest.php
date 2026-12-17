@@ -30,6 +30,7 @@ use Database\Seeders\UserSeeder;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class OwnerRoleAccessTest extends TestCase
@@ -212,5 +213,27 @@ class OwnerRoleAccessTest extends TestCase
         $this->get(SystemSettings::getUrl())->assertForbidden();
         $this->get(UserResource::getUrl('index'))->assertForbidden();
         $this->get(RoleResource::getUrl('index'))->assertForbidden();
+    }
+
+    public function test_unlinked_owner_cannot_access_employee_portal_and_can_use_own_profile_avatar(): void
+    {
+        $this->seed([
+            EntitySeeder::class,
+            RolePermissionSeeder::class,
+            UserSeeder::class,
+        ]);
+
+        $owner = User::query()->where('email', 'owner@km100group.ph')->firstOrFail();
+        $this->actingAs($owner);
+
+        $this->assertFalse($owner->canAccessPanel(Filament::getPanel('portal')));
+        $this->get('/portal')->assertForbidden();
+        $this->get('/admin/profile')->assertOk()->assertSee('Profile Picture');
+
+        Storage::fake('public');
+        Storage::disk('public')->put('user-avatars/owner.png', 'fake-image');
+        $owner->update(['avatar_path' => 'user-avatars/owner.png']);
+
+        $this->assertStringContainsString('storage/user-avatars/owner.png', (string) $owner->fresh()->getFilamentAvatarUrl());
     }
 }

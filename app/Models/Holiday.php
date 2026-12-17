@@ -10,6 +10,11 @@ class Holiday extends Model
 {
     use BelongsToEntity;
 
+    public function includesGlobalEntityRecords(): bool
+    {
+        return true;
+    }
+
     protected $fillable = [
         'entity_id',
         'name',

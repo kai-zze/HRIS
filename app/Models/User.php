@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Storage;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 use Spatie\Permission\Traits\HasRoles;
@@ -36,6 +37,7 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
         'entity_id',
         'name',
         'email',
+        'avatar_path',
         'password',
         'is_active',
         'last_login_at',
@@ -87,6 +89,7 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
             ?? Employee::withoutGlobalScopes()
                 ->with(['entity', 'department', 'position'])
                 ->where('email', $this->email)
+                ->when($this->entity_id !== null, fn ($query) => $query->where('entity_id', $this->entity_id))
                 ->first();
 
         $this->resolvedEmployeeProfile = $profile;
@@ -97,6 +100,10 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
 
     public function getFilamentAvatarUrl(): ?string
     {
+        if (filled($this->avatar_path) && Storage::disk('public')->exists($this->avatar_path)) {
+            return asset('storage/'.$this->avatar_path);
+        }
+
         $employee = $this->employeeProfile();
 
         if (! $employee) {
@@ -119,6 +126,14 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
                 RoleName::HrAdmin->value,
                 RoleName::AttendanceKiosk->value,
             ]);
+        }
+
+        if ($panel->getId() === 'portal') {
+            if ($this->hasRole(RoleName::Employee->value)) {
+                return true;
+            }
+
+            return $this->employeeProfile() !== null;
         }
 
         return true;
@@ -144,5 +159,11 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
         }
 
         return $this->hasRole(RoleName::HrAdmin->value) && $this->entity_id === null;
+    }
+
+    public function canAccessEntity(?int $entityId): bool
+    {
+        return $this->hasGroupWideAccess()
+            || ($entityId !== null && $this->entity_id === $entityId);
     }
 }

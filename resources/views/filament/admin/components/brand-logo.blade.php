@@ -13,7 +13,7 @@
     $logoHeight = $isWideLogo ? 40 : 38;
 @endphp
 
-<div class="flex min-w-0 max-w-full items-center gap-2.5 overflow-hidden" style="display: flex; align-items: center; gap: 0.625rem; height: 56px; min-height: 56px; background: transparent !important;">
+<div class="flex min-w-0 max-w-full items-center gap-2.5 overflow-hidden" style="height: 56px; min-height: 56px; background: transparent !important;">
     @if ($activeEntity && $logoUrl)
         <img
             src="{{ $logoUrl }}"

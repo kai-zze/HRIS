@@ -46,6 +46,7 @@ class PayrollComputationService
                 ->get();
 
             $dtrsByEmployee = DailyTimeRecord::withoutGlobalScopes()
+                ->with('leaveRequest.leaveType')
                 ->whereIn('employee_id', $employees->pluck('id'))
                 ->whereBetween('record_date', [$run->cutoff_start, $run->cutoff_end])
                 ->get()
@@ -97,13 +98,7 @@ class PayrollComputationService
 
         $amortizeLoans = $this->shouldAmortizeLoans($run);
 
-        $item = $this->computeFromContext($run, $employee, $dtrs, $amortizeLoans);
-
-        if ($amortizeLoans) {
-            $run->update(['loans_amortized' => true]);
-        }
-
-        return $item;
+        return $this->computeFromContext($run, $employee, $dtrs, $amortizeLoans);
     }
 
     private function shouldAmortizeLoans(PayrollRun $run): bool
@@ -137,8 +132,18 @@ class PayrollComputationService
         $dailyRate = (float) ($structure->daily_rate ?: round(($basicSalary * 12) / $this->workDaysPerYear(), 2));
         $hourlyRate = (float) ($structure->hourly_rate ?: round($dailyRate / 8, 2));
 
-        // Semi-monthly basic pay
-        $basicPayEarned = round($basicSalary / 2, 2);
+        $payFrequency = match ($structure->pay_frequency) {
+            'monthly', 'weekly', 'semi-monthly' => $structure->pay_frequency,
+            default => 'semi-monthly',
+        };
+        $periodDivisor = match ($payFrequency) {
+            'monthly' => 1,
+            'weekly' => 4,
+            default => 2,
+        };
+
+        // Basic pay earned for this pay frequency
+        $basicPayEarned = round($basicSalary / $periodDivisor, 2);
 
         // 1. DTR punches & computations between cutoff_start and cutoff_end
         $absentDays = 0.00;
@@ -188,7 +193,11 @@ class PayrollComputationService
 
         foreach ($employee->salaryAllowances->where('is_active', true) as $allowance) {
             $amount = (float) $allowance->amount;
-            if ($allowance->frequency === 'monthly') {
+            if ($allowance->frequency === 'monthly' && $periodDivisor > 1) {
+                $amount = round($amount / $periodDivisor, 2);
+            } elseif ($allowance->frequency === 'semi-monthly' && $payFrequency === 'monthly') {
+                $amount = round($amount * 2, 2);
+            } elseif ($allowance->frequency === 'semi-monthly' && $payFrequency === 'weekly') {
                 $amount = round($amount / 2, 2);
             }
 
@@ -217,20 +226,20 @@ class PayrollComputationService
             2
         );
 
-        // 4. Statutory deductions (split 50% for semi-monthly cutoff)
+        // 4. Statutory deductions (split by pay frequency)
         $statutory = $this->calculateStatutoryContributions($basicSalary);
 
-        $sssEe = round($statutory['sss_ee'] / 2, 2);
-        $sssEr = round($statutory['sss_er'] / 2, 2);
-        $sssEc = round($statutory['sss_ec'] / 2, 2);
-        $sssWispEe = round($statutory['sss_wisp_ee'] / 2, 2);
-        $sssWispEr = round($statutory['sss_wisp_er'] / 2, 2);
+        $sssEe = round($statutory['sss_ee'] / $periodDivisor, 2);
+        $sssEr = round($statutory['sss_er'] / $periodDivisor, 2);
+        $sssEc = round($statutory['sss_ec'] / $periodDivisor, 2);
+        $sssWispEe = round($statutory['sss_wisp_ee'] / $periodDivisor, 2);
+        $sssWispEr = round($statutory['sss_wisp_er'] / $periodDivisor, 2);
 
-        $philhealthEe = round($statutory['philhealth_ee'] / 2, 2);
-        $philhealthEr = round($statutory['philhealth_er'] / 2, 2);
+        $philhealthEe = round($statutory['philhealth_ee'] / $periodDivisor, 2);
+        $philhealthEr = round($statutory['philhealth_er'] / $periodDivisor, 2);
 
-        $pagibigEe = round($statutory['pagibig_ee'] / 2, 2);
-        $pagibigEr = round($statutory['pagibig_er'] / 2, 2);
+        $pagibigEe = round($statutory['pagibig_ee'] / $periodDivisor, 2);
+        $pagibigEr = round($statutory['pagibig_er'] / $periodDivisor, 2);
 
         $totalStatutoryEe = $sssEe + $sssWispEe + $philhealthEe + $pagibigEe;
 
@@ -240,7 +249,7 @@ class PayrollComputationService
 
         if (! $structure->is_minimum_wage_earner) {
             $taxableIncome = max(0.00, $grossPay - $nonTaxableAllowances - $totalStatutoryEe);
-            $withholdingTax = $this->calculateWithholdingTax($taxableIncome, 'semi-monthly');
+            $withholdingTax = $this->calculateWithholdingTax($taxableIncome, $payFrequency);
         }
 
         // 6. Loans & other deductions
@@ -271,7 +280,11 @@ class PayrollComputationService
         $deductionsBreakdown = [];
         foreach ($employee->salaryDeductions->where('is_active', true) as $ded) {
             $amt = (float) $ded->amount;
-            if ($ded->frequency === 'monthly') {
+            if ($ded->frequency === 'monthly' && $periodDivisor > 1) {
+                $amt = round($amt / $periodDivisor, 2);
+            } elseif ($ded->frequency === 'semi-monthly' && $payFrequency === 'monthly') {
+                $amt = round($amt * 2, 2);
+            } elseif ($ded->frequency === 'semi-monthly' && $payFrequency === 'weekly') {
                 $amt = round($amt / 2, 2);
             }
             $otherDeductions += $amt;

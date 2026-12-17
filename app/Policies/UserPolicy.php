@@ -17,7 +17,7 @@ class UserPolicy
             return true;
         }
 
-        return $user->can('users.view') && $user->entity_id === $model->entity_id;
+        return $user->can('users.view') && $user->canAccessEntity($model->entity_id);
     }
 
     public function create(User $user): bool
@@ -32,7 +32,7 @@ class UserPolicy
         }
 
         return $user->can('users.update')
-            && $user->entity_id === $model->entity_id
+            && $user->canAccessEntity($model->entity_id)
             && ! $model->isSuperAdmin();
     }
 
@@ -47,7 +47,7 @@ class UserPolicy
         }
 
         return $user->can('users.delete')
-            && $user->entity_id === $model->entity_id
+            && $user->canAccessEntity($model->entity_id)
             && ! $model->isSuperAdmin();
     }
 

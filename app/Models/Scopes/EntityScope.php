@@ -24,9 +24,23 @@ class EntityScope implements Scope
         }
 
         $column = $model->qualifyColumn('entity_id');
+        $includeGlobal = method_exists($model, 'includesGlobalEntityRecords')
+            && $model->includesGlobalEntityRecords();
+
+        $applyScope = static function (Builder $query, int $entityId) use ($column, $includeGlobal): void {
+            if ($includeGlobal) {
+                $query->where(function (Builder $q) use ($column, $entityId): void {
+                    $q->where($column, $entityId)->orWhereNull($column);
+                });
+
+                return;
+            }
+
+            $query->where($column, $entityId);
+        };
 
         if (! $user->hasGroupWideAccess()) {
-            $builder->where($column, $user->entity_id ?? -1);
+            $applyScope($builder, $user->entity_id ?? -1);
 
             return;
         }
@@ -34,7 +48,7 @@ class EntityScope implements Scope
         $activeEntityId = app(EntityContextService::class)->activeEntityId();
 
         if ($activeEntityId !== null && $activeEntityId > 0) {
-            $builder->where($column, $activeEntityId);
+            $applyScope($builder, $activeEntityId);
         }
     }
 }

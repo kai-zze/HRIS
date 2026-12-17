@@ -1,17 +1,17 @@
 <x-filament-widgets::widget>
-    <div class="rounded-xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-[var(--km-border)] dark:bg-[var(--km-surface)]">
-        <div class="flex items-center justify-between border-b border-zinc-100 pb-3 dark:border-[var(--km-border)]">
-            <div class="flex items-center gap-2">
-                <x-heroicon-o-megaphone class="h-5 w-5 text-zinc-600" />
-                <h3 class="font-bold text-sm text-zinc-900 dark:text-white">Bulletins & Notices</h3>
+    <div class="rounded-xl border border-zinc-200 bg-white p-4 shadow-sm sm:p-5 dark:border-[var(--km-border)] dark:bg-[var(--km-surface)]">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-100 pb-3 dark:border-[var(--km-border)]">
+            <div class="flex min-w-0 items-center gap-2">
+                <x-heroicon-o-megaphone class="h-5 w-5 shrink-0 text-zinc-600" />
+                <h3 class="font-bold text-sm text-zinc-900 dark:text-white">Bulletins &amp; Notices</h3>
             </div>
-            <a href="{{ url('/portal/company-announcements') }}" wire:navigate class="text-xs font-semibold text-zinc-700 hover:text-zinc-900 dark:text-zinc-400">
+            <a href="{{ url('/portal/company-announcements') }}" wire:navigate class="km-touch-target -my-1 inline-flex items-center px-2 text-xs font-semibold text-zinc-700 hover:text-zinc-900 dark:text-zinc-400">
                 View All &rarr;
             </a>
         </div>
 
         @if ($this->announcements->isEmpty())
-            <div class="py-6 text-center text-xs text-zinc-400">
+            <div class="py-6 text-center text-xs text-zinc-600 dark:text-zinc-400">
                 No active announcements for your company.
             </div>
         @else
@@ -27,7 +27,7 @@
                             <span class="rounded bg-zinc-100 px-1.5 py-0.5 text-[10px] font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
                                 {{ $notice->category }}
                             </span>
-                            <span class="text-[11px] text-zinc-400">
+                            <span class="text-[11px] text-zinc-600 dark:text-zinc-400">
                                 {{ $notice->published_at?->format('M d') }}
                             </span>
                         </div>

@@ -158,7 +158,7 @@
         @scan-processed.window="playTone($event.detail?.type || 'success'); focusInput();"
     >
         {{-- Kiosk Toolbar: Live Clock + Sound + Kiosk/Fullscreen Controls --}}
-        <div class="flex flex-col gap-3 rounded-xl border border-zinc-200 bg-white px-5 py-4 sm:flex-row sm:items-center sm:justify-between dark:border-zinc-800 dark:bg-zinc-900">
+        <div class="flex flex-col gap-3 rounded-xl border border-zinc-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-4 dark:border-zinc-800 dark:bg-zinc-900">
             <div>
                 <p class="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400" x-text="dateLabel || '{{ now()->format('l, M d, Y') }}'"></p>
                 <p class="mt-0.5 font-mono text-2xl font-bold tabular-nums text-zinc-900 sm:text-3xl dark:text-white" x-text="clock || '{{ now()->format('h:i:s A') }}'"></p>
@@ -168,7 +168,7 @@
                 <button
                     type="button"
                     wire:click="toggleSound"
-                    class="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+                    class="km-touch-target inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
                 >
                     <x-filament::icon
                         :icon="$soundEnabled ? 'heroicon-o-speaker-wave' : 'heroicon-o-speaker-x-mark'"
@@ -181,7 +181,7 @@
                     <button
                         type="button"
                         wire:click="toggleKioskMode"
-                        class="inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition {{ $kioskMode ? 'border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900' : 'border-zinc-200 bg-zinc-50 text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700' }}"
+                        class="km-touch-target inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition {{ $kioskMode ? 'border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900' : 'border-zinc-200 bg-zinc-50 text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700' }}"
                     >
                         <x-filament::icon icon="heroicon-o-computer-desktop" class="h-4 w-4" />
                         <span>{{ $kioskMode ? 'Exit Kiosk' : 'Kiosk Mode' }}</span>
@@ -191,7 +191,7 @@
                 <button
                     type="button"
                     @click="toggleFullscreen()"
-                    class="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+                    class="km-touch-target inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
                 >
                     <x-filament::icon icon="heroicon-o-arrows-pointing-out" class="h-4 w-4" />
                     <span x-text="isFullscreen ? 'Exit Full Screen' : 'Full Screen'"></span>
@@ -203,29 +203,29 @@
         @php
             $summary = $this->todaySummary;
         @endphp
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div class="rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
-                <p class="text-xs font-medium uppercase tracking-wider text-zinc-500">Timed In ({{ $this->selectedDateLabel }})</p>
-                <p class="mt-1 text-2xl font-bold tabular-nums text-zinc-900 dark:text-white">{{ $summary['total_in'] }}</p>
+        <div class="grid grid-cols-3 gap-2 sm:gap-4">
+            <div class="min-w-0 rounded-xl border border-zinc-200 bg-white p-3 sm:p-4 dark:border-zinc-800 dark:bg-zinc-900">
+                <p class="text-[10px] leading-snug font-medium uppercase tracking-wider text-zinc-500 sm:text-xs">Timed In ({{ $this->selectedDateLabel }})</p>
+                <p class="mt-1 text-xl font-bold tabular-nums text-zinc-900 sm:text-2xl dark:text-white">{{ $summary['total_in'] }}</p>
             </div>
-            <div class="rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
-                <p class="text-xs font-medium uppercase tracking-wider text-zinc-500">Late Arrivals</p>
-                <p class="mt-1 text-2xl font-bold tabular-nums text-amber-600 dark:text-amber-400">{{ $summary['late'] }}</p>
+            <div class="min-w-0 rounded-xl border border-zinc-200 bg-white p-3 sm:p-4 dark:border-zinc-800 dark:bg-zinc-900">
+                <p class="text-[10px] leading-snug font-medium uppercase tracking-wider text-zinc-500 sm:text-xs">Late Arrivals</p>
+                <p class="mt-1 text-xl font-bold tabular-nums text-amber-600 sm:text-2xl dark:text-amber-400">{{ $summary['late'] }}</p>
             </div>
-            <div class="rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
-                <p class="text-xs font-medium uppercase tracking-wider text-zinc-500">Timed Out</p>
-                <p class="mt-1 text-2xl font-bold tabular-nums text-emerald-600 dark:text-emerald-400">{{ $summary['timed_out'] }}</p>
+            <div class="min-w-0 rounded-xl border border-zinc-200 bg-white p-3 sm:p-4 dark:border-zinc-800 dark:bg-zinc-900">
+                <p class="text-[10px] leading-snug font-medium uppercase tracking-wider text-zinc-500 sm:text-xs">Timed Out</p>
+                <p class="mt-1 text-xl font-bold tabular-nums text-emerald-600 sm:text-2xl dark:text-emerald-400">{{ $summary['timed_out'] }}</p>
             </div>
         </div>
 
         {{-- USB HID & Manual QR Scanner Station --}}
-        <div class="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
+        <div class="rounded-xl border border-zinc-200 bg-white p-4 sm:p-6 dark:border-zinc-800 dark:bg-zinc-900">
             <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                <div class="flex items-center gap-3">
-                    <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900">
+                <div class="flex items-start gap-3 sm:items-center">
+                    <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900">
                         <x-heroicon-o-qr-code class="h-6 w-6" />
                     </div>
-                    <div>
+                    <div class="min-w-0">
                         <h2 class="{{ $kioskMode ? 'text-xl font-bold' : 'text-base font-bold' }} text-zinc-900 dark:text-white">
                             QR Attendance Scanner Station
                         </h2>
@@ -248,7 +248,7 @@
                     placeholder="Scan QR badge or type Employee ID (e.g. STC-2026-0001)..."
                     autocomplete="off"
                     autofocus
-                    class="w-full flex-1 rounded-lg border border-zinc-300 bg-zinc-50 px-4 {{ $kioskMode ? 'py-4 text-base' : 'py-3 text-sm' }} font-mono text-zinc-900 placeholder-zinc-400 focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                    class="w-full min-w-0 flex-1 rounded-lg border border-zinc-300 bg-zinc-50 px-4 {{ $kioskMode ? 'py-4 text-base' : 'py-3 text-sm' }} font-mono text-zinc-900 placeholder-zinc-500 focus:border-zinc-900 focus:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:focus-visible:outline-zinc-100"
                 />
                 <button
                     type="submit"
@@ -336,7 +336,7 @@
                 <button
                     type="button"
                     @click="showLogInKiosk = !showLogInKiosk"
-                    class="text-xs font-semibold text-zinc-600 underline-offset-4 hover:underline dark:text-zinc-400"
+                    class="km-touch-target px-2 text-xs font-semibold text-zinc-600 underline-offset-4 hover:underline dark:text-zinc-400"
                     x-text="showLogInKiosk ? 'Hide today\'s attendance log' : 'Show today\'s attendance log ({{ count($this->todayScans) }})'"
                 ></button>
             </div>
@@ -353,7 +353,7 @@
             @if ($kioskMode) x-show="showLogInKiosk" x-cloak @endif
             class="rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900"
         >
-            <div class="flex flex-col gap-4 border-b border-zinc-200 px-5 py-4 lg:flex-row lg:items-center lg:justify-between dark:border-zinc-800">
+            <div class="flex flex-col gap-4 border-b border-zinc-200 p-4 lg:flex-row lg:items-center lg:justify-between sm:px-5 sm:py-4 dark:border-zinc-800">
                 <div>
                     <h3 class="text-sm font-bold text-zinc-900 dark:text-white">Attendance Log</h3>
                     <p class="text-xs text-zinc-500 dark:text-zinc-400">{{ $this->selectedDateLabel }}</p>
@@ -364,8 +364,9 @@
                     <input
                         type="text"
                         wire:model.live.debounce.300ms="search"
+                        aria-label="Search employee name or ID"
                         placeholder="Search name or ID..."
-                        class="w-44 rounded-lg border border-zinc-300 bg-zinc-50 px-3 py-1.5 text-xs text-zinc-900 placeholder-zinc-400 focus:border-zinc-900 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                        class="w-full min-w-0 rounded-lg border border-zinc-300 bg-zinc-50 px-3 py-1.5 text-xs text-zinc-900 placeholder-zinc-500 focus:border-zinc-900 focus:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 sm:w-44 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:focus-visible:outline-zinc-100"
                     />
 
                     {{-- Quick Day Presets --}}
@@ -373,14 +374,14 @@
                         <button
                             type="button"
                             wire:click="goToToday"
-                            class="rounded-md px-2.5 py-1 text-xs font-semibold transition {{ $isToday ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900' : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-300' }}"
+                            class="km-touch-target rounded-md px-2.5 py-1 text-xs font-semibold transition {{ $isToday ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900' : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-300' }}"
                         >
                             Today
                         </button>
                         <button
                             type="button"
                             wire:click="goToYesterday"
-                            class="rounded-md px-2.5 py-1 text-xs font-semibold transition {{ $isYesterday ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900' : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-300' }}"
+                            class="km-touch-target rounded-md px-2.5 py-1 text-xs font-semibold transition {{ $isYesterday ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900' : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-300' }}"
                         >
                             Yesterday
                         </button>
@@ -392,7 +393,8 @@
                             type="button"
                             wire:click="previousDay"
                             title="Previous Day"
-                            class="border-r border-zinc-200 px-2.5 py-1.5 text-xs font-bold text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-700"
+                            aria-label="Previous day"
+                            class="km-focus-ring km-touch-target border-r border-zinc-200 px-2.5 py-1.5 text-xs font-bold text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-700"
                         >
                             ‹
                         </button>
@@ -400,15 +402,17 @@
                             id="attendance-date-filter"
                             type="date"
                             wire:model.live="selectedDate"
+                            aria-label="Filter attendance date"
                             max="{{ $todayStr }}"
-                            class="border-0 bg-transparent px-2.5 py-1 text-xs font-semibold text-zinc-900 focus:outline-none dark:text-white"
+                            class="km-focus-ring min-w-0 border-0 bg-transparent px-2.5 py-1 text-xs font-semibold text-zinc-900 dark:text-white"
                         />
                         <button
                             type="button"
                             wire:click="nextDay"
                             title="Next Day"
+                            aria-label="Next day"
                             @disabled($isToday)
-                            class="border-l border-zinc-200 px-2.5 py-1.5 text-xs font-bold text-zinc-700 transition hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-700"
+                            class="km-focus-ring km-touch-target border-l border-zinc-200 px-2.5 py-1.5 text-xs font-bold text-zinc-700 transition hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-700"
                         >
                             ›
                         </button>
@@ -416,7 +420,7 @@
                 </div>
             </div>
 
-            <div class="overflow-x-auto">
+            <div class="km-table-scroll km-table-scroll--wide">
                 <table class="w-full text-left text-sm">
                     <thead class="border-b border-zinc-200 bg-zinc-50 text-xs uppercase text-zinc-500 dark:border-zinc-800 dark:bg-zinc-800/60">
                         <tr>

@@ -1,12 +1,12 @@
 <x-filament-panels::page>
     <div class="space-y-6">
-        <div class="rounded-xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+        <div class="rounded-xl border border-zinc-200 bg-white p-4 shadow-sm sm:p-6 dark:border-zinc-800 dark:bg-zinc-900">
             <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                <div class="flex items-center gap-4">
-                    <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
+                <div class="flex min-w-0 items-start gap-3 sm:items-center sm:gap-4">
+                    <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
                         <x-heroicon-o-identification class="h-6 w-6" />
                     </div>
-                    <div>
+                    <div class="min-w-0">
                         <h2 class="text-lg font-bold text-zinc-900 dark:text-white">My Digital ID</h2>
                         <p class="text-xs text-zinc-500 dark:text-zinc-400">
                             Your official company-issued identification card, QR verification code, and emergency information.
@@ -20,7 +20,7 @@
                             href="{{ route('public.id.verify', ['token' => $issuance->verification_token]) }}"
                             target="_blank"
                             rel="noopener"
-                            class="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
+                            class="km-touch-target inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
                         >
                             <x-heroicon-o-arrow-top-right-on-square class="h-4 w-4" />
                             Open verification page
@@ -31,7 +31,7 @@
                             x-on:click="if (downloading) return; downloading = true; $wire.download().finally(() => { downloading = false; })"
                             x-bind:disabled="downloading"
                             x-bind:aria-busy="downloading"
-                            class="inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 px-3 py-2 text-xs font-semibold text-white transition hover:bg-zinc-700 active:scale-[0.98] disabled:cursor-wait disabled:opacity-60 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
+                            class="km-touch-target inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 px-3 py-2 text-xs font-semibold text-white transition hover:bg-zinc-700 active:scale-[0.98] disabled:cursor-wait disabled:opacity-60 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
                         >
                             <span x-show="! downloading" class="inline-flex items-center gap-1.5">
                                 <x-heroicon-o-document-arrow-down class="h-4 w-4" />
@@ -81,7 +81,7 @@
                     <div style="margin-bottom: 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #71717a;">
                         Front
                     </div>
-                    <div style="width: 100%; height: 476px; overflow: hidden; border: 1px solid #e4e4e7; border-radius: 16px; background: #ffffff; color-scheme: only light; padding: 16px 14px 14px; box-shadow: 0 18px 40px rgba(24, 24, 27, 0.12); display: flex; flex-direction: column; justify-content: space-between;">
+                    <div style="width: 100%; min-height: 476px; overflow: hidden; border: 1px solid #e4e4e7; border-radius: 16px; background: #ffffff; color-scheme: only light; padding: 16px 14px 14px; box-shadow: 0 18px 40px rgba(24, 24, 27, 0.12); display: flex; flex-direction: column; justify-content: space-between;">
                         <div>
                             @if ($isWideLogo && $employee->entity?->logo_url)
                             <div style="display: flex; flex-direction: column; align-items: center; text-align: center;">
@@ -159,7 +159,7 @@
                     <div style="margin-bottom: 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #71717a;">
                         Back
                     </div>
-                    <div style="width: 100%; height: 476px; overflow: hidden; border: 1px solid #e4e4e7; border-radius: 16px; background: #ffffff; color-scheme: only light; padding: 16px 14px 14px; box-shadow: 0 18px 40px rgba(24, 24, 27, 0.12); display: flex; flex-direction: column; justify-content: space-between;">
+                    <div style="width: 100%; min-height: 476px; overflow: hidden; border: 1px solid #e4e4e7; border-radius: 16px; background: #ffffff; color-scheme: only light; padding: 16px 14px 14px; box-shadow: 0 18px 40px rgba(24, 24, 27, 0.12); display: flex; flex-direction: column; justify-content: space-between;">
                         <div>
                             @if ($isWideLogo && $employee->entity?->logo_url)
                                 <div style="display: flex; flex-direction: column; align-items: center; text-align: center;">

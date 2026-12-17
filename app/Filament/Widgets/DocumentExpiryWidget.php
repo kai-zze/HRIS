@@ -25,10 +25,9 @@ class DocumentExpiryWidget extends TableWidget
         $activeEntityId = app(EntityContextService::class)->activeEntityId();
         $cacheKey = 'hris.widget.document_expiry.'.($activeEntityId ?? 'all');
 
-        /** @var array<int, array{employee: array, document_type: string, title: string, expiry_date: string, days_remaining: int}> $cachedData */
-        $cachedData = Cache::remember($cacheKey, 120, function () use ($activeEntityId): array {
+        /** @var array<int, int> $cachedIds */
+        $cachedIds = Cache::remember($cacheKey, 120, function () use ($activeEntityId): array {
             $query = EmployeeDocument::query()
-                ->with(['employee.entity', 'employee.department'])
                 ->whereNotNull('expiry_date')
                 ->where('expiry_date', '<=', now()->addDays(60)->toDateString())
                 ->orderBy('expiry_date', 'asc');
@@ -37,13 +36,13 @@ class DocumentExpiryWidget extends TableWidget
                 $query->whereHas('employee', fn (Builder $q) => $q->where('entity_id', $activeEntityId));
             }
 
-            return $query->limit(5)->get()->toArray();
+            return $query->limit(5)->pluck('id')->all();
         });
 
         return $table
             ->heading('Expiring Employee Documents & Certifications (Next 60 Days)')
             ->description('Monitors upcoming expiration for contracts, NBI clearances, medical certificates, and TESDA credentials.')
-            ->query(fn (): Builder => EmployeeDocument::query()->whereKey(array_column($cachedData, 'id'))->with(['employee.entity', 'employee.department'])->orderBy('expiry_date', 'asc'))
+            ->query(fn (): Builder => EmployeeDocument::query()->whereKey($cachedIds)->with(['employee.entity', 'employee.department'])->orderBy('expiry_date', 'asc'))
             ->columns([
                 TextColumn::make('employee.employee_number')
                     ->label('ID')

@@ -2,9 +2,7 @@
 
 namespace App\Filament\Actions;
 
-use App\Enums\RoleName;
 use App\Models\Employee;
-use App\Models\User;
 use Filament\Actions\Action;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
@@ -19,8 +17,7 @@ class CreatePortalAccountAction
             ->icon('heroicon-o-user-plus')
             ->color('gray')
             ->visible(fn (Employee $record): bool => $record->user_id === null
-                && Auth::user() instanceof User
-                && (Auth::user()->isSuperAdmin() || Auth::user()->hasRole(RoleName::HrAdmin->value)))
+                && (Auth::user()?->can('update', $record) ?? false))
             ->schema([
                 TextInput::make('email')
                     ->label('Login Email')

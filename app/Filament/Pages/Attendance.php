@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Enums\EmploymentStatus;
+use App\Enums\EntityCode;
 use App\Enums\RoleName;
 use App\Models\DailyTimeRecord;
 use App\Models\Employee;
@@ -203,7 +204,7 @@ class Attendance extends Page
             return null;
         }
 
-        return $user->isSuperAdmin()
+        return $user->hasGroupWideAccess()
             ? app(EntityContextService::class)->activeEntityId()
             : ($user->entity_id ?? -1);
     }
@@ -318,8 +319,8 @@ class Attendance extends Page
             ->whereDate('record_date', $this->resolvedSelectedDate());
 
         $user = Auth::user();
-        if ($user instanceof User && ! $user->isSuperAdmin() && $user->entity_id !== null) {
-            $query->where('entity_id', $user->entity_id);
+        if ($user instanceof User && ! $user->hasGroupWideAccess()) {
+            $query->where('entity_id', $user->entity_id ?? -1);
         } else {
             $activeEntityId = app(EntityContextService::class)->activeEntityId();
             if ($activeEntityId && $activeEntityId > 0) {
@@ -343,7 +344,9 @@ class Attendance extends Page
 
     private function clearWidgetCache(): void
     {
-        foreach (['all', 'STC', 'KNOAH', 'REDGOOSE', 'PETC'] as $key) {
+        $keys = ['all', ...array_map(fn (EntityCode $code): string => $code->value, EntityCode::cases())];
+
+        foreach ($keys as $key) {
             Cache::forget("hris.widget.attendance_chart.{$key}");
         }
     }

@@ -4,9 +4,9 @@
             $avatarUrl = app(\App\Services\EmployeeIdCardService::class)->photoUrl($employee);
         @endphp
         {{-- Profile Header Card --}}
-        <div class="rounded-xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-[var(--km-border)] dark:bg-[var(--km-surface)]">
-            <div class="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
-                <div class="flex items-center gap-4">
+        <div class="rounded-xl border border-zinc-200 bg-white p-4 shadow-sm sm:p-6 dark:border-[var(--km-border)] dark:bg-[var(--km-surface)]">
+            <div class="flex flex-col items-start justify-between gap-4 sm:gap-6 md:flex-row md:items-center">
+                <div class="flex min-w-0 items-start gap-3 sm:items-center sm:gap-4">
                     @if ($avatarUrl)
                         <img
                             src="{{ $avatarUrl }}"
@@ -18,9 +18,9 @@
                             {{ substr($employee->first_name, 0, 1) }}{{ substr($employee->last_name, 0, 1) }}
                         </div>
                     @endif
-                    <div>
+                    <div class="min-w-0">
                         <div class="flex flex-wrap items-center gap-2">
-                            <h2 class="font-bold text-xl text-zinc-900 tracking-tight dark:text-white">
+                            <h2 class="font-bold text-lg text-zinc-900 tracking-tight sm:text-xl dark:text-white">
                                 {{ $employee->first_name }} {{ $employee->middle_name ? $employee->middle_name . ' ' : '' }}{{ $employee->last_name }} {{ $employee->suffix }}
                             </h2>
                             <span class="inline-flex items-center rounded-md border border-zinc-200 bg-zinc-100 px-2 py-0.5 font-mono font-medium text-xs text-zinc-700 dark:border-[var(--km-border)] dark:bg-zinc-800/80 dark:text-zinc-200">
@@ -65,9 +65,9 @@
         </form>
 
         {{-- Statutory & Government Identifiers (Masked - RA 10173 Compliant) --}}
-        <div class="rounded-xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-[var(--km-border)] dark:bg-[var(--km-surface)]">
-            <div class="flex items-center justify-between border-b border-zinc-100 pb-3 dark:border-zinc-800">
-                <div>
+        <div class="rounded-xl border border-zinc-200 bg-white p-4 shadow-sm sm:p-6 dark:border-[var(--km-border)] dark:bg-[var(--km-surface)]">
+            <div class="flex flex-wrap items-start justify-between gap-2 border-b border-zinc-100 pb-3 dark:border-zinc-800">
+                <div class="min-w-0">
                     <h3 class="font-semibold text-base text-zinc-900 dark:text-white">Government Statutory Records (RA 10173 Protected)</h3>
                     <p class="text-xs text-zinc-500 dark:text-zinc-400">Values are encrypted at rest and masked for privacy compliance. Contact HR for revisions.</p>
                 </div>
@@ -109,9 +109,9 @@
         </div>
 
         {{-- My 201 File Documents --}}
-        <div class="rounded-xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-[var(--km-border)] dark:bg-[var(--km-surface)]">
-            <div class="flex items-center justify-between border-b border-zinc-100 pb-3 dark:border-zinc-800">
-                <div>
+        <div class="rounded-xl border border-zinc-200 bg-white p-4 shadow-sm sm:p-6 dark:border-[var(--km-border)] dark:bg-[var(--km-surface)]">
+            <div class="flex flex-wrap items-start justify-between gap-2 border-b border-zinc-100 pb-3 dark:border-zinc-800">
+                <div class="min-w-0">
                     <h3 class="font-semibold text-base text-zinc-900 dark:text-white">My 201 File Documents</h3>
                     <p class="text-xs text-zinc-500 dark:text-zinc-400">Official employment credentials, certificates, and submitted requirements.</p>
                 </div>
@@ -160,7 +160,7 @@
                                         data-km-doc-download="{{ route('employee.document.view', ['document' => $doc, 'download' => 1]) }}"
                                         data-km-doc-title="{{ $doc->title }}"
                                         data-km-doc-pdf="{{ $isPdf ? '1' : '0' }}"
-                                        class="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50 dark:border-[var(--km-border)] dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+                                        class="km-touch-target inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50 dark:border-[var(--km-border)] dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
                                     >
                                         <x-heroicon-o-eye class="h-3.5 w-3.5" />
                                         View
@@ -168,7 +168,7 @@
                                     <a
                                         href="{{ route('employee.document.view', ['document' => $doc, 'download' => 1]) }}"
                                         aria-label="Download {{ $doc->title }}"
-                                        class="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50 dark:border-[var(--km-border)] dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+                                        class="km-touch-target inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50 dark:border-[var(--km-border)] dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
                                     >
                                         <x-heroicon-o-arrow-down-tray class="h-3.5 w-3.5" />
                                         Download

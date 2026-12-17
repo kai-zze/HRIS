@@ -21,11 +21,7 @@ class DepartmentPolicy
 
     public function view(User $user, Department $department): bool
     {
-        if ($user->hasRole(RoleName::SuperAdmin->value)) {
-            return true;
-        }
-
-        return $user->entity_id === $department->entity_id;
+        return $user->canAccessEntity($department->entity_id);
     }
 
     public function create(User $user): bool
@@ -43,7 +39,7 @@ class DepartmentPolicy
         }
 
         if ($user->hasRole(RoleName::HrAdmin->value)) {
-            return $user->entity_id === $department->entity_id;
+            return $user->canAccessEntity($department->entity_id);
         }
 
         return false;
@@ -56,7 +52,7 @@ class DepartmentPolicy
         }
 
         if ($user->hasRole(RoleName::HrAdmin->value)) {
-            return $user->entity_id === $department->entity_id;
+            return $user->canAccessEntity($department->entity_id);
         }
 
         return false;

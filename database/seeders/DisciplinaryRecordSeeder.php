@@ -1,0 +1,333 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\DisciplinaryRecord;
+use App\Models\Employee;
+use Illuminate\Database\Seeder;
+
+class DisciplinaryRecordSeeder extends Seeder
+{
+    public function run(): void
+    {
+        foreach ($this->records() as $record) {
+            $employee = Employee::withoutGlobalScopes()
+                ->where('first_name', $record['employee'][0])
+                ->where('last_name', $record['employee'][1])
+                ->where('employee_number', 'not like', 'BOT-%')
+                ->orderByDesc('id')
+                ->first();
+
+            if (! $employee) {
+                continue;
+            }
+
+            $caseNumber = $record['case_number'];
+            $payload = $record;
+
+            unset($payload['employee'], $payload['case_number']);
+
+            $payload['employee_id'] = $employee->id;
+            $payload['entity_id'] = $employee->entity_id;
+
+            DisciplinaryRecord::withoutEntityScope()->firstOrCreate(
+                ['case_number' => $caseNumber],
+                $payload,
+            );
+        }
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    private function records(): array
+    {
+        return [
+            [
+                'employee' => ['Bianca', 'Ramos'],
+                'case_number' => 'DISC-2026-0042',
+                'incident_date' => '2026-12-15',
+                'violation_category' => 'Tardiness & Habitual Absenteeism',
+                'description' => 'Reported late for opening duty on four occasions within the past two weeks (December 2, 4, 9, and 12), delaying the release of TESDA certification packets for 18 trainees.',
+                'status' => 'Incident Reported',
+                'sanction' => null,
+                'suspension_days' => null,
+                'penalty_points' => 10,
+                'memo_date' => null,
+                'served_at' => null,
+                'employee_explanation' => null,
+                'hr_findings' => null,
+            ],
+            [
+                'employee' => ['Rafael', 'Villanueva'],
+                'case_number' => 'DISC-2026-0043',
+                'incident_date' => '2026-12-10',
+                'violation_category' => 'Breach of Company Code of Conduct',
+                'description' => 'Allegedly approved an off-site training session for two instructors without securing prior written clearance from the School Administrator, contrary to the external engagement policy.',
+                'status' => 'NTE Issued',
+                'sanction' => null,
+                'suspension_days' => null,
+                'penalty_points' => 10,
+                'memo_date' => '2026-12-11',
+                'served_at' => '2026-12-11 09:00:00',
+                'employee_explanation' => 'The session was a TESDA-accredited industry orientation requested at short notice. I coordinated verbally with the Administrator and will submit the missing written request.',
+                'hr_findings' => null,
+            ],
+            [
+                'employee' => ['Angelo', 'Dela Cruz'],
+                'case_number' => 'DISC-2026-0044',
+                'incident_date' => '2026-12-02',
+                'violation_category' => 'Negligence of Duty',
+                'description' => 'Left the automotive workshop bay unattended during a live engine diagnostics demonstration, resulting in an unsecured vehicle rolling into a tool cabinet. No injuries were reported.',
+                'status' => 'Hearing',
+                'sanction' => null,
+                'suspension_days' => null,
+                'penalty_points' => 10,
+                'memo_date' => '2026-12-05',
+                'served_at' => '2026-12-05 10:00:00',
+                'employee_explanation' => 'I stepped out briefly to retrieve a torque wrench from the storeroom. I acknowledge that the bay should have been locked down or turned over to the co-instructor.',
+                'hr_findings' => null,
+            ],
+            [
+                'employee' => ['Clarissa', 'Mendoza'],
+                'case_number' => 'DISC-2026-0045',
+                'incident_date' => '2026-11-21',
+                'violation_category' => 'Breach of Company Code of Conduct',
+                'description' => 'Inadvertently released an unredacted employee salary schedule to a department distribution list, exposing compensation details of 14 staff members.',
+                'status' => 'Case Closed',
+                'sanction' => 'Written Reprimand',
+                'suspension_days' => null,
+                'penalty_points' => 15,
+                'memo_date' => '2026-11-24',
+                'served_at' => '2026-11-25 09:15:00',
+                'employee_explanation' => 'The attachment was sent in error while preparing the annual compensation review. I recalled the email within six minutes and reported the incident to the Data Privacy Officer.',
+                'hr_findings' => 'Data privacy incident logged with the DPO and affected employees notified within 24 hours. Written reprimand issued for failure to verify recipients before sending confidential compensation data; mandatory data-handling refresher completed on November 28, 2026.',
+            ],
+            [
+                'employee' => ['Marco Antonio', 'Reyes'],
+                'case_number' => 'DISC-2026-0046',
+                'incident_date' => '2026-10-08',
+                'violation_category' => 'Dishonesty / False Statements',
+                'description' => 'Alleged discrepancy in the petty cash liquidation report for the September training allowance, initially flagged as an unsupported disbursement.',
+                'status' => 'Case Closed',
+                'sanction' => 'Exonerated',
+                'suspension_days' => null,
+                'penalty_points' => 0,
+                'memo_date' => '2026-10-15',
+                'served_at' => '2026-10-16 14:00:00',
+                'employee_explanation' => 'The official receipt for the ₱4,850 venue deposit was filed with the August batch by mistake. I have retrieved the original receipt and the duplicate control sheet.',
+                'hr_findings' => "Audit review confirmed the receipt was merely misfiled in the prior month's folder. No misappropriation found; case closed and employee exonerated.",
+            ],
+            [
+                'employee' => ['Angelo', 'Dela Cruz'],
+                'case_number' => 'DISC-2026-0047',
+                'incident_date' => '2026-09-12',
+                'violation_category' => 'Tardiness & Habitual Absenteeism',
+                'description' => 'Recorded three late arrivals exceeding 15 minutes within a single pay period, impacting the 8:00 AM practical examination briefing.',
+                'status' => 'Case Closed',
+                'sanction' => 'Verbal Warning',
+                'suspension_days' => null,
+                'penalty_points' => 5,
+                'memo_date' => '2026-09-16',
+                'served_at' => '2026-09-16 16:30:00',
+                'employee_explanation' => 'I miscalculated my commute after a bridge reroute in Quezon City. I have adjusted my morning route to arrive 20 minutes before schedule.',
+                'hr_findings' => 'First offense. Explanation considered; verbal warning documented with attendance monitoring for 30 days. No further late incidents recorded since.',
+            ],
+            [
+                'employee' => ['Gabriel', 'Bautista'],
+                'case_number' => 'DISC-2026-0048',
+                'incident_date' => '2026-12-08',
+                'violation_category' => 'Gross Misconduct / Insubordination',
+                'description' => 'Reported to have directed a team supervisor to disregard a client-mandated escalation protocol, causing a two-hour queue breach on the assigned account.',
+                'status' => 'NTE Issued',
+                'sanction' => null,
+                'suspension_days' => null,
+                'penalty_points' => 10,
+                'memo_date' => '2026-12-09',
+                'served_at' => '2026-12-09 11:00:00',
+                'employee_explanation' => 'I instructed the team to prioritize a system outage affecting 40 agents. I should have escalated the protocol deviation to the client manager at the same time.',
+                'hr_findings' => null,
+            ],
+            [
+                'employee' => ['Irene', 'Castillo'],
+                'case_number' => 'DISC-2026-0049',
+                'incident_date' => '2026-11-27',
+                'violation_category' => 'Negligence of Duty',
+                'description' => 'Failed to validate quality audit entries for the week of November 17, allowing seven incomplete call evaluations to be submitted to the client dashboard.',
+                'status' => 'Sanction Imposed',
+                'sanction' => 'Suspension',
+                'suspension_days' => 2,
+                'penalty_points' => 20,
+                'memo_date' => '2026-12-01',
+                'served_at' => '2026-12-01 15:00:00',
+                'employee_explanation' => 'I relied on the automated QA sync report without spot-checking the raw entries. I accept responsibility for the missed validation.',
+                'hr_findings' => 'Two-day suspension without pay effective December 3–4, 2026. Re-training on the QA validation checklist completed; case monitored for 60 days.',
+            ],
+            [
+                'employee' => ['Patricia', 'Santos'],
+                'case_number' => 'DISC-2026-0050',
+                'incident_date' => '2026-10-22',
+                'violation_category' => 'Breach of Company Code of Conduct',
+                'description' => 'Processed a leave conversion payout based on an outdated leave balance, resulting in an overpayment of ₱3,200 to a separated employee.',
+                'status' => 'Case Closed',
+                'sanction' => 'Written Warning',
+                'suspension_days' => null,
+                'penalty_points' => 10,
+                'memo_date' => '2026-10-28',
+                'served_at' => '2026-10-29 10:00:00',
+                'employee_explanation' => 'The balance was not yet updated in the system when I prepared the payroll cutoff. I coordinated with Finance immediately upon noticing the variance.',
+                'hr_findings' => 'Overpayment recovered through payroll deduction. Written warning issued for failure to verify balances against the leave ledger; refresher training completed on November 5, 2026.',
+            ],
+            [
+                'employee' => ['Gabriel', 'Bautista'],
+                'case_number' => 'DISC-2026-0051',
+                'incident_date' => '2026-08-19',
+                'violation_category' => 'Dishonesty / False Statements',
+                'description' => "Alleged falsification of overtime authorization for a weekend system migration; employee's name appeared on a log sheet he did not sign.",
+                'status' => 'Case Closed',
+                'sanction' => 'Exonerated',
+                'suspension_days' => null,
+                'penalty_points' => 0,
+                'memo_date' => '2026-08-27',
+                'served_at' => '2026-08-28 13:30:00',
+                'employee_explanation' => 'I worked remotely on the migration and asked the team lead to log my hours. I have provided my VPN access logs and chat thread to support the actual hours rendered.',
+                'hr_findings' => "IT access logs and chat records corroborated the employee's remote work. Signing irregularity was an administrative lapse by the team lead. Complaint dismissed; employee exonerated.",
+            ],
+            [
+                'employee' => ['Danilo', 'Pascual'],
+                'case_number' => 'DISC-2026-0052',
+                'incident_date' => '2026-12-11',
+                'violation_category' => 'Breach of Company Code of Conduct',
+                'description' => 'Allowed a supplier delivery to be accepted without the required temperature check and delivery inspection sheet during the evening rush.',
+                'status' => 'NTE Issued',
+                'sanction' => null,
+                'suspension_days' => null,
+                'penalty_points' => 10,
+                'memo_date' => '2026-12-12',
+                'served_at' => '2026-12-12 09:30:00',
+                'employee_explanation' => "The delivery arrived during an event setup and only the driver's copy was initially signed. The inspection sheet was completed within the hour after chilling the items.",
+                'hr_findings' => null,
+            ],
+            [
+                'employee' => ['Jameston', 'Molejon'],
+                'case_number' => 'DISC-2026-0053',
+                'incident_date' => '2026-12-04',
+                'violation_category' => 'Gross Misconduct / Insubordination',
+                'description' => 'Reported to have raised his voice and used profane language toward a shift supervisor after being asked to restock the bar during peak hours.',
+                'status' => 'Hearing',
+                'sanction' => null,
+                'suspension_days' => null,
+                'penalty_points' => 10,
+                'memo_date' => '2026-12-07',
+                'served_at' => '2026-12-07 14:00:00',
+                'employee_explanation' => 'I was frustrated because the storeroom was locked and I had already asked for the key twice. I apologised to the supervisor the following shift and should have raised it calmly.',
+                'hr_findings' => null,
+            ],
+            [
+                'employee' => ['Jerome', 'Aquino'],
+                'case_number' => 'DISC-2026-0054',
+                'incident_date' => '2026-11-05',
+                'violation_category' => 'Negligence of Duty',
+                'description' => 'Uploaded an incorrect holiday calendar to the biometric system, causing 23 employees to be tagged absent on a special non-working day.',
+                'status' => 'Sanction Imposed',
+                'sanction' => 'Written Reprimand',
+                'suspension_days' => null,
+                'penalty_points' => 15,
+                'memo_date' => '2026-11-10',
+                'served_at' => '2026-11-11 09:00:00',
+                'employee_explanation' => "I used last year's proclamation file and failed to cross-check the updated DOLE issuance before finalizing the schedule.",
+                'hr_findings' => 'Attendance records corrected within 24 hours. Written reprimand issued given prior reminder on calendar verification; 10-week monitoring of timekeeping uploads assigned.',
+            ],
+            [
+                'employee' => ['Danilo', 'Pascual'],
+                'case_number' => 'DISC-2026-0055',
+                'incident_date' => '2026-09-27',
+                'violation_category' => 'Tardiness & Habitual Absenteeism',
+                'description' => 'Late opening of the café on two consecutive Sundays, leaving opening staff and early customers waiting outside for over 30 minutes.',
+                'status' => 'Case Closed',
+                'sanction' => 'Written Warning',
+                'suspension_days' => null,
+                'penalty_points' => 10,
+                'memo_date' => '2026-10-02',
+                'served_at' => '2026-10-03 11:00:00',
+                'employee_explanation' => 'The keyholder was unreachable so I had to wait for the spare key at the admin office. I have since endorsed a duplicate key protocol for weekend openings.',
+                'hr_findings' => 'First formal warning. Written warning issued and weekend keyholder checklist implemented. No further opening delays reported.',
+            ],
+            [
+                'employee' => ['Jerome', 'Aquino'],
+                'case_number' => 'DISC-2026-0056',
+                'incident_date' => '2026-07-14',
+                'violation_category' => 'Dishonesty / False Statements',
+                'description' => 'Flagged for approving a meal allowance claim that included a duplicate official receipt from a supplier.',
+                'status' => 'Case Closed',
+                'sanction' => 'Exonerated',
+                'suspension_days' => null,
+                'penalty_points' => 0,
+                'memo_date' => '2026-07-21',
+                'served_at' => '2026-07-22 10:30:00',
+                'employee_explanation' => 'The duplicate receipt was attached by mistake when I bundled the June café receipts. The original claim amount was correct and the cash advance was not duplicated.',
+                'hr_findings' => 'Finance reconciliation confirmed only one disbursement was released; the second copy was a photocopy inadvertently included. Case closed and employee exonerated on July 21, 2026.',
+            ],
+            [
+                'employee' => ['Bryan', 'Evangelista'],
+                'case_number' => 'DISC-2026-0057',
+                'incident_date' => '2026-12-16',
+                'violation_category' => 'Negligence of Duty',
+                'description' => 'Reported to have released a vehicle after testing with an expired calibration certificate on lane 2, requiring a repeat emission test.',
+                'status' => 'Incident Reported',
+                'sanction' => null,
+                'suspension_days' => null,
+                'penalty_points' => 10,
+                'memo_date' => null,
+                'served_at' => null,
+                'employee_explanation' => null,
+                'hr_findings' => null,
+            ],
+            [
+                'employee' => ['Noel', 'Mercado'],
+                'case_number' => 'DISC-2026-0058',
+                'incident_date' => '2026-12-04',
+                'violation_category' => 'Breach of Company Code of Conduct',
+                'description' => 'Alleged lapse in securing the cashiering booth and daily remittance pouch during the December 1 shift turnover; no shortage was reported.',
+                'status' => 'Hearing',
+                'sanction' => null,
+                'suspension_days' => null,
+                'penalty_points' => 10,
+                'memo_date' => '2026-12-08',
+                'served_at' => '2026-12-08 15:30:00',
+                'employee_explanation' => 'Turnover took longer because the relieving encoder was late. The pouch was placed in the vault at 6:10 PM and counted by two staff members.',
+                'hr_findings' => null,
+            ],
+            [
+                'employee' => ['Camille', 'Soriano'],
+                'case_number' => 'DISC-2026-0059',
+                'incident_date' => '2026-11-12',
+                'violation_category' => 'Tardiness & Habitual Absenteeism',
+                'description' => 'Missed the 8:00 AM LTO compliance filing submission deadline on two occasions due to late reporting, requiring a personal follow-up trip to the regional office.',
+                'status' => 'Sanction Imposed',
+                'sanction' => 'Written Warning',
+                'suspension_days' => null,
+                'penalty_points' => 10,
+                'memo_date' => '2026-11-17',
+                'served_at' => '2026-11-18 08:45:00',
+                'employee_explanation' => 'I underestimated the travel time from Bogo City and the submission queue. I have arranged to pre-file the documents electronically the day before.',
+                'hr_findings' => 'Written warning issued for repeated tardiness affecting statutory filing. Electronic pre-filing procedure implemented; employee placed on 30-day punctuality monitoring.',
+            ],
+            [
+                'employee' => ['Bryan', 'Evangelista'],
+                'case_number' => 'DISC-2026-0060',
+                'incident_date' => '2026-08-06',
+                'violation_category' => 'Gross Misconduct / Insubordination',
+                'description' => 'Refused to perform a mandatory lane reassignment instruction from the center manager during a scheduled inspection, in front of two clients.',
+                'status' => 'Case Closed',
+                'sanction' => 'Suspension',
+                'suspension_days' => 1,
+                'penalty_points' => 20,
+                'memo_date' => '2026-08-10',
+                'served_at' => '2026-08-10 16:00:00',
+                'employee_explanation' => 'I disagreed with the reassignment because lane 1 had not been calibrated. I should have raised my concern privately instead of refusing the instruction.',
+                'hr_findings' => 'One-day suspension without pay served on August 13, 2026. Employee acknowledged workplace communication guidelines and completed a refresher on escalation procedures.',
+            ],
+        ];
+    }
+}

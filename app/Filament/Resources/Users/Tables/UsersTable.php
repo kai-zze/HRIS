@@ -54,7 +54,7 @@ class UsersTable
                 SelectFilter::make('entity_id')
                     ->label('Entity')
                     ->options(fn (): array => Entity::query()->orderBy('short_name')->pluck('short_name', 'id')->all())
-                    ->visible(fn (): bool => Auth::user() instanceof User && Auth::user()->isSuperAdmin()),
+                    ->visible(fn (): bool => Auth::user() instanceof User && Auth::user()->hasGroupWideAccess()),
                 SelectFilter::make('roles')
                     ->label('Role')
                     ->relationship('roles', 'name'),

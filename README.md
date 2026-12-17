@@ -114,17 +114,17 @@ php artisan serve
 
 ---
 
-## Panel URLs & Direct Access
+## Panel URLs & Sign In
 
-> **Note:** Direct dashboard access is currently enabled (temporary sign-in bypass). Navigating to either URL opens the respective dashboard automatically without authentication prompts.
+Sign in through the appropriate panel login page. Automatic demo login is disabled by default and is available only when explicitly enabled for local development with `HRIS_AUTO_LOGIN=true`.
 
 - **HR Admin Panel:** [http://127.0.0.1:8000/admin](http://127.0.0.1:8000/admin) (or [http://127.0.0.1:8000/](http://127.0.0.1:8000/))
 - **Employee Self-Service Portal:** [http://127.0.0.1:8000/portal](http://127.0.0.1:8000/portal)
 - **Reports Center:** [http://127.0.0.1:8000/admin/reports-center](http://127.0.0.1:8000/admin/reports-center)
 - **Audit Trail Logs:** [http://127.0.0.1:8000/admin/activity-logs](http://127.0.0.1:8000/admin/activity-logs)
 
-### Default User Credentials (When Sign-In is Re-enabled)
-All accounts use the standard password: `Password123!`
+### Seeded User Credentials
+The database seeder creates the following demo accounts with the standard password `Password123!`. Change these credentials before using seeded accounts outside a local demo environment.
 
 | Role | Scope | Email | Default Password |
 | :--- | :--- | :--- | :--- |
@@ -139,7 +139,7 @@ All accounts use the standard password: `Password123!`
 
 ## Automated Test Suites
 
-The application includes 47 automated feature tests across all 7 phases with 100% pass rate:
+The application includes feature and unit tests across all 7 phases. Run the current suite with:
 
 ```powershell
 $env:PATH = "C:\laragon\bin\php\php-8.3.30-Win32-vs16-x64;" + $env:PATH

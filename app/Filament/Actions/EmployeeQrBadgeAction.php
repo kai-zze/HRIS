@@ -2,9 +2,7 @@
 
 namespace App\Filament\Actions;
 
-use App\Enums\RoleName;
 use App\Models\Employee;
-use App\Models\User;
 use chillerlan\QRCode\QRCode;
 use Filament\Actions\Action;
 use Illuminate\Support\Facades\Auth;
@@ -17,8 +15,7 @@ class EmployeeQrBadgeAction
             ->label('Attendance QR Badge')
             ->icon('heroicon-o-qr-code')
             ->color('gray')
-            ->visible(fn (): bool => Auth::user() instanceof User
-                && (Auth::user()->isSuperAdmin() || Auth::user()->hasRole(RoleName::HrAdmin->value)))
+            ->visible(fn (Employee $record): bool => Auth::user()?->can('update', $record) ?? false)
             ->modalHeading(fn (Employee $record): string => "Attendance QR ID — {$record->full_name}")
             ->modalDescription('Scan this QR code at the Attendance Scanner station or download/print it for the employee ID badge.')
             ->modalWidth('md')

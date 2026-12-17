@@ -7,10 +7,10 @@
 >
     <div
         id="km-doc-lightbox-card"
-        style="width: fit-content; min-width: min(320px, 94vw); max-width: 94vw; max-height: 90dvh; display: flex; flex-direction: column; overflow: hidden; border-radius: 0.75rem; border: 1px solid var(--km-border); background: var(--km-surface); box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.35);"
+        style="width: fit-content; min-width: min(320px, 100%); max-width: 100%; max-height: calc(100dvh - 1.5rem); display: flex; flex-direction: column; overflow: hidden; border-radius: 0.75rem; border: 1px solid var(--km-border); background: var(--km-surface); box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.35);"
     >
-        <div style="display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.625rem 0.875rem; border-bottom: 1px solid var(--km-border); background: var(--km-surface);">
-            <span id="km-doc-lightbox-title" style="color: var(--km-ink); font-size: 0.875rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"></span>
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.625rem 0.75rem; border-bottom: 1px solid var(--km-border); background: var(--km-surface);">
+            <span id="km-doc-lightbox-title" style="flex: 1 1 auto; min-width: 0; color: var(--km-ink); font-size: 0.875rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"></span>
             <div style="display: flex; align-items: center; gap: 0.5rem; flex-shrink: 0;">
                 <button
                     type="button"
@@ -62,13 +62,13 @@
                 src=""
                 alt="Document preview"
                 decoding="async"
-                style="display: none; width: auto; height: auto; max-width: 94vw; max-height: calc(90dvh - 3.25rem); object-fit: contain;"
+                style="display: none; width: auto; height: auto; max-width: 100%; max-height: calc(90dvh - 3.25rem); object-fit: contain;"
             />
             <iframe
                 id="km-doc-lightbox-frame"
                 src=""
                 title="Document preview"
-                style="display: none; width: min(900px, 94vw); height: calc(90dvh - 3.25rem); min-height: min(480px, 60dvh); border: none; background: #ffffff;"
+                style="display: none; width: min(900px, calc(100vw - 2rem)); max-width: 100%; height: calc(90dvh - 3.25rem); min-height: min(480px, 60dvh); border: none; background: #ffffff;"
             ></iframe>
         </div>
     </div>
@@ -81,6 +81,11 @@
 
         const prefetched = new Set();
         let zoomed = false;
+        let lastFocused = null;
+
+        const getFocusable = (modal) => Array.from(
+            modal.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')
+        ).filter((el) => el.offsetParent !== null);
 
         const setZoom = (next) => {
             zoomed = next;
@@ -100,8 +105,8 @@
             } else {
                 img.style.width = 'auto';
                 img.style.height = (img.naturalHeight && img.naturalHeight < 520) ? 'min(72vh, 560px)' : 'auto';
-                img.style.maxWidth = '92vw';
-                img.style.maxHeight = 'calc(90vh - 3.25rem)';
+                img.style.maxWidth = '100%';
+                img.style.maxHeight = 'calc(90dvh - 3.25rem)';
                 img.style.transform = 'none';
                 if (stage) stage.style.alignItems = 'center';
                 if (zoomBtn) zoomBtn.textContent = 'Zoom 1.5×';
@@ -133,6 +138,10 @@
                 if (error) error.style.display = 'none';
                 if (img) img.src = '';
                 if (frame) frame.src = '';
+                if (lastFocused && typeof lastFocused.focus === 'function') {
+                    lastFocused.focus();
+                }
+                lastFocused = null;
             }
         };
 
@@ -228,6 +237,10 @@
             }
 
             modal.style.display = 'flex';
+            lastFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+            requestAnimationFrame(() => {
+                document.getElementById('km-doc-lightbox-close')?.focus();
+            });
         };
 
         document.addEventListener('pointerenter', (event) => {
@@ -288,7 +301,27 @@
         }, true);
 
         document.addEventListener('keydown', (event) => {
-            if (event.key === 'Escape') close();
+            const modal = document.getElementById('km-doc-lightbox');
+            if (!modal || modal.style.display !== 'flex') return;
+
+            if (event.key === 'Escape') {
+                close();
+                return;
+            }
+
+            if (event.key === 'Tab') {
+                const focusable = getFocusable(modal);
+                if (focusable.length === 0) return;
+                const first = focusable[0];
+                const last = focusable[focusable.length - 1];
+                if (event.shiftKey && document.activeElement === first) {
+                    event.preventDefault();
+                    last.focus();
+                } else if (!event.shiftKey && document.activeElement === last) {
+                    event.preventDefault();
+                    first.focus();
+                }
+            }
         });
     })();
 </script>

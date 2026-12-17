@@ -27,7 +27,7 @@ class EntityPolicy
         }
 
         if ($user->hasRole(RoleName::HrAdmin->value)) {
-            return $user->entity_id === $entity->id;
+            return $user->canAccessEntity($entity->id);
         }
 
         return false;
@@ -45,7 +45,7 @@ class EntityPolicy
         }
 
         if ($user->hasRole(RoleName::HrAdmin->value)) {
-            return $user->entity_id === $entity->id;
+            return $user->canAccessEntity($entity->id);
         }
 
         return false;
@@ -73,7 +73,7 @@ class EntityPolicy
         }
 
         if ($user->hasRole(RoleName::HrAdmin->value)) {
-            return $user->entity_id === $entity->id;
+            return $user->canAccessEntity($entity->id);
         }
 
         return false;

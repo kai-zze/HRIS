@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use Filament\Auth\Pages\EditProfile as BaseEditProfile;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\View;
@@ -28,6 +29,16 @@ class EditProfile extends BaseEditProfile
                     ->description('Update your personal details and password.')
                     ->columns(2)
                     ->schema([
+                        FileUpload::make('avatar_path')
+                            ->label('Profile Picture')
+                            ->disk('public')
+                            ->directory('user-avatars')
+                            ->visibility('public')
+                            ->avatar()
+                            ->image()
+                            ->imageEditor()
+                            ->maxSize(5120)
+                            ->columnSpanFull(),
                         $this->getNameFormComponent(),
                         $this->getEmailFormComponent(),
                         TextInput::make('entity_name')

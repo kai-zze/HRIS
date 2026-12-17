@@ -155,6 +155,7 @@ class PayrollRunsTable
                         ->label('Export Bank File (CSV)')
                         ->icon('heroicon-o-arrow-down-tray')
                         ->color('info')
+                        ->visible(fn (PayrollRun $record): bool => Auth::user()?->can('update', $record) ?? false)
                         ->action(fn (PayrollRun $record) => app(BankExportService::class)->exportPayrollRunCsv($record)),
 
                     EditAction::make()

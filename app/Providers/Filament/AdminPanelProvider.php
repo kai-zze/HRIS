@@ -75,7 +75,8 @@ class AdminPanelProvider extends PanelProvider
                 MenuItem::make()
                     ->label('Employee Portal')
                     ->icon('heroicon-o-user')
-                    ->url(fn (): string => url('/portal')),
+                    ->url(fn (): string => url('/portal'))
+                    ->visible(fn (): bool => auth()->user() instanceof User && auth()->user()->employeeProfile() !== null),
             ])
             ->renderHook(
                 PanelsRenderHook::USER_MENU_BEFORE,

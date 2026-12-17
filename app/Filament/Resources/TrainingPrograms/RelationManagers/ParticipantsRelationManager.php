@@ -27,7 +27,16 @@ class ParticipantsRelationManager extends RelationManager
             Grid::make(2)->schema([
                 Select::make('employee_id')
                     ->label('Employee')
-                    ->options(fn () => Employee::withoutGlobalScopes()->get()->pluck('full_name', 'id'))
+                    ->options(function (): array {
+                        $program = $this->getOwnerRecord();
+
+                        return Employee::query()
+                            ->when($program?->entity_id, fn ($q, $entityId) => $q->where('entity_id', $entityId))
+                            ->orderBy('last_name')
+                            ->get()
+                            ->pluck('full_name', 'id')
+                            ->all();
+                    })
                     ->searchable()
                     ->required(),
                 Select::make('status')

@@ -39,7 +39,7 @@ class PerformanceEvaluationResource extends Resource
             ->with(['employee.position', 'evaluationPeriod', 'evaluator']);
 
         $user = Auth::user();
-        if ($user instanceof User && ! $user->isSuperAdmin()) {
+        if ($user instanceof User && ! $user->hasGroupWideAccess()) {
             $query->whereHas('employee', fn (Builder $q) => $q->withoutGlobalScopes()->where('entity_id', $user->entity_id ?? -1));
         } elseif ($activeEntityId = app(EntityContextService::class)->activeEntityId()) {
             $query->whereHas('employee', fn (Builder $q) => $q->withoutGlobalScopes()->where('entity_id', $activeEntityId));

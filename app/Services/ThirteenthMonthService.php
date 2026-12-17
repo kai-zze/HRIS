@@ -20,13 +20,24 @@ class ThirteenthMonthService
         return DB::transaction(function () use ($entityId, $year) {
             $employees = Employee::withoutGlobalScopes()
                 ->where('entity_id', $entityId)
-                ->whereNotIn('employment_status', [EmploymentStatus::Resigned, EmploymentStatus::Terminated])
                 ->get();
+
+            $basicEarnedByEmployee = PayrollItem::query()
+                ->whereIn('employee_id', $employees->pluck('id'))
+                ->whereHas('payrollRun', function ($q) use ($year) {
+                    $q->withoutEntityScope()
+                        ->where('year', $year)
+                        ->whereIn('status', ['approved', 'locked']);
+                })
+                ->selectRaw('employee_id, SUM(basic_pay_earned) as total_basic')
+                ->groupBy('employee_id')
+                ->pluck('total_basic', 'employee_id');
 
             $records = [];
 
             foreach ($employees as $employee) {
-                $record = $this->computeEmployeeThirteenthMonth($employee, $year);
+                $preAggregated = (float) ($basicEarnedByEmployee->get($employee->id) ?? 0.00);
+                $record = $this->computeEmployeeThirteenthMonth($employee, $year, $preAggregated);
                 if ($record) {
                     $records[] = $record;
                 }
@@ -39,12 +50,13 @@ class ThirteenthMonthService
     /**
      * Compute 13th month pay for a single employee.
      */
-    public function computeEmployeeThirteenthMonth(Employee $employee, int $year): ThirteenthMonthRecord
+    public function computeEmployeeThirteenthMonth(Employee $employee, int $year, ?float $preAggregatedBasicEarned = null): ThirteenthMonthRecord
     {
         // 1. Sum up all basic_pay_earned from approved/locked payroll runs in this year
-        $totalBasicEarned = (float) PayrollItem::where('employee_id', $employee->id)
+        $totalBasicEarned = $preAggregatedBasicEarned ?? (float) PayrollItem::where('employee_id', $employee->id)
             ->whereHas('payrollRun', function ($q) use ($year) {
-                $q->where('year', $year)
+                $q->withoutEntityScope()
+                    ->where('year', $year)
                     ->whereIn('status', ['approved', 'locked']);
             })
             ->sum('basic_pay_earned');
@@ -58,9 +70,9 @@ class ThirteenthMonthService
             $monthsWorked = 0.00;
         }
 
-        // If no payroll items exist yet (e.g. at start of year), estimate based on monthly salary and months worked
-        if ($totalBasicEarned <= 0) {
-            $monthlyBasic = (float) ($employee->basic_salary ?: 25000.00);
+        // If no payroll items exist yet for an active employee, estimate from recorded basic_salary (never fabricate a default)
+        if ($totalBasicEarned <= 0 && ! in_array($employee->employment_status, [EmploymentStatus::Resigned, EmploymentStatus::Terminated], true)) {
+            $monthlyBasic = (float) ($employee->basic_salary ?? 0.00);
             $totalBasicEarned = round($monthlyBasic * $monthsWorked, 2);
         }
 

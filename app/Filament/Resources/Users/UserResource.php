@@ -39,9 +39,11 @@ class UserResource extends Resource
         $user = Auth::user();
 
         if ($user instanceof User && ! $user->isSuperAdmin()) {
-            return $query
-                ->where('entity_id', $user->entity_id ?? -1)
-                ->whereDoesntHave('roles', fn (Builder $q) => $q->where('name', RoleName::SuperAdmin->value));
+            $query->whereDoesntHave('roles', fn (Builder $q) => $q->where('name', RoleName::SuperAdmin->value));
+        }
+
+        if ($user instanceof User && ! $user->hasGroupWideAccess()) {
+            $query->where('entity_id', $user->entity_id ?? -1);
         }
 
         return $query;

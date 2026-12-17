@@ -31,6 +31,11 @@ trait BelongsToEntity
         return $this->belongsTo(Entity::class);
     }
 
+    public function includesGlobalEntityRecords(): bool
+    {
+        return false;
+    }
+
     public function scopeWithoutEntityScope(Builder $query): Builder
     {
         return $query->withoutGlobalScope(EntityScope::class);

@@ -27,7 +27,7 @@ class PayrollRunPolicy
         }
 
         if ($user->hasRole(RoleName::HrAdmin->value)) {
-            return $user->entity_id === $payrollRun->entity_id;
+            return $user->canAccessEntity($payrollRun->entity_id);
         }
 
         return false;
@@ -48,7 +48,7 @@ class PayrollRunPolicy
         }
 
         if ($user->hasRole(RoleName::HrAdmin->value)) {
-            return $user->entity_id === $payrollRun->entity_id && $payrollRun->status === 'draft';
+            return $user->canAccessEntity($payrollRun->entity_id) && $payrollRun->status === 'draft';
         }
 
         return false;
@@ -61,7 +61,7 @@ class PayrollRunPolicy
         }
 
         if ($user->hasRole(RoleName::HrAdmin->value)) {
-            return $user->entity_id === $payrollRun->entity_id && $payrollRun->status === 'draft';
+            return $user->canAccessEntity($payrollRun->entity_id) && $payrollRun->status === 'draft';
         }
 
         return false;
@@ -74,7 +74,7 @@ class PayrollRunPolicy
         }
 
         if ($user->hasRole(RoleName::HrAdmin->value)) {
-            return $user->entity_id === $payrollRun->entity_id && $payrollRun->status === 'draft';
+            return $user->canAccessEntity($payrollRun->entity_id) && $payrollRun->status === 'draft';
         }
 
         return false;
@@ -92,7 +92,7 @@ class PayrollRunPolicy
         }
 
         if ($user->hasRole(RoleName::HrAdmin->value)) {
-            return $user->entity_id === $payrollRun->entity_id && $payrollRun->status === 'approved';
+            return $user->canAccessEntity($payrollRun->entity_id) && $payrollRun->status === 'approved';
         }
 
         return false;

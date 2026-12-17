@@ -9,7 +9,7 @@
     }
 @endphp
 
-@if (request()->routeIs('filament.admin.auth.login') || request()->is('portal/login'))
+@if (request()->routeIs('filament.admin.auth.login'))
     <p class="km-auth-switch">
         Need access? Contact your HR Administrator.
     </p>

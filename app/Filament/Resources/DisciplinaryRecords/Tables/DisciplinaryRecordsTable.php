@@ -42,8 +42,8 @@ class DisciplinaryRecordsTable
                     ->placeholder('Pending Decision'),
                 TextColumn::make('penalty_points')
                     ->label('Penalty')
-                    ->formatStateUsing(fn ($state) => "-{$state} pts")
-                    ->color('danger')
+                    ->formatStateUsing(fn (int $state): string => $state > 0 ? "-{$state} pts" : '0 pts')
+                    ->color(fn (int $state): string => $state > 0 ? 'danger' : 'gray')
                     ->alignCenter(),
                 TextColumn::make('status')
                     ->color(fn (string $state): string => match ($state) {

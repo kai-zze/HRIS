@@ -25,10 +25,9 @@ class LeaveCalendarWidget extends TableWidget
         $activeEntityId = app(EntityContextService::class)->activeEntityId();
         $cacheKey = 'hris.widget.leave_calendar.'.($activeEntityId ?? 'all');
 
-        /** @var array<int, array{employee: array, leaveType: array, start_date: string, end_date: string, number_of_days: int, reason: string}> $cachedData */
-        $cachedData = Cache::remember($cacheKey, 120, function () use ($activeEntityId): array {
+        /** @var array<int, int> $cachedIds */
+        $cachedIds = Cache::remember($cacheKey, 120, function () use ($activeEntityId): array {
             $query = LeaveRequest::query()
-                ->with(['employee.entity', 'employee.department', 'leaveType'])
                 ->where('status', 'approved')
                 ->where('end_date', '>=', now()->toDateString())
                 ->where('start_date', '<=', now()->addDays(30)->toDateString())
@@ -38,13 +37,13 @@ class LeaveCalendarWidget extends TableWidget
                 $query->whereHas('employee', fn ($q) => $q->where('entity_id', $activeEntityId));
             }
 
-            return $query->limit(5)->get()->toArray();
+            return $query->limit(5)->pluck('id')->all();
         });
 
         return $table
             ->heading('Active & Upcoming Employee Leaves (Next 30 Days)')
             ->description('Live visibility into planned employee leaves to optimize daily team coverage across operations.')
-            ->query(fn (): Builder => LeaveRequest::query()->whereKey(array_column($cachedData, 'id'))->with(['employee.entity', 'employee.department', 'leaveType'])->orderBy('start_date', 'asc'))
+            ->query(fn (): Builder => LeaveRequest::query()->whereKey($cachedIds)->with(['employee.entity', 'employee.department', 'leaveType'])->orderBy('start_date', 'asc'))
             ->columns([
                 TextColumn::make('employee.full_name')->label('Employee')->weight('bold'),
                 TextColumn::make('employee.entity.short_name')->label('Entity'),

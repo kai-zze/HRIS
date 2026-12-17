@@ -154,6 +154,7 @@ class EmployeesTable
                         ->label('Download 201 File (PDF)')
                         ->icon('heroicon-o-printer')
                         ->color('gray')
+                        ->visible(fn (Employee $record): bool => Auth::user()?->can('update', $record) ?? false)
                         ->action(function (Employee $record) {
                             $pdf = Pdf::loadView('pdf.employee-201', ['employee' => $record]);
 

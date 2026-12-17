@@ -7,9 +7,9 @@
             $greeting = $hour < 12 ? 'Good morning' : ($hour < 18 ? 'Good afternoon' : 'Good evening');
         @endphp
         <div class="space-y-4">
-            <div class="relative overflow-hidden rounded-xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-[var(--km-border)] dark:bg-[var(--km-surface)]">
-                <div class="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-                    <div class="flex items-center gap-4">
+            <div class="relative overflow-hidden rounded-xl border border-zinc-200 bg-white p-4 shadow-sm sm:p-6 dark:border-[var(--km-border)] dark:bg-[var(--km-surface)]">
+                <div class="flex flex-col gap-4 sm:gap-6 md:flex-row md:items-center md:justify-between">
+                    <div class="flex min-w-0 items-center gap-3 sm:gap-4">
                         @if ($photoUrl)
                             <img
                                 src="{{ $photoUrl }}"
@@ -21,7 +21,7 @@
                                 {{ substr($this->employee->first_name, 0, 1) }}{{ substr($this->employee->last_name, 0, 1) }}
                             </div>
                         @endif
-                        <div>
+                        <div class="min-w-0">
                             <div class="flex flex-wrap items-center gap-2">
                                 <h2 class="text-lg font-bold tracking-tight text-zinc-900 dark:text-white">
                                     {{ $greeting }}, {{ $this->employee->first_name }}
@@ -41,15 +41,15 @@
 
                     {{-- Quick Self-Service Action Shortcuts --}}
                     <div class="flex flex-wrap items-center gap-2">
-                        <a href="{{ url('/portal/my-leave-requests/create') }}" wire:navigate class="km-brand-btn inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none">
+                        <a href="{{ url('/portal/my-leave-requests/create') }}" wire:navigate class="km-brand-btn km-touch-target km-focus-ring inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:opacity-90 sm:flex-none">
                             <x-heroicon-m-calendar-days class="h-4 w-4" />
                             File Leave
                         </a>
-                        <a href="{{ url('/portal/my-daily-time-records') }}" wire:navigate class="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs font-semibold text-zinc-700 shadow-sm hover:bg-zinc-50 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700">
+                        <a href="{{ url('/portal/my-daily-time-records') }}" wire:navigate class="km-touch-target km-focus-ring inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs font-semibold text-zinc-700 shadow-sm hover:bg-zinc-50 sm:flex-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700">
                             <x-heroicon-m-qr-code class="h-4 w-4 text-zinc-500" />
                             My DTR &amp; QR ID
                         </a>
-                        <a href="{{ url('/portal/my-payslips') }}" wire:navigate class="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs font-semibold text-zinc-700 shadow-sm hover:bg-zinc-50 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700">
+                        <a href="{{ url('/portal/my-payslips') }}" wire:navigate class="km-touch-target km-focus-ring inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs font-semibold text-zinc-700 shadow-sm hover:bg-zinc-50 sm:flex-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700">
                             <x-heroicon-m-banknotes class="h-4 w-4 text-zinc-500" />
                             My Payslips
                         </a>
@@ -58,7 +58,7 @@
             </div>
 
             {{-- 4-Card Personal Summary --}}
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
                 <a href="{{ url('/portal/my-daily-time-records') }}" wire:navigate class="rounded-xl border border-zinc-200 bg-white p-4 transition hover:border-zinc-300 dark:border-[var(--km-border)] dark:bg-[var(--km-surface)] dark:hover:border-[var(--km-border-strong)]">
                     <p class="text-xs font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Today&apos;s Attendance</p>
                     <p class="mt-1.5 font-mono text-lg font-bold tabular-nums text-zinc-900 dark:text-white">

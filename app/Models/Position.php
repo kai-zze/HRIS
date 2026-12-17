@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToEntity;
+use App\Services\EntityContextService;
 use Database\Factories\PositionFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -59,9 +60,12 @@ class Position extends Model
      */
     public static function cachedActiveRows(): array
     {
+        $activeEntityId = app(EntityContextService::class)->activeEntityId();
+        $cacheKey = 'hris.active_positions_array.'.($activeEntityId ?? 'all');
+
         /** @var array<int, array<string, mixed>> */
         return Cache::remember(
-            'hris.active_positions_array',
+            $cacheKey,
             300,
             fn (): array => static::query()
                 ->where('is_active', true)
@@ -98,7 +102,7 @@ class Position extends Model
         $cacheKey = 'hris.positions_options_entity.'.$entityId;
 
         return Cache::remember($cacheKey, 300, function () use ($entityId) {
-            return static::query()
+            return static::withoutEntityScope()
                 ->where('entity_id', $entityId)
                 ->where('is_active', true)
                 ->orderBy('title')
@@ -121,7 +125,7 @@ class Position extends Model
         $cacheKey = 'hris.positions_options_dept.'.$departmentId;
 
         return Cache::remember($cacheKey, 300, function () use ($departmentId) {
-            return static::query()
+            return static::withoutEntityScope()
                 ->where('department_id', $departmentId)
                 ->where('is_active', true)
                 ->orderBy('title')

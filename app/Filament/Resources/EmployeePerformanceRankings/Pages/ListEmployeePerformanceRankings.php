@@ -3,7 +3,6 @@
 namespace App\Filament\Resources\EmployeePerformanceRankings\Pages;
 
 use App\Filament\Resources\EmployeePerformanceRankings\EmployeePerformanceRankingResource;
-use App\Models\EmployeePerformanceRanking;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ListRecords;
@@ -20,8 +19,8 @@ class ListEmployeePerformanceRankings extends ListRecords
                 ->icon('heroicon-o-arrow-down-tray')
                 ->color('success')
                 ->action(function () {
-                    $rankings = EmployeePerformanceRanking::withoutGlobalScopes()
-                        ->with(['employee', 'entity', 'department', 'position', 'evaluationPeriod'])
+                    $rankings = EmployeePerformanceRankingResource::getEloquentQuery()
+                        ->with(['position'])
                         ->orderByDesc('final_score')
                         ->get();
 

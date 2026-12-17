@@ -17,14 +17,14 @@
             data-km-doc-download="{{ $downloadUrl }}"
             data-km-doc-title="{{ $record->title ?: 'Document' }}"
             data-km-doc-pdf="{{ $isPdf ? '1' : '0' }}"
-            class="km-doc-view-link inline-flex items-center gap-1.5 text-sm font-semibold text-zinc-500 transition hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white"
+            class="km-doc-view-link km-touch-target inline-flex items-center gap-1.5 px-1 text-sm font-semibold text-zinc-500 transition hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white"
         >
             <x-heroicon-m-eye class="h-4 w-4 shrink-0" />
             <span>View</span>
         </a>
         <a
             href="{{ $downloadUrl }}"
-            class="inline-flex items-center gap-1.5 text-sm font-semibold text-zinc-500 transition hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white"
+            class="km-touch-target inline-flex items-center gap-1.5 px-1 text-sm font-semibold text-zinc-500 transition hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white"
         >
             <x-heroicon-m-arrow-down-tray class="h-4 w-4 shrink-0" />
             <span>Download</span>

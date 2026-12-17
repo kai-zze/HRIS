@@ -27,7 +27,7 @@
                         <select
                             id="base-schedule-select"
                             wire:model="baseScheduleId"
-                            class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20 dark:border-white/15 dark:bg-gray-800 dark:text-white sm:w-72"
+                            class="block w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20 sm:w-72 dark:border-white/15 dark:bg-gray-800 dark:text-white"
                         >
                             <option value="">Select work schedule...</option>
                             @foreach ($this->availableSchedules as $schedule)
@@ -50,9 +50,9 @@
 
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {{-- Interactive Monthly Calendar --}}
-        <div class="{{ $this->canManage ? 'lg:col-span-8' : 'lg:col-span-12' }} rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-white/10 dark:bg-gray-900">
+        <div class="{{ $this->canManage ? 'lg:col-span-8' : 'lg:col-span-12' }} rounded-xl border border-slate-200 bg-white p-3 shadow-xs sm:p-4 dark:border-white/10 dark:bg-gray-900">
             <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-                <div>
+                <div class="min-w-0">
                     <h3 class="text-base font-bold text-slate-900 dark:text-white">
                         {{ $monthLabel }}
                     </h3>
@@ -65,32 +65,34 @@
                     </p>
                 </div>
 
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2">
                     <button
                         type="button"
                         wire:click="previousMonth"
-                        class="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-white/15 dark:bg-gray-800 dark:text-slate-200 dark:hover:bg-gray-700"
+                        class="km-touch-target rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-white/15 dark:bg-gray-800 dark:text-slate-200 dark:hover:bg-gray-700"
                     >
                         &larr; Prev
                     </button>
                     <button
                         type="button"
                         wire:click="goToToday"
-                        class="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-white/15 dark:bg-gray-800 dark:text-slate-200 dark:hover:bg-gray-700"
+                        class="km-touch-target rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-white/15 dark:bg-gray-800 dark:text-slate-200 dark:hover:bg-gray-700"
                     >
                         Today
                     </button>
                     <button
                         type="button"
                         wire:click="nextMonth"
-                        class="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-white/15 dark:bg-gray-800 dark:text-slate-200 dark:hover:bg-gray-700"
+                        class="km-touch-target rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-white/15 dark:bg-gray-800 dark:text-slate-200 dark:hover:bg-gray-700"
                     >
                         Next &rarr;
                     </button>
                 </div>
             </div>
 
-            <div class="grid grid-cols-7 gap-1.5 text-center text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <div class="overflow-x-auto overscroll-x-contain">
+                <div class="min-w-[540px] sm:min-w-[640px]">
+                    <div class="grid grid-cols-7 gap-1.5 text-center text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 <div class="py-1.5">Sun</div>
                 <div class="py-1.5">Mon</div>
                 <div class="py-1.5">Tue</div>
@@ -106,7 +108,7 @@
                         type="button"
                         @if ($this->canManage) wire:click="selectDate('{{ $cell['date'] }}')" @endif
                         @class([
-                            'flex min-h-20 flex-col justify-between rounded-lg border p-2 text-left transition',
+                            'flex min-h-16 flex-col justify-between rounded-lg border p-1.5 text-left transition sm:min-h-20 sm:p-2',
                             'bg-white dark:bg-gray-900' => $cell['inMonth'],
                             'bg-slate-50/70 opacity-55 dark:bg-gray-950/50' => ! $cell['inMonth'],
                             'border-primary-500 ring-2 ring-primary-500/25' => $cell['isSelected'] && $this->canManage,
@@ -150,6 +152,8 @@
                         </div>
                     </button>
                 @endforeach
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -222,7 +226,7 @@
                                 @enderror
                             </div>
 
-                            <div class="grid grid-cols-2 gap-2.5">
+                            <div class="grid grid-cols-1 gap-2.5 min-[420px]:grid-cols-2">
                                 <div>
                                     <label for="custom-time-in" class="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
                                         Time In <span class="text-red-500">*</span>
@@ -249,7 +253,7 @@
                                 </div>
                             </div>
 
-                            <div class="grid grid-cols-2 gap-2.5">
+                            <div class="grid grid-cols-1 gap-2.5 min-[420px]:grid-cols-2">
                                 <div>
                                     <label for="custom-break" class="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
                                         Break (mins)
@@ -302,7 +306,7 @@
                         </div>
                     @endif
 
-                    <div class="grid grid-cols-2 gap-3">
+                    <div class="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
                         <div>
                             <label for="effective-from" class="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
                                 From Date <span class="text-red-500">*</span>
@@ -370,7 +374,7 @@
                 No advance schedule overrides yet. All dates use the base work schedule.
             </p>
         @else
-            <div class="mt-3 overflow-x-auto">
+            <div class="km-table-scroll mt-3">
                 <table class="w-full text-left text-sm">
                     <thead>
                         <tr class="border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500 dark:border-white/10 dark:text-slate-400">
@@ -408,7 +412,7 @@
                                         <button
                                             type="button"
                                             wire:click="deleteAssignment({{ $assignment->id }})"
-                                            class="text-xs font-semibold text-red-600 hover:underline dark:text-red-400"
+                                            class="km-touch-target px-2 text-xs font-semibold text-red-600 hover:underline dark:text-red-400"
                                         >
                                             Remove
                                         </button>

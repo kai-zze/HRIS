@@ -22,11 +22,11 @@ class LeaveTypePolicy
 
     public function view(User $user, LeaveType $leaveType): bool
     {
-        if ($user->hasRole(RoleName::SuperAdmin->value)) {
+        if ($leaveType->entity_id === null) {
             return true;
         }
 
-        return $user->entity_id === $leaveType->entity_id;
+        return $user->canAccessEntity($leaveType->entity_id);
     }
 
     public function create(User $user): bool
@@ -44,7 +44,7 @@ class LeaveTypePolicy
         }
 
         if ($user->hasRole(RoleName::HrAdmin->value)) {
-            return $user->entity_id === $leaveType->entity_id;
+            return $user->canAccessEntity($leaveType->entity_id);
         }
 
         return false;
@@ -57,7 +57,7 @@ class LeaveTypePolicy
         }
 
         if ($user->hasRole(RoleName::HrAdmin->value)) {
-            return $user->entity_id === $leaveType->entity_id;
+            return $user->canAccessEntity($leaveType->entity_id);
         }
 
         return false;

@@ -17,6 +17,7 @@ class DatabaseSeeder extends Seeder
             TimeAttendanceLeaveSeeder::class,
             AnnouncementSeeder::class,
             Phase5RecruitmentPerformanceDisciplineTrainingSeeder::class,
+            DisciplinaryRecordSeeder::class,
             StatutoryTablesSeeder::class,
             PayrollSeeder::class,
         ]);

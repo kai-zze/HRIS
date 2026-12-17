@@ -7,7 +7,7 @@
     @endphp
 
     <div class="space-y-6">
-        <div class="rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+        <div class="rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900 sm:p-6">
             <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                 <div>
                     <h3 class="text-sm font-bold text-zinc-900 dark:text-white">Attendance Log</h3>
@@ -19,14 +19,14 @@
                         <button
                             type="button"
                             wire:click="goToToday"
-                            class="rounded-md px-2.5 py-1 text-xs font-semibold transition {{ $isToday ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900' : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-300' }}"
+                            class="km-touch-target rounded-md px-2.5 py-1 text-xs font-semibold transition {{ $isToday ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900' : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-300' }}"
                         >
                             Today
                         </button>
                         <button
                             type="button"
                             wire:click="goToYesterday"
-                            class="rounded-md px-2.5 py-1 text-xs font-semibold transition {{ $isYesterday ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900' : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-300' }}"
+                            class="km-touch-target rounded-md px-2.5 py-1 text-xs font-semibold transition {{ $isYesterday ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900' : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-300' }}"
                         >
                             Yesterday
                         </button>
@@ -37,7 +37,8 @@
                             type="button"
                             wire:click="previousDay"
                             title="Previous Day"
-                            class="border-r border-zinc-200 px-2.5 py-1.5 text-xs font-bold text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-700"
+                            aria-label="Previous day"
+                            class="km-focus-ring km-touch-target border-r border-zinc-200 px-2.5 py-1.5 text-xs font-bold text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-700"
                         >
                             ‹
                         </button>
@@ -45,15 +46,17 @@
                             id="employee-dtr-date-filter"
                             type="date"
                             wire:model.live="selectedDate"
+                            aria-label="Filter attendance date"
                             max="{{ $todayStr }}"
-                            class="border-0 bg-transparent px-2.5 py-1 text-xs font-semibold text-zinc-900 focus:outline-none dark:text-white"
+                            class="km-focus-ring min-w-0 border-0 bg-transparent px-2.5 py-1 text-xs font-semibold text-zinc-900 dark:text-white"
                         />
                         <button
                             type="button"
                             wire:click="nextDay"
                             title="Next Day"
+                            aria-label="Next day"
                             @disabled($isToday)
-                            class="border-l border-zinc-200 px-2.5 py-1.5 text-xs font-bold text-zinc-700 transition hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-700"
+                            class="km-focus-ring km-touch-target border-l border-zinc-200 px-2.5 py-1.5 text-xs font-bold text-zinc-700 transition hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-700"
                         >
                             ›
                         </button>

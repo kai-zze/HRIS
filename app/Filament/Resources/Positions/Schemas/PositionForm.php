@@ -35,13 +35,13 @@ class PositionForm
                                 ->all())
                             ->default(function (): ?int {
                                 $user = Auth::user();
-                                if ($user instanceof User && ! $user->isSuperAdmin()) {
+                                if ($user instanceof User && ! $user->hasGroupWideAccess()) {
                                     return $user->entity_id;
                                 }
 
                                 return app(EntityContextService::class)->activeEntityId();
                             })
-                            ->disabled(fn (): bool => Auth::user() instanceof User && ! Auth::user()->isSuperAdmin())
+                            ->disabled(fn (): bool => Auth::user() instanceof User && ! Auth::user()->hasGroupWideAccess())
                             ->dehydrated()
                             ->required()
                             ->searchable()

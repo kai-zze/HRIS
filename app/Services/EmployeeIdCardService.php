@@ -19,6 +19,9 @@ use Illuminate\Support\Str;
 
 class EmployeeIdCardService
 {
+    /** @var array<string, ?Employee> */
+    private array $authorizedHrCache = [];
+
     public function activeIssuance(Employee $employee): ?EmployeeIdIssuance
     {
         $issuance = EmployeeIdIssuance::query()
@@ -234,8 +237,7 @@ class EmployeeIdCardService
         }
 
         return $user->hasRole(RoleName::HrAdmin->value)
-            && $user->entity_id !== null
-            && (int) $user->entity_id === (int) $employee->entity_id;
+            && $user->canAccessEntity($employee->entity_id);
     }
 
     public function photoUrl(Employee $employee): ?string
@@ -282,30 +284,36 @@ class EmployeeIdCardService
     {
         $issuance->loadMissing(['issuedBy', 'employee']);
 
+        $cacheKey = ($issuance->issued_by_id ?? 0).':'.($issuance->employee?->entity_id ?? 0);
+        if (array_key_exists($cacheKey, $this->authorizedHrCache)) {
+            return $this->authorizedHrCache[$cacheKey];
+        }
+
         $issuerProfile = $issuance->issuedBy?->employeeProfile();
         if ($issuerProfile && filled($issuerProfile->signature_path)) {
-            return $issuerProfile;
+            return $this->authorizedHrCache[$cacheKey] = $issuerProfile;
         }
 
         $entityId = $issuance->employee?->entity_id;
         if (! $entityId) {
-            return null;
+            return $this->authorizedHrCache[$cacheKey] = null;
         }
 
         $hrUsers = User::query()
+            ->with('employee')
             ->where('entity_id', $entityId)
             ->where('is_active', true)
             ->role(RoleName::HrAdmin->value)
             ->get();
 
         foreach ($hrUsers as $hrUser) {
-            $profile = $hrUser->employeeProfile();
+            $profile = $hrUser->employee;
             if ($profile && filled($profile->signature_path)) {
-                return $profile;
+                return $this->authorizedHrCache[$cacheKey] = $profile;
             }
         }
 
-        return null;
+        return $this->authorizedHrCache[$cacheKey] = null;
     }
 
     public function qrDataUri(string $payload): string
@@ -378,33 +386,29 @@ class EmployeeIdCardService
             }
         }
 
-        if (filled($employee->photo_path)) {
-            $storagePath = storage_path('app/public/'.ltrim((string) $employee->photo_path, '/'));
-            if (file_exists($storagePath)) {
-                return $storagePath;
-            }
-
-            $publicPath = public_path(ltrim((string) $employee->photo_path, '/'));
-            if (file_exists($publicPath)) {
-                return $publicPath;
-            }
-        }
-
-        return null;
+        return $this->resolveStorageOrPublicPath($employee->photo_path);
     }
 
     protected function signaturePath(Employee $employee): ?string
     {
-        if (filled($employee->signature_path)) {
-            $storagePath = storage_path('app/public/'.ltrim((string) $employee->signature_path, '/'));
-            if (file_exists($storagePath)) {
-                return $storagePath;
-            }
+        return $this->resolveStorageOrPublicPath($employee->signature_path);
+    }
 
-            $publicPath = public_path(ltrim((string) $employee->signature_path, '/'));
-            if (file_exists($publicPath)) {
-                return $publicPath;
-            }
+    protected function resolveStorageOrPublicPath(?string $relativePath): ?string
+    {
+        if (! filled($relativePath)) {
+            return null;
+        }
+
+        $trimmed = ltrim((string) $relativePath, '/');
+        $storagePath = storage_path('app/public/'.$trimmed);
+        if (file_exists($storagePath)) {
+            return $storagePath;
+        }
+
+        $publicPath = public_path($trimmed);
+        if (file_exists($publicPath)) {
+            return $publicPath;
         }
 
         return null;

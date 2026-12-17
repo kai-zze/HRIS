@@ -27,7 +27,7 @@ class EmployeePolicy
         }
 
         if ($user->hasRole(RoleName::HrAdmin->value)) {
-            return $user->entity_id === $employee->entity_id;
+            return $user->canAccessEntity($employee->entity_id);
         }
 
         if ($user->hasRole(RoleName::Employee->value)) {
@@ -52,7 +52,7 @@ class EmployeePolicy
         }
 
         if ($user->hasRole(RoleName::HrAdmin->value)) {
-            return $user->entity_id === $employee->entity_id;
+            return $user->canAccessEntity($employee->entity_id);
         }
 
         if ($user->hasRole(RoleName::Employee->value)) {
@@ -69,7 +69,7 @@ class EmployeePolicy
         }
 
         if ($user->hasRole(RoleName::HrAdmin->value)) {
-            return $user->entity_id === $employee->entity_id;
+            return $user->canAccessEntity($employee->entity_id);
         }
 
         return false;
@@ -82,7 +82,7 @@ class EmployeePolicy
         }
 
         if ($user->hasRole(RoleName::HrAdmin->value)) {
-            return $user->entity_id === $employee->entity_id;
+            return $user->canAccessEntity($employee->entity_id);
         }
 
         return false;
@@ -100,7 +100,7 @@ class EmployeePolicy
         }
 
         if ($user->hasRole(RoleName::HrAdmin->value)) {
-            return $user->entity_id === $employee->entity_id;
+            return $user->canAccessEntity($employee->entity_id);
         }
 
         return false;
@@ -113,7 +113,7 @@ class EmployeePolicy
         }
 
         if ($user->hasRole(RoleName::HrAdmin->value)) {
-            return $user->entity_id === $employee->entity_id;
+            return $user->canAccessEntity($employee->entity_id);
         }
 
         if ($user->hasRole(RoleName::Employee->value)) {
@@ -130,7 +130,7 @@ class EmployeePolicy
         }
 
         if ($user->hasRole(RoleName::HrAdmin->value)) {
-            return $user->entity_id === $employee->entity_id;
+            return $user->canAccessEntity($employee->entity_id);
         }
 
         if ($user->hasRole(RoleName::Employee->value)) {
