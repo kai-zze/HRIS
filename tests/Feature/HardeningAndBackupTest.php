@@ -12,11 +12,16 @@ use App\Filament\Resources\PayrollRuns\PayrollRunResource;
 use App\Models\DailyTimeRecord;
 use App\Models\Employee;
 use App\Models\Entity;
+use App\Models\SssContributionBracket;
 use App\Models\User;
 use Carbon\Carbon;
+use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\RolePermissionSeeder;
+use Database\Seeders\UserSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
+use RuntimeException;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class HardeningAndBackupTest extends TestCase
@@ -85,6 +90,11 @@ class HardeningAndBackupTest extends TestCase
         Carbon::setTestNow();
     }
 
+    public function test_hr_admin_registration_route_is_disabled_by_default(): void
+    {
+        $this->get('/admin/register')->assertNotFound();
+    }
+
     public function test_register_passkey_is_rate_limited_after_five_failed_attempts(): void
     {
         $this->seed(RolePermissionSeeder::class);
@@ -132,5 +142,41 @@ class HardeningAndBackupTest extends TestCase
     {
         $this->artisan('hris:backup', ['--keep' => 14])
             ->assertSuccessful();
+    }
+
+    public function test_production_database_seeder_creates_only_roles_and_statutory_baseline(): void
+    {
+        $originalEnvironment = $this->app->environment();
+
+        try {
+            $this->app['env'] = 'production';
+
+            $this->artisan('db:seed', [
+                '--class' => DatabaseSeeder::class,
+                '--force' => true,
+            ])->assertSuccessful();
+
+            $this->assertSame(0, User::query()->count());
+            $this->assertSame(0, Employee::query()->count());
+            $this->assertTrue(Role::query()->where('name', RoleName::Owner->value)->exists());
+            $this->assertTrue(Role::query()->where('name', RoleName::HrAdmin->value)->exists());
+            $this->assertGreaterThan(0, SssContributionBracket::query()->count());
+        } finally {
+            $this->app['env'] = $originalEnvironment;
+        }
+    }
+
+    public function test_demo_user_seeder_refuses_to_run_in_production(): void
+    {
+        $originalEnvironment = $this->app->environment();
+        $this->app['env'] = 'production';
+
+        try {
+            $this->expectException(RuntimeException::class);
+
+            $this->app->make(UserSeeder::class)->run();
+        } finally {
+            $this->app['env'] = $originalEnvironment;
+        }
     }
 }

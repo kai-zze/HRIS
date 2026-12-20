@@ -27,7 +27,7 @@ class EmployeeSeeder extends Seeder
         $entities = Entity::all()->keyBy('code');
 
         $sampleEmployees = [
-            // KM100 STC - Super Admin Executive Profile
+            // KM100 STC - Owner Executive Profile
             [
                 'entity_code' => 'STC',
                 'first_name' => 'Marco Antonio',

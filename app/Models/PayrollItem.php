@@ -98,6 +98,17 @@ class PayrollItem extends Model
         ];
     }
 
+    public function getMaskedBankAccountNumberAttribute(): string
+    {
+        $accountNumber = trim((string) $this->bank_account_number);
+
+        if ($accountNumber === '') {
+            return '—';
+        }
+
+        return '******'.substr($accountNumber, -4);
+    }
+
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()

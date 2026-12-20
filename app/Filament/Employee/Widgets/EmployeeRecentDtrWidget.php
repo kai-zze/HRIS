@@ -34,6 +34,9 @@ class EmployeeRecentDtrWidget extends BaseWidget
                     ->limit(5)
             )
             ->paginated(false)
+            ->emptyStateIcon('heroicon-o-clock')
+            ->emptyStateHeading('No attendance records yet')
+            ->emptyStateDescription('Punches recorded at the QR attendance terminal will appear here.')
             ->columns([
                 TextColumn::make('record_date')
                     ->label('Date')

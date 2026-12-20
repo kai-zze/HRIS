@@ -35,11 +35,11 @@ class UnifiedLoginRoutingTest extends TestCase
             ->assertDontSee('km-auth-portal');
     }
 
-    public function test_owner_super_admin_and_hr_auto_redirect_to_admin_even_from_portal_login(): void
+    public function test_owner_and_hr_auto_redirect_to_admin_even_from_portal_login(): void
     {
         Filament::setCurrentPanel(Filament::getPanel('portal'));
 
-        foreach ([RoleName::SuperAdmin->value, RoleName::Owner->value, RoleName::HrAdmin->value] as $role) {
+        foreach ([RoleName::Owner->value, RoleName::HrAdmin->value] as $role) {
             $user = User::factory()->create([
                 'password' => Hash::make('Secret123!'),
                 'is_active' => true,

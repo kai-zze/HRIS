@@ -286,7 +286,7 @@ class Phase2ServicesAndOwnerGuardsTest extends TestCase
         $this->assertEquals(2.0, (float) $credit->pending_days);
     }
 
-    public function test_owner_cannot_see_export_bank_or_print201_table_actions(): void
+    public function test_owner_can_see_export_bank_and_print201_table_actions(): void
     {
         Filament::setCurrentPanel(Filament::getPanel('admin'));
 
@@ -310,11 +310,11 @@ class Phase2ServicesAndOwnerGuardsTest extends TestCase
 
         Livewire::test(ListPayrollRuns::class)
             ->assertSuccessful()
-            ->assertTableActionHidden('export_bank', $run);
+            ->assertTableActionVisible('export_bank', $run);
 
         Livewire::test(ListEmployees::class)
             ->assertSuccessful()
-            ->assertTableActionHidden('print201', $employee);
+            ->assertTableActionVisible('print201', $employee);
     }
 
     public function test_hr_cannot_self_approve_own_leave_and_can_link_user_account_in_employee_form(): void
@@ -331,7 +331,7 @@ class Phase2ServicesAndOwnerGuardsTest extends TestCase
             'entity_id' => null,
             'is_active' => true,
         ]);
-        $superAdmin->assignRole(RoleName::SuperAdmin->value);
+        $superAdmin->assignRole(RoleName::Owner->value);
 
         $hrEmployee = $this->makeEmployee('TESTCO-0050');
         $hrEmployee->update(['user_id' => $hrUser->id]);

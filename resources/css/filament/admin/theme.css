@@ -1459,8 +1459,59 @@ html {
     max-width: calc(100vw - 2rem);
 }
 
-.fi-no-notification {
-    max-width: 100%;
+.fi-no-notification:not(.fi-inline) {
+    width: min(24rem, calc(100vw - 2rem));
+    max-width: min(24rem, calc(100vw - 2rem));
+}
+
+/* Dashboard chart widgets: fill their grid row so paired chart cards share one height. */
+.fi-wi-chart {
+    display: flex;
+    height: 100%;
+    min-width: 0;
+}
+
+.fi-wi-chart > .fi-section {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+}
+
+.fi-wi-chart > .fi-section > .fi-section-content-ctn {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.fi-wi-chart > .fi-section > .fi-section-content-ctn > .fi-section-content {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.fi-wi-chart .fi-async-component {
+    flex: 1 1 auto;
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+}
+
+.fi-wi-chart .fi-async-component-content {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.fi-wi-chart .fi-wi-chart-frame {
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 17.5rem;
+    height: auto;
+    aspect-ratio: auto;
 }
 
 /* Headcount distribution chart: aligned legend grid */
@@ -1468,8 +1519,6 @@ html {
     flex-direction: column;
     align-items: stretch;
     justify-content: flex-start;
-    aspect-ratio: auto;
-    height: 17.5rem;
 }
 
 .km-headcount-chart-canvas {
@@ -1548,8 +1597,8 @@ html {
 }
 
 @media (max-width: 767px) {
-    .fi-wi-chart .fi-wi-chart-frame.km-headcount-chart-frame {
-        height: 20rem;
+    .fi-wi-chart .fi-wi-chart-frame {
+        min-height: 20rem;
     }
 
     .km-headcount-chart-legend {
@@ -1751,14 +1800,7 @@ html {
 /* ---------- 9. Ultra-wide screens ---------- */
 @media (min-width: 1920px) {
     .fi-main {
-        max-width: 1760px;
         padding-inline: clamp(2rem, 2.5vw, 3.5rem) !important;
-    }
-}
-
-@media (min-width: 2560px) {
-    .fi-main {
-        max-width: 1920px;
     }
 }
 

@@ -129,7 +129,7 @@ class EmployeeIdCardService
         $user = $employee->user;
 
         if ($user instanceof User && $user->hasAnyRole([
-            RoleName::SuperAdmin->value,
+            RoleName::Owner->value,
             RoleName::HrAdmin->value,
         ])) {
             return IdCardType::Hr;

@@ -22,6 +22,7 @@ use UnitEnum;
 class EmployeeLoanResource extends Resource
 {
     use RestrictsToHrAndSuperAdmin;
+
     protected static ?string $model = EmployeeLoan::class;
 
     protected static string|array $routeMiddleware = [];

@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Filament\Resources\EmployeeLoans\EmployeeLoanResource;
+use App\Filament\Resources\PayrollRuns\Pages\ListPayrollRuns;
 use App\Filament\Resources\PayrollRuns\PayrollRunResource;
 use App\Filament\Resources\SssContributionBrackets\SssContributionBracketResource;
 use App\Filament\Resources\ThirteenthMonths\ThirteenthMonthResource;
@@ -19,11 +20,14 @@ use App\Models\SssContributionBracket;
 use App\Models\User;
 use App\Models\WithholdingTaxBracket;
 use App\Services\BankExportService;
+use App\Services\PayrollComplianceService;
 use App\Services\PayrollComputationService;
 use App\Services\ThirteenthMonthService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Database\Seeders\DatabaseSeeder;
+use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class Phase6PayrollTest extends TestCase
@@ -115,8 +119,10 @@ class Phase6PayrollTest extends TestCase
         $this->assertEquals(0.00, $service->calculateWithholdingTax(10000.00));
 
         // Bracket 2: 15,000 -> 0 + 15% of (15,000 - 10,417) = 15% of 4,583 = 687.45
-        $tax = $service->calculateWithholdingTax(15000.00);
-        $this->assertEquals(round((15000 - 10417) * 0.15, 2), $tax);
+        $this->assertSame(687.45, $service->calculateWithholdingTax(15000.00));
+
+        // Exact half-cent result: (15,012.50 - 10,417) * 15% = 689.325 -> 689.33 half-up
+        $this->assertSame(689.33, $service->calculateWithholdingTax(15012.50));
     }
 
     public function test_payroll_run_computation_generates_items_with_dtr_and_loans(): void
@@ -175,6 +181,13 @@ class Phase6PayrollTest extends TestCase
         $this->assertGreaterThan(0, $item->loan_deductions);
         $this->assertGreaterThan(0, $item->net_pay);
 
+        $attendanceSummary = $item->metadata['attendance_summary'];
+        $this->assertTrue($attendanceSummary['has_time_logs']);
+        $this->assertEquals(1.0, (float) $attendanceSummary['days_worked']);
+        $this->assertEquals(8.0, (float) $attendanceSummary['hours_worked']);
+        $this->assertSame(30, $attendanceSummary['late_minutes']);
+        $this->assertEquals(2.0, (float) $attendanceSummary['overtime_hours']);
+
         // Verify loan balance was amortized
         $loan->refresh();
         $this->assertEquals(4500.00, (float) $loan->balance_remaining);
@@ -213,6 +226,105 @@ class Phase6PayrollTest extends TestCase
 
         $this->assertNotEmpty($output);
         $this->assertStringStartsWith('%PDF', $output);
+    }
+
+    public function test_payslip_masks_bank_account_and_shows_attendance_summary(): void
+    {
+        $item = PayrollItem::with(['payrollRun', 'payrollRun.entity', 'employee', 'employee.department', 'employee.position'])->firstOrFail();
+        $item->update([
+            'bank_name' => 'BDO',
+            'bank_account_number' => '001234567890',
+            'late_minutes' => 15,
+            'undertime_minutes' => 10,
+            'regular_ot_hours' => 1.5,
+            'rest_day_ot_hours' => 0.5,
+            'holiday_ot_hours' => 0,
+            'metadata' => array_merge($item->metadata ?? [], [
+                'attendance_summary' => [
+                    'has_time_logs' => true,
+                    'days_worked' => 9.5,
+                    'hours_worked' => 76,
+                    'late_minutes' => 15,
+                    'undertime_minutes' => 10,
+                    'overtime_hours' => 2,
+                ],
+            ]),
+        ]);
+
+        $html = view('pdf.payslip', ['item' => $item->refresh()])->render();
+
+        $this->assertStringContainsString('******7890 (BDO)', $html);
+        $this->assertStringContainsString('BDO - ******7890', $html);
+        $this->assertStringNotContainsString('001234567890', $html);
+
+        $this->assertStringContainsString('Days Worked', $html);
+        $this->assertStringContainsString('Hours Worked', $html);
+        $this->assertStringContainsString('Late / Undertime', $html);
+        $this->assertStringContainsString('Overtime Hours', $html);
+        $this->assertStringContainsString('9.5', $html);
+        $this->assertStringContainsString('76 hrs', $html);
+        $this->assertStringContainsString('15m / 10m', $html);
+        $this->assertStringContainsString('2 hrs', $html);
+    }
+
+    public function test_payroll_approval_blocks_employees_with_missing_government_ids(): void
+    {
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+
+        $owner = User::where('email', 'superadmin@km100group.ph')->firstOrFail();
+        $employee = Employee::withoutGlobalScopes()->firstOrFail();
+        $employee->update([
+            'tin' => null,
+            'sss_number' => '',
+            'philhealth_number' => null,
+            'pagibig_number' => '',
+        ]);
+
+        $run = PayrollRun::create([
+            'entity_id' => $employee->entity_id,
+            'name' => 'December 1-15, 2026 Regular Cutoff - PETC',
+            'cutoff_start' => '2026-12-01',
+            'cutoff_end' => '2026-12-15',
+            'payout_date' => '2026-12-20',
+            'period_type' => 'first_half',
+            'year' => 2026,
+            'month' => 12,
+            'status' => 'draft',
+        ]);
+
+        PayrollItem::create([
+            'payroll_run_id' => $run->id,
+            'employee_id' => $employee->id,
+            'basic_salary' => 25000.00,
+            'basic_pay_earned' => 12500.00,
+            'daily_rate' => 1149.43,
+            'hourly_rate' => 143.68,
+            'gross_pay' => 12500.00,
+            'sss_ee' => 450.00,
+            'philhealth_ee' => 312.50,
+            'pagibig_ee' => 100.00,
+            'withholding_tax' => 689.33,
+            'total_deductions' => 1551.83,
+            'net_pay' => 10948.17,
+            'payment_method' => 'bank_transfer',
+            'bank_name' => 'BDO',
+            'bank_account_number' => '001234567890',
+        ]);
+
+        $issues = app(PayrollComplianceService::class)->governmentIdIssues($run);
+        $this->assertCount(1, $issues);
+        $this->assertSame(['TIN', 'SSS', 'PhilHealth', 'Pag-IBIG'], $issues[0]['missing_ids']);
+
+        $this->actingAs($owner);
+
+        Livewire::test(ListPayrollRuns::class)
+            ->callTableAction('approve', $run)
+            ->assertNotified('Payroll Approval Blocked');
+
+        $run->refresh();
+        $this->assertSame('draft', $run->status);
+        $this->assertNull($run->approved_by);
+        $this->assertNull($run->approved_at);
     }
 
     public function test_admin_and_portal_payroll_resources_render(): void

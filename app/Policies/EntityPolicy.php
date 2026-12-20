@@ -14,7 +14,6 @@ class EntityPolicy
     public function viewAny(User $user): bool
     {
         return $user->hasAnyRole([
-            RoleName::SuperAdmin->value,
             RoleName::Owner->value,
             RoleName::HrAdmin->value,
         ]);
@@ -35,12 +34,12 @@ class EntityPolicy
 
     public function create(User $user): bool
     {
-        return $user->hasRole(RoleName::SuperAdmin->value);
+        return $user->hasRole(RoleName::Owner->value);
     }
 
     public function update(User $user, Entity $entity): bool
     {
-        if ($user->hasRole(RoleName::SuperAdmin->value)) {
+        if ($user->hasRole(RoleName::Owner->value)) {
             return true;
         }
 
@@ -53,22 +52,22 @@ class EntityPolicy
 
     public function delete(User $user, Entity $entity): bool
     {
-        return $user->hasRole(RoleName::SuperAdmin->value);
+        return $user->hasRole(RoleName::Owner->value);
     }
 
     public function restore(User $user, Entity $entity): bool
     {
-        return $user->hasRole(RoleName::SuperAdmin->value);
+        return $user->hasRole(RoleName::Owner->value);
     }
 
     public function forceDelete(User $user, Entity $entity): bool
     {
-        return $user->hasRole(RoleName::SuperAdmin->value);
+        return $user->hasRole(RoleName::Owner->value);
     }
 
     public function manageSettings(User $user, Entity $entity): bool
     {
-        if ($user->hasRole(RoleName::SuperAdmin->value)) {
+        if ($user->hasRole(RoleName::Owner->value)) {
             return true;
         }
 

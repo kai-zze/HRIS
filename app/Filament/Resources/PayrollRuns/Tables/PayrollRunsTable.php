@@ -5,6 +5,7 @@ namespace App\Filament\Resources\PayrollRuns\Tables;
 use App\Models\PayrollRun;
 use App\Services\BankExportService;
 use App\Services\EntityContextService;
+use App\Services\PayrollComplianceService;
 use App\Services\PayrollComputationService;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -124,7 +125,48 @@ class PayrollRunsTable
                         ->color('success')
                         ->visible(fn (PayrollRun $record) => in_array($record->status, ['draft', 'review']) && (Auth::user()?->can('update', $record) ?? false))
                         ->requiresConfirmation()
+                        ->modalDescription(function (PayrollRun $record): string {
+                            $issues = app(PayrollComplianceService::class)->governmentIdIssues($record);
+
+                            if ($issues === []) {
+                                return 'This will mark the payroll run as approved.';
+                            }
+
+                            $names = collect($issues)->pluck('employee_name')->take(3)->implode(', ');
+                            $remaining = count($issues) - 3;
+
+                            return sprintf(
+                                'Approval is blocked: %d employee(s) have non-zero statutory deductions or withholding tax with missing government IDs (%s%s).',
+                                count($issues),
+                                $names,
+                                $remaining > 0 ? ', and '.$remaining.' more' : '',
+                            );
+                        })
                         ->action(function (PayrollRun $record) {
+                            $issues = app(PayrollComplianceService::class)->governmentIdIssues($record);
+
+                            if ($issues !== []) {
+                                $details = collect($issues)
+                                    ->take(5)
+                                    ->map(fn (array $issue): string => sprintf(
+                                        '%s (%s): %s',
+                                        $issue['employee_name'],
+                                        $issue['employee_number'],
+                                        implode(', ', $issue['missing_ids']),
+                                    ))
+                                    ->implode('; ');
+                                $remaining = count($issues) - 5;
+
+                                Notification::make()
+                                    ->title('Payroll Approval Blocked')
+                                    ->body('Missing government IDs: '.$details.($remaining > 0 ? "; and {$remaining} more employee(s)." : '.'))
+                                    ->danger()
+                                    ->persistent()
+                                    ->send();
+
+                                return;
+                            }
+
                             $record->update([
                                 'status' => 'approved',
                                 'approved_by' => Auth::id(),

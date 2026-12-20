@@ -3,7 +3,6 @@
 namespace App\Http\Middleware;
 
 use App\Enums\EntityCode;
-use App\Enums\RoleName;
 use App\Models\User;
 use App\Services\EntityContextService;
 use Closure;
@@ -24,16 +23,6 @@ class EntityContextMiddleware
         }
 
         $entityContext = app(EntityContextService::class);
-
-        if ($user->hasRole(RoleName::SuperAdmin->value)) {
-            $justSwitched = $request->session()->pull('km100_just_switched_entity', false);
-
-            if (! $justSwitched && $request->isMethod('GET') && ! $request->hasHeader('X-Livewire') && ! $request->hasHeader('X-Livewire-Navigate')) {
-                $entityContext->setActiveEntity(null);
-            }
-        } else {
-            $entityContext->setActiveEntity($user->entity_id);
-        }
 
         $activeEntity = $entityContext->activeEntity();
         $code = EntityCode::tryFrom((string) ($activeEntity?->code ?? ''));

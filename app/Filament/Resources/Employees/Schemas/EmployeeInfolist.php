@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Employees\Schemas;
 
 use App\Models\Employee;
 use App\Services\EmployeeIdCardService;
+use Carbon\Carbon;
 use Filament\Infolists\Components\ImageEntry;
 use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\RepeatableEntry\TableColumn;
@@ -67,8 +68,8 @@ class EmployeeInfolist
                                                     return sprintf(
                                                         '%s (%s - %s)',
                                                         $record->workSchedule->name,
-                                                        \Carbon\Carbon::parse($record->workSchedule->time_in)->format('g:i A'),
-                                                        \Carbon\Carbon::parse($record->workSchedule->time_out)->format('g:i A'),
+                                                        Carbon::parse($record->workSchedule->time_in)->format('g:i A'),
+                                                        Carbon::parse($record->workSchedule->time_out)->format('g:i A'),
                                                     );
                                                 }
 

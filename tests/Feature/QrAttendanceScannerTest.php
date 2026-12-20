@@ -22,7 +22,7 @@ class QrAttendanceScannerTest extends TestCase
 
     private function createSuperAdminAndEmployee(): array
     {
-        Role::firstOrCreate(['name' => RoleName::SuperAdmin->value]);
+        Role::firstOrCreate(['name' => RoleName::Owner->value]);
 
         $entity = Entity::create([
             'code' => 'STC',
@@ -32,13 +32,13 @@ class QrAttendanceScannerTest extends TestCase
         ]);
 
         $admin = User::create([
-            'name' => 'Super Admin',
+            'name' => 'Owner',
             'email' => 'admin@test.ph',
             'password' => 'Password123!',
             'entity_id' => null,
             'is_active' => true,
         ]);
-        $admin->assignRole(RoleName::SuperAdmin->value);
+        $admin->assignRole(RoleName::Owner->value);
 
         $employee = Employee::create([
             'entity_id' => $entity->id,

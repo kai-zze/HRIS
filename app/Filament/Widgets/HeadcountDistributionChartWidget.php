@@ -28,9 +28,9 @@ class HeadcountDistributionChartWidget extends ChartWidget
         '#475569',
     ];
 
-    protected static ?bool $isLazyLoaded = false;
+    protected static ?bool $isLazyLoaded = true;
 
-    protected static bool $isLazy = false;
+    protected static bool $isLazy = true;
 
     protected ?string $heading = 'Group Headcount by Operating Entity';
 

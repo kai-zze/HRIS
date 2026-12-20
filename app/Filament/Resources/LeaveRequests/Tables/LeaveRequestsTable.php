@@ -4,7 +4,7 @@ namespace App\Filament\Resources\LeaveRequests\Tables;
 
 use App\Enums\RequestStatus;
 use App\Enums\RoleName;
-use App\Models\Entity;
+use App\Filament\Support\EntitySelect;
 use App\Models\LeaveRequest;
 use App\Models\User;
 use App\Services\EntityContextService;
@@ -16,7 +16,6 @@ use Filament\Notifications\Notification;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Auth;
 
@@ -46,16 +45,7 @@ class LeaveRequestsTable
             ->defaultSort('start_date', 'desc')
             ->paginated([25, 50, 100])
             ->filters([
-                SelectFilter::make('entity_id')
-                    ->label('Entity')
-                    ->options(fn (): array => Entity::query()
-                        ->where('is_active', true)
-                        ->orderBy('short_name')
-                        ->pluck('short_name', 'id')
-                        ->all())
-                    ->query(fn (Builder $query, array $data): Builder => filled($data['value'] ?? null)
-                        ? $query->whereHas('employee', fn (Builder $eq): Builder => $eq->where('entity_id', $data['value']))
-                        : $query)
+                EntitySelect::filter(relationship: 'employee')
                     ->visible(fn (): bool => ! app(EntityContextService::class)->isScopedToSingleEntity()),
                 SelectFilter::make('status')->options(RequestStatus::class),
             ])
@@ -174,7 +164,7 @@ class LeaveRequestsTable
             return false;
         }
 
-        if (! $user->hasAnyRole([RoleName::SuperAdmin->value, RoleName::HrAdmin->value])) {
+        if (! $user->hasAnyRole([RoleName::Owner->value, RoleName::HrAdmin->value])) {
             return false;
         }
 
@@ -182,7 +172,7 @@ class LeaveRequestsTable
             return false;
         }
 
-        // Prevent HR from approving/rejecting their own leave; Super Admin must review it.
+        // Prevent HR from approving/rejecting their own leave; Owner must review it.
         if ($record->employee?->user_id === $user->id && ! $user->isSuperAdmin()) {
             return false;
         }

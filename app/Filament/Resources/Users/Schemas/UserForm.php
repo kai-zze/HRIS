@@ -52,7 +52,7 @@ class UserForm
                             ->dehydrated()
                             ->required(fn (): bool => Auth::user() instanceof User && ! Auth::user()->hasGroupWideAccess())
                             ->searchable()
-                            ->placeholder('Global (Super Admin only)'),
+                            ->placeholder('Global (Owner only)'),
                         Select::make('roles')
                             ->label('Assigned Role')
                             ->relationship(
@@ -61,7 +61,7 @@ class UserForm
                                 modifyQueryUsing: function (Builder $query): Builder {
                                     $user = Auth::user();
                                     if ($user instanceof User && ! $user->isSuperAdmin()) {
-                                        $query->where('name', '!=', RoleName::SuperAdmin->value);
+                                        $query->where('name', '!=', RoleName::Owner->value);
                                     }
 
                                     return $query->orderBy('id');

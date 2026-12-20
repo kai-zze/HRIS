@@ -16,7 +16,7 @@ use Symfony\Component\HttpFoundation\Response;
 class AutoLoginSuperAdmin
 {
     /**
-     * Optionally log in as the configured demo Super Admin.
+     * Optionally log in as the configured demo Owner.
      *
      * This is strictly opt-in (HRIS_AUTO_LOGIN=true), local-only, and never
      * active during automated tests. Production requests must authenticate.
@@ -80,8 +80,8 @@ class AutoLoginSuperAdmin
                 ]
             );
 
-            if (Role::query()->where('name', RoleName::SuperAdmin->value)->exists()) {
-                $user->syncRoles([RoleName::SuperAdmin->value]);
+            if (Role::query()->where('name', RoleName::Owner->value)->exists()) {
+                $user->syncRoles([RoleName::Owner->value]);
             }
         }
 

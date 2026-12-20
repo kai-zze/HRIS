@@ -12,11 +12,11 @@ use Spatie\Permission\Models\Role;
 class CreateSuperAdmin extends Command
 {
     protected $signature = 'hris:create-super-admin
-                            {--name= : Full name of the Super Admin}
+                            {--name= : Full name of the Owner}
                             {--email= : Email address for login}
                             {--password= : Password (min 8 characters)}';
 
-    protected $description = 'Create a new Super Admin user account for the HRIS';
+    protected $description = 'Create a new Owner (super admin) user account for the HRIS';
 
     public function handle(): int
     {
@@ -57,7 +57,7 @@ class CreateSuperAdmin extends Command
         }
 
         Role::query()->firstOrCreate([
-            'name' => RoleName::SuperAdmin->value,
+            'name' => RoleName::Owner->value,
             'guard_name' => 'web',
         ]);
 
@@ -70,13 +70,13 @@ class CreateSuperAdmin extends Command
         ]);
 
         $user->forceFill(['email_verified_at' => now()])->save();
-        $user->syncRoles([RoleName::SuperAdmin->value]);
+        $user->syncRoles([RoleName::Owner->value]);
 
         $this->newLine();
-        $this->info('Super Admin created successfully.');
+        $this->info('Owner created successfully.');
         $this->table(
             ['ID', 'Name', 'Email', 'Role', 'Login URL'],
-            [[$user->id, $user->name, $user->email, RoleName::SuperAdmin->value, url('/admin/login')]],
+            [[$user->id, $user->name, $user->email, RoleName::Owner->value, url('/admin/login')]],
         );
 
         return self::SUCCESS;

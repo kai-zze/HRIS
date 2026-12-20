@@ -2,19 +2,16 @@
 
 namespace App\Filament\Resources\Departments\Tables;
 
-use App\Models\Entity;
-use App\Models\User;
+use App\Filament\Support\EntitySelect;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\RestoreBulkAction;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
-use Illuminate\Support\Facades\Auth;
 
 class DepartmentsTable
 {
@@ -52,10 +49,7 @@ class DepartmentsTable
             ])
             ->defaultSort('name')
             ->filters([
-                SelectFilter::make('entity_id')
-                    ->label('Entity')
-                    ->options(fn (): array => Entity::query()->orderBy('short_name')->pluck('short_name', 'id')->all())
-                    ->visible(fn (): bool => Auth::user() instanceof User && Auth::user()->hasGroupWideAccess()),
+                EntitySelect::filter(),
                 TernaryFilter::make('is_active')
                     ->label('Status')
                     ->trueLabel('Active departments')

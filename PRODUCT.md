@@ -1,4 +1,4 @@
-sddddddddd# Product
+# Product
 
 <!-- impeccable:product-schema 1 -->
 
@@ -8,14 +8,14 @@ web
 
 ## Stack
 
-Laravel 13 + PHP 8.3 + Filament 5 + MySQL 8.4 + Tailwind CSS v4 (per user specification).
+Laravel 13 + PHP 8.4.1+ + Filament 5 + MySQL 8.4 + Tailwind CSS v4.
 
 ## Users
 
-- **Super Admin:** Group-level executive/IT/HR lead overseeing all 5 KM100 entities with global visibility and an active entity switcher.
-- **HR Admin (per entity):** Entity-scoped HR practitioner managing 201 files, attendance, leave, payroll, recruitment, performance, and training for one entity.
-- **Manager / Supervisor:** Department or team lead approving leave/overtime and submitting employee evaluations within their entity.
-- **Employee:** Staff across the 5 KM100 entities using the self-service portal for profile, DTR, leave, and payslips.
+- **Owner:** System owner with full global access across all entities, including entity switching, users, roles, settings, reports, and audit logs. Replaces the legacy Super Admin role.
+- **HR Admin (per entity):** Entity-scoped HR practitioner managing employees, attendance, leave, payroll, recruitment, performance, and training for their assigned entity. Can self-register with a company passkey when registration is enabled.
+- **Employee:** Self-service portal access for personal profile, DTR, leave requests, payslips, performance, and company announcements.
+- **Attendance Kiosk:** Backend-only front-desk role limited to the QR attendance scanner for recording employee time-in and time-out.
 
 ## Product Purpose
 

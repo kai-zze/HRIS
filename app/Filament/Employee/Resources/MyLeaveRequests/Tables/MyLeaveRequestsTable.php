@@ -38,13 +38,13 @@ class MyLeaveRequestsTable
                     ->label('Status')
                     ->color(fn (RequestStatus $state): string => match ($state) {
                         RequestStatus::Pending => 'warning',
-                        RequestStatus::Endorsed => 'info',
+                        RequestStatus::ApprovedByManager => 'info',
                         RequestStatus::Approved => 'success',
                         RequestStatus::Rejected, RequestStatus::Cancelled => 'danger',
                     })
                     ->icon(fn (RequestStatus $state): string => match ($state) {
                         RequestStatus::Pending => 'heroicon-m-clock',
-                        RequestStatus::Endorsed => 'heroicon-m-arrow-path',
+                        RequestStatus::ApprovedByManager => 'heroicon-m-arrow-path',
                         RequestStatus::Approved => 'heroicon-m-check-badge',
                         RequestStatus::Rejected, RequestStatus::Cancelled => 'heroicon-m-x-circle',
                     }),

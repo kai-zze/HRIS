@@ -94,13 +94,15 @@ class TimeAttendanceLeaveSeeder extends Seeder
         foreach ($allEmployees as $emp) {
             foreach ([$vlType, $slType, $elType] as $type) {
                 if ($type) {
+                    $usedDays = rand(1, 4);
+
                     LeaveCredit::firstOrCreate(
-                        ['employee_id' => $emp->id, 'leave_type_id' => $type->id, 'year' => 2026],
+                        ['employee_id' => $emp->id, 'leave_type_id' => $type->id, 'year' => (int) now()->year],
                         [
                             'allocated_days' => $type->default_credit_days,
-                            'used_days' => rand(1, 4),
+                            'used_days' => $usedDays,
                             'pending_days' => 0,
-                            'remaining_days' => $type->default_credit_days - 3,
+                            'remaining_days' => $type->default_credit_days - $usedDays,
                         ]
                     );
                 }

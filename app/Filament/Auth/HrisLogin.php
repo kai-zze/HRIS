@@ -78,7 +78,7 @@ abstract class HrisLogin extends BaseLogin
                 && Hash::check((string) ($data['password'] ?? ''), (string) $user->password)
             ) {
                 throw ValidationException::withMessages([
-                    'data.email' => 'Your account has been deactivated or locked. Please contact your Super Admin.',
+                    'data.email' => 'Your account has been deactivated or locked. Please contact your system Owner.',
                 ]);
             }
 

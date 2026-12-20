@@ -62,7 +62,7 @@ class Phase1MultiEntityIsolationTest extends TestCase
             'entity_id' => null,
             'is_active' => true,
         ]);
-        $superAdmin->assignRole(RoleName::SuperAdmin->value);
+        $superAdmin->assignRole(RoleName::Owner->value);
 
         $userA = User::factory()->create(['entity_id' => $this->entityA->id, 'is_active' => true]);
         $userB = User::factory()->create(['entity_id' => $this->entityB->id, 'is_active' => true]);
@@ -305,7 +305,7 @@ class Phase1MultiEntityIsolationTest extends TestCase
         ]);
 
         $superAdmin = User::factory()->create(['entity_id' => null, 'is_active' => true]);
-        $superAdmin->assignRole(RoleName::SuperAdmin->value);
+        $superAdmin->assignRole(RoleName::Owner->value);
 
         $this->actingAs($superAdmin);
         $this->startSession();

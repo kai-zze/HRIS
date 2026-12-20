@@ -11,7 +11,7 @@ class ListDailyTimeRecords extends Page
 
     protected string $view = 'filament.pages.attendance-coming-soon';
 
-    protected static ?string $title = 'Daily Time Records (Coming Soon)';
+    protected static ?string $title = 'Daily Time Records';
 
     /**
      * @return array<string, mixed>

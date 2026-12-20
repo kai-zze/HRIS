@@ -7,7 +7,7 @@ use Filament\Http\Middleware\Authenticate as BaseAuthenticate;
 class Authenticate extends BaseAuthenticate
 {
     /**
-     * Authenticate the user, optionally auto-logging in the demo Super Admin.
+     * Authenticate the user, optionally auto-logging in the demo Owner.
      *
      * The bypass is opt-in (HRIS_AUTO_LOGIN=true), local-only, and disabled
      * during automated tests.

@@ -14,7 +14,7 @@ class PositionPolicy
     public function viewAny(User $user): bool
     {
         return $user->hasAnyRole([
-            RoleName::SuperAdmin->value,
+            RoleName::Owner->value,
             RoleName::HrAdmin->value,
         ]);
     }
@@ -27,14 +27,14 @@ class PositionPolicy
     public function create(User $user): bool
     {
         return $user->hasAnyRole([
-            RoleName::SuperAdmin->value,
+            RoleName::Owner->value,
             RoleName::HrAdmin->value,
         ]);
     }
 
     public function update(User $user, Position $position): bool
     {
-        if ($user->hasRole(RoleName::SuperAdmin->value)) {
+        if ($user->hasRole(RoleName::Owner->value)) {
             return true;
         }
 
@@ -47,7 +47,7 @@ class PositionPolicy
 
     public function delete(User $user, Position $position): bool
     {
-        if ($user->hasRole(RoleName::SuperAdmin->value)) {
+        if ($user->hasRole(RoleName::Owner->value)) {
             return true;
         }
 
@@ -65,6 +65,6 @@ class PositionPolicy
 
     public function forceDelete(User $user, Position $position): bool
     {
-        return $user->hasRole(RoleName::SuperAdmin->value);
+        return $user->hasRole(RoleName::Owner->value);
     }
 }

@@ -14,7 +14,6 @@ class EmployeePolicy
     public function viewAny(User $user): bool
     {
         return $user->hasAnyRole([
-            RoleName::SuperAdmin->value,
             RoleName::Owner->value,
             RoleName::HrAdmin->value,
         ]);
@@ -40,14 +39,14 @@ class EmployeePolicy
     public function create(User $user): bool
     {
         return $user->hasAnyRole([
-            RoleName::SuperAdmin->value,
+            RoleName::Owner->value,
             RoleName::HrAdmin->value,
         ]);
     }
 
     public function update(User $user, Employee $employee): bool
     {
-        if ($user->hasRole(RoleName::SuperAdmin->value)) {
+        if ($user->hasRole(RoleName::Owner->value)) {
             return true;
         }
 
@@ -64,7 +63,7 @@ class EmployeePolicy
 
     public function delete(User $user, Employee $employee): bool
     {
-        if ($user->hasRole(RoleName::SuperAdmin->value)) {
+        if ($user->hasRole(RoleName::Owner->value)) {
             return true;
         }
 
@@ -77,7 +76,7 @@ class EmployeePolicy
 
     public function restore(User $user, Employee $employee): bool
     {
-        if ($user->hasRole(RoleName::SuperAdmin->value)) {
+        if ($user->hasRole(RoleName::Owner->value)) {
             return true;
         }
 
@@ -90,12 +89,12 @@ class EmployeePolicy
 
     public function forceDelete(User $user, Employee $employee): bool
     {
-        return $user->hasRole(RoleName::SuperAdmin->value);
+        return $user->hasRole(RoleName::Owner->value);
     }
 
     public function viewSalary(User $user, Employee $employee): bool
     {
-        if ($user->hasRole(RoleName::SuperAdmin->value)) {
+        if ($user->hasRole(RoleName::Owner->value)) {
             return true;
         }
 
@@ -108,7 +107,7 @@ class EmployeePolicy
 
     public function manageDocuments(User $user, Employee $employee): bool
     {
-        if ($user->hasRole(RoleName::SuperAdmin->value)) {
+        if ($user->hasRole(RoleName::Owner->value)) {
             return true;
         }
 
@@ -125,7 +124,7 @@ class EmployeePolicy
 
     public function viewPerformance(User $user, Employee $employee): bool
     {
-        if ($user->hasRole(RoleName::SuperAdmin->value)) {
+        if ($user->hasRole(RoleName::Owner->value)) {
             return true;
         }
 

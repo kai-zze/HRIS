@@ -10,6 +10,7 @@ use App\Filament\Employee\Pages\MyProfile;
 use App\Filament\Employee\Resources\MyDailyTimeRecords\MyDailyTimeRecordResource;
 use App\Filament\Employee\Resources\MyDailyTimeRecords\Pages\ListMyDailyTimeRecords;
 use App\Filament\Employee\Resources\MyLeaveRequests\Pages\CreateMyLeaveRequest;
+use App\Filament\Employee\Resources\MyLeaveRequests\Pages\ListMyLeaveRequests;
 use App\Models\Announcement;
 use App\Models\DailyTimeRecord;
 use App\Models\Employee;
@@ -17,6 +18,7 @@ use App\Models\EmployeePerformanceRanking;
 use App\Models\Entity;
 use App\Models\EvaluationPeriod;
 use App\Models\LeaveCredit;
+use App\Models\LeaveRequest;
 use App\Models\LeaveType;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
@@ -120,6 +122,30 @@ class Phase4EmployeeSelfServiceTest extends TestCase
         Livewire::test(ListMyDailyTimeRecords::class)
             ->assertOk()
             ->assertSee('My Attendance QR ID');
+    }
+
+    public function test_employee_can_list_leave_requests_across_all_statuses(): void
+    {
+        $leaveType = LeaveType::withoutGlobalScopes()->where('code', 'VL')->first()
+            ?? LeaveType::withoutGlobalScopes()->firstOrFail();
+
+        foreach (RequestStatus::cases() as $status) {
+            LeaveRequest::withoutGlobalScopes()->create([
+                'employee_id' => $this->employee->id,
+                'leave_type_id' => $leaveType->id,
+                'start_date' => now()->addDays(5)->toDateString(),
+                'end_date' => now()->addDays(6)->toDateString(),
+                'number_of_days' => 2,
+                'reason' => "Leave request with {$status->value} status",
+                'status' => $status,
+            ]);
+        }
+
+        $this->actingAs($this->user);
+
+        Livewire::test(ListMyLeaveRequests::class)
+            ->assertOk()
+            ->assertSee(RequestStatus::ApprovedByManager->getLabel());
     }
 
     public function test_employee_can_file_leave_request_with_sufficient_balance(): void

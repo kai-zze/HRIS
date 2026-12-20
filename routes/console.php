@@ -12,3 +12,8 @@ Schedule::command('hris:backup')
     ->dailyAt('02:00')
     ->timezone('Asia/Manila')
     ->withoutOverlapping();
+
+Schedule::command('hris:send-hr-reminders')
+    ->dailyAt('08:00')
+    ->timezone('Asia/Manila')
+    ->withoutOverlapping();

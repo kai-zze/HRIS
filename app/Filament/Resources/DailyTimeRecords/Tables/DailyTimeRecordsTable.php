@@ -4,6 +4,7 @@ namespace App\Filament\Resources\DailyTimeRecords\Tables;
 
 use App\Enums\AttendanceStatus;
 use App\Exports\MonthlyAttendanceSummaryExport;
+use App\Filament\Pages\Attendance;
 use App\Models\Employee;
 use App\Models\User;
 use App\Services\AttendanceService;
@@ -113,8 +114,8 @@ class DailyTimeRecordsTable
                     ->icon('heroicon-o-qr-code')
                     ->color('warning')
                     ->modalHeading('QR ID Attendance Terminal')
-                    ->modalDescription('Contactless Employee ID QR Badge Timekeeper Terminal')
-                    ->modalSubmitActionLabel('Import Offline CSV Backup')
+                    ->modalDescription('Scan employee QR IDs at the live Attendance & QR Scan terminal, or import an offline CSV backup.')
+                    ->modalSubmitActionLabel('Import CSV')
                     ->form([
                         Placeholder::make('qr_status')
                             ->label('')
@@ -129,17 +130,19 @@ class DailyTimeRecordsTable
                                         <div class="space-y-1">
                                             <div class="flex items-center gap-2">
                                                 <h4 class="font-bold text-sm text-zinc-900 dark:text-zinc-100">Contactless QR ID Timeclock</h4>
-                                                <span class="inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">Coming Soon</span>
+                                                <span class="inline-flex items-center rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300">Live Terminal</span>
                                             </div>
                                             <p class="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
-                                                A dedicated <strong>QR ID Badge Scanner</strong> module is currently in active development. Employees will soon scan their digital or printed company QR ID at optical kiosks for instant Time In and Time Out.
+                                                Employees scan their digital or printed company QR ID at the <strong>Attendance &amp; QR Scan</strong> terminal for instant Time In and Time Out.
+                                                <a href="'.e(Attendance::getUrl()).'" class="font-semibold underline">Open the QR Scanner terminal</a>,
+                                                or use the CSV import below to backfill offline punches.
                                             </p>
                                         </div>
                                     </div>
                                 </div>
                             ')),
                         Section::make('Offline / Backup CSV Punch Import')
-                            ->description('Optional backup CSV upload while the live QR scanner terminal is being finalized.')
+                            ->description('Upload a CSV file of employee punches to backfill or import offline attendance records.')
                             ->collapsed()
                             ->schema([
                                 FileUpload::make('csv_file')
@@ -151,8 +154,8 @@ class DailyTimeRecordsTable
                     ->action(function (array $data) {
                         if (empty($data['csv_file'])) {
                             Notification::make()
-                                ->title('QR ID Scanner Coming Soon')
-                                ->body('Live QR ID scanning is currently under development. No offline CSV file was uploaded.')
+                                ->title('No CSV File Uploaded')
+                                ->body('Select an attendance CSV file to import, or open the Attendance & QR Scan terminal for live QR scanning.')
                                 ->info()
                                 ->send();
 

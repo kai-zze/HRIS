@@ -177,6 +177,15 @@ class PayrollComputationService
             }
         }
 
+        $standardDailyHours = max(1.0, (float) config('hris.standard_daily_hours', 8.0));
+        $daysWorked = round(
+            (float) $dtrs->sum(fn (DailyTimeRecord $dtr): float => min(1.0, (float) $dtr->regular_hours / $standardDailyHours)),
+            2,
+            PHP_ROUND_HALF_UP,
+        );
+        $hoursWorked = round((float) $dtrs->sum('regular_hours'), 2, PHP_ROUND_HALF_UP);
+        $overtimeHours = round($regularOtHours + $restDayOtHours + $holidayOtHours, 2, PHP_ROUND_HALF_UP);
+
         $absentDeduction = round($absentDays * $dailyRate, 2);
         $lateDeduction = round($lateMinutes * ($hourlyRate / 60), 2);
         $undertimeDeduction = round($undertimeMinutes * ($hourlyRate / 60), 2);
@@ -248,7 +257,8 @@ class PayrollComputationService
         $taxableIncome = 0.00;
 
         if (! $structure->is_minimum_wage_earner) {
-            $taxableIncome = max(0.00, $grossPay - $nonTaxableAllowances - $totalStatutoryEe);
+            $grossTaxablePay = max(0.00, round($grossPay - $nonTaxableAllowances, 2, PHP_ROUND_HALF_UP));
+            $taxableIncome = max(0.00, round($grossTaxablePay - $totalStatutoryEe, 2, PHP_ROUND_HALF_UP));
             $withholdingTax = $this->calculateWithholdingTax($taxableIncome, $payFrequency);
         }
 
@@ -352,6 +362,14 @@ class PayrollComputationService
                     'allowances' => $allowancesBreakdown,
                     'deductions' => $deductionsBreakdown,
                     'loans' => $loanBreakdown,
+                    'attendance_summary' => [
+                        'has_time_logs' => $dtrs->isNotEmpty(),
+                        'days_worked' => $daysWorked,
+                        'hours_worked' => $hoursWorked,
+                        'late_minutes' => $lateMinutes,
+                        'undertime_minutes' => $undertimeMinutes,
+                        'overtime_hours' => $overtimeHours,
+                    ],
                 ],
             ]
         );
@@ -430,11 +448,15 @@ class PayrollComputationService
             return 0.00;
         }
 
-        $baseTax = (float) $bracket->base_tax;
-        $excessRate = (float) $bracket->excess_rate_percent / 100;
-        $excess = max(0.00, $taxableIncome - (float) $bracket->range_min);
+        $baseTaxCents = (int) round((float) $bracket->base_tax * 100, 0, PHP_ROUND_HALF_UP);
+        $taxableIncomeCents = (int) round($taxableIncome * 100, 0, PHP_ROUND_HALF_UP);
+        $bracketMinCents = (int) round((float) $bracket->range_min * 100, 0, PHP_ROUND_HALF_UP);
+        $excessCents = max(0, $taxableIncomeCents - $bracketMinCents);
 
-        return round($baseTax + ($excess * $excessRate), 2);
+        // Work in centavos so exact half-cent results are not lost to float precision before half-up rounding.
+        $excessTaxCents = (int) round($excessCents * (float) $bracket->excess_rate_percent / 100, 0, PHP_ROUND_HALF_UP);
+
+        return round(($baseTaxCents + $excessTaxCents) / 100, 2, PHP_ROUND_HALF_UP);
     }
 
     private function loadReferenceData(): void

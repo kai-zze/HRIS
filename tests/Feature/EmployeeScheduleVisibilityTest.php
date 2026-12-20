@@ -39,7 +39,7 @@ class EmployeeScheduleVisibilityTest extends TestCase
         Filament::setCurrentPanel(Filament::getPanel('admin'));
 
         $this->superAdmin = User::query()
-            ->role(RoleName::SuperAdmin->value)
+            ->role(RoleName::Owner->value)
             ->firstOrFail();
 
         $this->employee = Employee::withoutGlobalScopes()->firstOrFail();

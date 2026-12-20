@@ -43,43 +43,44 @@ class EmployeeLeaveStatsWidget extends BaseWidget
             ->with('leaveType')
             ->get();
 
-        $vacationCredit = $credits->first(fn ($c) => str_contains(strtolower($c->leaveType?->name ?? ''), 'vacation'));
-        $sickCredit = $credits->first(fn ($c) => str_contains(strtolower($c->leaveType?->name ?? ''), 'sick'));
-        $emergencyCredit = $credits->first(fn ($c) => str_contains(strtolower($c->leaveType?->name ?? ''), 'emergency'));
-
         $pendingRequests = LeaveRequest::query()
             ->withoutGlobalScopes()
             ->where('employee_id', $employee->id)
             ->where('status', RequestStatus::Pending)
             ->count();
 
+        $leaveUrl = url('/portal/my-leave-requests');
+
+        $categories = [
+            ['label' => 'Vacation Leave', 'keyword' => 'vacation', 'icon' => 'heroicon-m-sun', 'color' => 'primary'],
+            ['label' => 'Sick Leave', 'keyword' => 'sick', 'icon' => 'heroicon-m-heart', 'color' => 'success'],
+            ['label' => 'Emergency Leave', 'keyword' => 'emergency', 'icon' => 'heroicon-m-shield-exclamation', 'color' => 'warning'],
+        ];
+
         $stats = [];
 
-        if ($vacationCredit) {
-            $stats[] = Stat::make('Vacation Leave', sprintf('%.1f Days', $vacationCredit->remaining_days))
-                ->description(sprintf('Allocated: %.1f | Used: %.1f', $vacationCredit->allocated_days, $vacationCredit->used_days))
-                ->descriptionIcon('heroicon-m-sun')
-                ->color('primary');
-        }
+        foreach ($categories as $category) {
+            $credit = $credits->first(fn ($c) => str_contains(strtolower($c->leaveType?->name ?? ''), $category['keyword']));
 
-        if ($sickCredit) {
-            $stats[] = Stat::make('Sick Leave', sprintf('%.1f Days', $sickCredit->remaining_days))
-                ->description(sprintf('Allocated: %.1f | Used: %.1f', $sickCredit->allocated_days, $sickCredit->used_days))
-                ->descriptionIcon('heroicon-m-heart')
-                ->color('success');
-        }
+            $stat = Stat::make($category['label'], sprintf('%.1f Days', $credit ? (float) $credit->remaining_days : 0.0))
+                ->descriptionIcon($credit ? $category['icon'] : 'heroicon-m-information-circle')
+                ->color($credit ? $category['color'] : 'gray')
+                ->url($leaveUrl);
 
-        if ($emergencyCredit) {
-            $stats[] = Stat::make('Emergency Leave', sprintf('%.1f Days', $emergencyCredit->remaining_days))
-                ->description(sprintf('Allocated: %.1f | Used: %.1f', $emergencyCredit->allocated_days, $emergencyCredit->used_days))
-                ->descriptionIcon('heroicon-m-shield-exclamation')
-                ->color('warning');
+            if ($credit) {
+                $stat->description(sprintf('Allocated: %.1f | Used: %.1f', $credit->allocated_days, $credit->used_days));
+            } else {
+                $stat->description('No leave credits on file');
+            }
+
+            $stats[] = $stat;
         }
 
         $stats[] = Stat::make('Pending Requests', (string) $pendingRequests)
             ->description('Applications awaiting supervisor / HR action')
             ->descriptionIcon('heroicon-m-clock')
-            ->color($pendingRequests > 0 ? 'warning' : 'gray');
+            ->color($pendingRequests > 0 ? 'warning' : 'gray')
+            ->url($leaveUrl);
 
         return $stats;
     }

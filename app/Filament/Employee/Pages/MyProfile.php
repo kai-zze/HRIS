@@ -162,7 +162,7 @@ class MyProfile extends Page implements HasForms
                         Repeater::make('emergency_contacts')
                             ->hiddenLabel()
                             ->itemLabel(fn (array $state): string => filled($state['name'] ?? null)
-                                ? $state['name'] . (filled($state['relationship'] ?? null) ? " ({$state['relationship']})" : '')
+                                ? $state['name'].(filled($state['relationship'] ?? null) ? " ({$state['relationship']})" : '')
                                 : 'Emergency Contact')
                             ->schema([
                                 TextInput::make('name')

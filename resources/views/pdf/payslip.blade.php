@@ -3,6 +3,17 @@
     $brandHex = $entityCode?->brandHex() ?? '#18181b';
     $brandAa = $entityCode?->brandAccessibleHex() ?? '#18181b';
     $brandSoft = $entityCode?->brandSoftHex() ?? '#f4f4f5';
+
+    $attendance = is_array($item->metadata) ? ($item->metadata['attendance_summary'] ?? []) : [];
+    $hasTimeLogs = (bool) ($attendance['has_time_logs'] ?? false);
+    $formatSummaryNumber = static fn (float $value): string => rtrim(rtrim(number_format($value, 2, '.', ''), '0'), '.');
+    $daysWorked = $hasTimeLogs ? $formatSummaryNumber((float) ($attendance['days_worked'] ?? 0)) : '—';
+    $hoursWorked = $hasTimeLogs ? $formatSummaryNumber((float) ($attendance['hours_worked'] ?? 0)) : '—';
+    $lateMinutes = (int) $item->late_minutes;
+    $undertimeMinutes = (int) $item->undertime_minutes;
+    $overtimeHours = $formatSummaryNumber(
+        (float) $item->regular_ot_hours + (float) $item->rest_day_ot_hours + (float) $item->holiday_ot_hours
+    );
 @endphp
 <!DOCTYPE html>
 <html lang="en">
@@ -56,6 +67,39 @@
         .meta-text {
             font-size: 9px;
             color: #52525b;
+        }
+        .run-title {
+            font-size: 9.5px;
+            font-weight: bold;
+            color: #18181b;
+            line-height: 1.3;
+            white-space: nowrap;
+        }
+        table.attendance-summary {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 10px;
+            background-color: #fafafa;
+            border: 1px solid #e4e4e7;
+        }
+        table.attendance-summary td {
+            width: 25%;
+            padding: 6px 8px;
+            border-right: 1px solid #e4e4e7;
+            vertical-align: top;
+        }
+        .summary-label {
+            font-size: 8px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            color: #71717a;
+        }
+        .summary-value {
+            font-size: 10.5px;
+            font-weight: bold;
+            color: #18181b;
+            margin-top: 1px;
         }
         table.info-grid {
             width: 100%;
@@ -162,8 +206,8 @@
                         &middot; Payout: {{ \Carbon\Carbon::parse($item->payrollRun->payout_date)->format('M d, Y') }}
                     </div>
                 </td>
-                <td style="width: 34%; vertical-align: middle; text-align: right;">
-                    <div style="font-size: 10px; font-weight: bold; color: #18181b; line-height: 1.3;">{{ $item->payrollRun->name }}</div>
+                <td style="width: 42%; vertical-align: middle; text-align: right; padding-left: 8px; white-space: nowrap;">
+                    <div class="run-title">{{ $item->payrollRun->name }}</div>
                     <div class="status-pill">{{ strtoupper($item->payrollRun->status) }}</div>
                 </td>
             </tr>
@@ -188,7 +232,29 @@
             <td><span class="label">Monthly Basic:</span> <span class="value">₱{{ number_format($item->basic_salary, 2) }}</span></td>
             <td><span class="label">Daily Rate:</span> <span class="value">₱{{ number_format($item->daily_rate, 2) }}</span> (₱{{ number_format($item->hourly_rate, 2) }}/hr)</td>
             <td><span class="label">Disbursement:</span> <span class="value">{{ ucwords(str_replace('_', ' ', $item->payment_method)) }}</span></td>
-            <td><span class="label">Account No:</span> <span class="value">{{ $item->bank_account_number ?: 'N/A' }} ({{ $item->bank_name ?: 'Bank' }})</span></td>
+            <td><span class="label">Account No:</span> <span class="value">{{ $item->bank_account_number ? $item->masked_bank_account_number.' ('.($item->bank_name ?: 'Bank').')' : 'N/A' }}</span></td>
+        </tr>
+    </table>
+
+    <!-- Attendance & Hours Summary -->
+    <table class="attendance-summary">
+        <tr>
+            <td>
+                <div class="summary-label">Days Worked</div>
+                <div class="summary-value">{{ $daysWorked }}</div>
+            </td>
+            <td>
+                <div class="summary-label">Hours Worked</div>
+                <div class="summary-value">{{ $hoursWorked }}{{ $hasTimeLogs ? ' hrs' : '' }}</div>
+            </td>
+            <td>
+                <div class="summary-label">Late / Undertime</div>
+                <div class="summary-value">{{ $lateMinutes }}m / {{ $undertimeMinutes }}m</div>
+            </td>
+            <td style="border-right: none;">
+                <div class="summary-label">Overtime Hours</div>
+                <div class="summary-value">{{ $overtimeHours }} hrs</div>
+            </td>
         </tr>
     </table>
 
@@ -318,7 +384,7 @@
                 </td>
                 <td style="width: 35%; text-align: right; vertical-align: middle;">
                     <div style="font-size: 9px; color: #52525b;">Disbursed to:</div>
-                    <div style="font-weight: bold; font-size: 10px;">{{ $item->bank_name ?: 'BDO Unibank' }} - {{ $item->bank_account_number ?: 'Direct Credit' }}</div>
+                    <div style="font-weight: bold; font-size: 10px;">{{ $item->bank_name ?: 'BDO Unibank' }} - {{ $item->bank_account_number ? $item->masked_bank_account_number : 'Direct Credit' }}</div>
                 </td>
             </tr>
         </table>

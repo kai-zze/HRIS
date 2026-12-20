@@ -121,7 +121,6 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
 
         if ($panel->getId() === 'admin') {
             return $this->hasAnyRole([
-                RoleName::SuperAdmin->value,
                 RoleName::Owner->value,
                 RoleName::HrAdmin->value,
                 RoleName::AttendanceKiosk->value,
@@ -139,22 +138,22 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
         return true;
     }
 
-    public function isSuperAdmin(): bool
-    {
-        return $this->hasRole(RoleName::SuperAdmin->value);
-    }
-
     public function isOwner(): bool
     {
         return $this->hasRole(RoleName::Owner->value);
     }
 
+    /**
+     * Backward-compatible alias for the unified Owner role.
+     */
+    public function isSuperAdmin(): bool
+    {
+        return $this->isOwner();
+    }
+
     public function hasGroupWideAccess(): bool
     {
-        if ($this->hasAnyRole([
-            RoleName::SuperAdmin->value,
-            RoleName::Owner->value,
-        ])) {
+        if ($this->hasRole(RoleName::Owner->value)) {
             return true;
         }
 

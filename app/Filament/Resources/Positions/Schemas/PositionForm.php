@@ -2,10 +2,8 @@
 
 namespace App\Filament\Resources\Positions\Schemas;
 
+use App\Filament\Support\EntitySelect;
 use App\Models\Department;
-use App\Models\Entity;
-use App\Models\User;
-use App\Services\EntityContextService;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -14,7 +12,6 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rules\Unique;
 
 class PositionForm
@@ -26,25 +23,7 @@ class PositionForm
                 Section::make('Position & Job Title')
                     ->columns(2)
                     ->schema([
-                        Select::make('entity_id')
-                            ->label('Entity')
-                            ->options(fn (): array => Entity::query()
-                                ->where('is_active', true)
-                                ->orderBy('short_name')
-                                ->pluck('short_name', 'id')
-                                ->all())
-                            ->default(function (): ?int {
-                                $user = Auth::user();
-                                if ($user instanceof User && ! $user->hasGroupWideAccess()) {
-                                    return $user->entity_id;
-                                }
-
-                                return app(EntityContextService::class)->activeEntityId();
-                            })
-                            ->disabled(fn (): bool => Auth::user() instanceof User && ! Auth::user()->hasGroupWideAccess())
-                            ->dehydrated()
-                            ->required()
-                            ->searchable()
+                        EntitySelect::field()
                             ->live()
                             ->afterStateUpdated(fn (Set $set) => $set('department_id', null)),
                         Select::make('department_id')

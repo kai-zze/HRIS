@@ -14,9 +14,9 @@ use Illuminate\Support\Facades\Cache;
 
 class TopPerformersLeaderboardWidget extends BaseWidget
 {
-    protected static ?bool $isLazyLoaded = false;
+    protected static ?bool $isLazyLoaded = true;
 
-    protected static bool $isLazy = false;
+    protected static bool $isLazy = true;
 
     protected static ?int $sort = 7;
 

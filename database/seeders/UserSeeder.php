@@ -8,14 +8,19 @@ use App\Models\Entity;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use RuntimeException;
 
 class UserSeeder extends Seeder
 {
     public function run(): void
     {
+        if (app()->isProduction()) {
+            throw new RuntimeException('UserSeeder creates demo accounts and must not run in production.');
+        }
+
         $password = Hash::make('Password123!');
 
-        // 1. Group Super Admins (global access, no fixed entity lock)
+        // 1. Group Owners (system owner with full global access)
         $aprilAdmin = User::query()->updateOrCreate(
             ['email' => 'aprilennevargas09@gmail.com'],
             [
@@ -26,21 +31,20 @@ class UserSeeder extends Seeder
                 'email_verified_at' => now(),
             ],
         );
-        $aprilAdmin->syncRoles([RoleName::SuperAdmin->value]);
+        $aprilAdmin->syncRoles([RoleName::Owner->value]);
 
         $superAdmin = User::query()->updateOrCreate(
             ['email' => 'superadmin@km100group.ph'],
             [
                 'entity_id' => null,
-                'name' => 'System Administrator',
+                'name' => 'Company Owner',
                 'password' => $password,
                 'is_active' => true,
                 'email_verified_at' => now(),
             ],
         );
-        $superAdmin->syncRoles([RoleName::SuperAdmin->value]);
+        $superAdmin->syncRoles([RoleName::Owner->value]);
 
-        // 1b. Group Owner (global read-only executive access, no fixed entity lock)
         $owner = User::query()->updateOrCreate(
             ['email' => 'owner@km100group.ph'],
             [

@@ -14,7 +14,7 @@ class LeaveTypePolicy
     public function viewAny(User $user): bool
     {
         return $user->hasAnyRole([
-            RoleName::SuperAdmin->value,
+            RoleName::Owner->value,
             RoleName::HrAdmin->value,
             RoleName::Employee->value,
         ]);
@@ -32,14 +32,14 @@ class LeaveTypePolicy
     public function create(User $user): bool
     {
         return $user->hasAnyRole([
-            RoleName::SuperAdmin->value,
+            RoleName::Owner->value,
             RoleName::HrAdmin->value,
         ]);
     }
 
     public function update(User $user, LeaveType $leaveType): bool
     {
-        if ($user->hasRole(RoleName::SuperAdmin->value)) {
+        if ($user->hasRole(RoleName::Owner->value)) {
             return true;
         }
 
@@ -52,7 +52,7 @@ class LeaveTypePolicy
 
     public function delete(User $user, LeaveType $leaveType): bool
     {
-        if ($user->hasRole(RoleName::SuperAdmin->value)) {
+        if ($user->hasRole(RoleName::Owner->value)) {
             return true;
         }
 
@@ -70,6 +70,6 @@ class LeaveTypePolicy
 
     public function forceDelete(User $user, LeaveType $leaveType): bool
     {
-        return $user->hasRole(RoleName::SuperAdmin->value);
+        return $user->hasRole(RoleName::Owner->value);
     }
 }

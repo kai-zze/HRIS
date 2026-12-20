@@ -46,8 +46,12 @@
                             File Leave
                         </a>
                         <a href="{{ url('/portal/my-daily-time-records') }}" wire:navigate class="km-touch-target km-focus-ring inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs font-semibold text-zinc-700 shadow-sm hover:bg-zinc-50 sm:flex-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700">
-                            <x-heroicon-m-qr-code class="h-4 w-4 text-zinc-500" />
-                            My DTR &amp; QR ID
+                            <x-heroicon-m-clock class="h-4 w-4 text-zinc-500" />
+                            My DTR / Attendance
+                        </a>
+                        <a href="{{ url('/portal/my-digital-id') }}" wire:navigate class="km-touch-target km-focus-ring inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs font-semibold text-zinc-700 shadow-sm hover:bg-zinc-50 sm:flex-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700">
+                            <x-heroicon-m-identification class="h-4 w-4 text-zinc-500" />
+                            My Digital ID
                         </a>
                         <a href="{{ url('/portal/my-payslips') }}" wire:navigate class="km-touch-target km-focus-ring inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs font-semibold text-zinc-700 shadow-sm hover:bg-zinc-50 sm:flex-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700">
                             <x-heroicon-m-banknotes class="h-4 w-4 text-zinc-500" />
@@ -73,12 +77,12 @@
                     <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">{{ now()->format('M d, Y') }}</p>
                 </a>
 
-                <a href="{{ url('/portal/my-daily-time-records') }}" wire:navigate class="rounded-xl border border-zinc-200 bg-white p-4 transition hover:border-zinc-300 dark:border-[var(--km-border)] dark:bg-[var(--km-surface)] dark:hover:border-[var(--km-border-strong)]">
-                    <p class="text-xs font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400">My QR ID Badge</p>
+                <a href="{{ url('/portal/my-digital-id') }}" wire:navigate class="rounded-xl border border-zinc-200 bg-white p-4 transition hover:border-zinc-300 dark:border-[var(--km-border)] dark:bg-[var(--km-surface)] dark:hover:border-[var(--km-border-strong)]">
+                    <p class="text-xs font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400">My Digital ID</p>
                     <p class="mt-1.5 font-mono text-lg font-bold text-zinc-900 dark:text-white">
                         {{ $this->employee->employee_number }}
                     </p>
-                    <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">Open badge &amp; print CR80 card &rarr;</p>
+                    <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">View digital badge &amp; print CR80 card &rarr;</p>
                 </a>
 
                 <a href="{{ url('/portal/my-leave-requests') }}" wire:navigate class="rounded-xl border border-zinc-200 bg-white p-4 transition hover:border-zinc-300 dark:border-[var(--km-border)] dark:bg-[var(--km-surface)] dark:hover:border-[var(--km-border-strong)]">
@@ -86,7 +90,13 @@
                     <p class="mt-1.5 text-lg font-bold tabular-nums text-zinc-900 dark:text-white">
                         {{ number_format($summary['leave_balance'], 1) }} days
                     </p>
-                    <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">View or file leave request &rarr;</p>
+                    <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+                        @if (! empty($summary['leave_breakdown']))
+                            {{ collect($summary['leave_breakdown'])->map(fn ($days, $code) => $code.' '.number_format($days, 1))->implode(' · ') }} &rarr;
+                        @else
+                            No leave credits on file &middot; File a request &rarr;
+                        @endif
+                    </p>
                 </a>
 
                 <a href="{{ url('/portal/my-payslips') }}" wire:navigate class="rounded-xl border border-zinc-200 bg-white p-4 transition hover:border-zinc-300 dark:border-[var(--km-border)] dark:bg-[var(--km-surface)] dark:hover:border-[var(--km-border-strong)]">
@@ -99,7 +109,7 @@
                         @endif
                     </p>
                     <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-                        {{ $summary['latest_period'] ? "Cutoff {$summary['latest_period']}" : 'Open payslips' }} &rarr;
+                        {{ $summary['latest_period'] ? "Cutoff {$summary['latest_period']}" : 'Payslips appear once HR releases them' }} &rarr;
                     </p>
                 </a>
             </div>

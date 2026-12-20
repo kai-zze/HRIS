@@ -14,7 +14,6 @@ class PayrollRunPolicy
     public function viewAny(User $user): bool
     {
         return $user->hasAnyRole([
-            RoleName::SuperAdmin->value,
             RoleName::Owner->value,
             RoleName::HrAdmin->value,
         ]);
@@ -36,14 +35,14 @@ class PayrollRunPolicy
     public function create(User $user): bool
     {
         return $user->hasAnyRole([
-            RoleName::SuperAdmin->value,
+            RoleName::Owner->value,
             RoleName::HrAdmin->value,
         ]);
     }
 
     public function update(User $user, PayrollRun $payrollRun): bool
     {
-        if ($user->hasRole(RoleName::SuperAdmin->value)) {
+        if ($user->hasRole(RoleName::Owner->value)) {
             return true;
         }
 
@@ -56,7 +55,7 @@ class PayrollRunPolicy
 
     public function delete(User $user, PayrollRun $payrollRun): bool
     {
-        if ($user->hasRole(RoleName::SuperAdmin->value)) {
+        if ($user->hasRole(RoleName::Owner->value)) {
             return true;
         }
 
@@ -69,7 +68,7 @@ class PayrollRunPolicy
 
     public function approve(User $user, PayrollRun $payrollRun): bool
     {
-        if ($user->hasRole(RoleName::SuperAdmin->value)) {
+        if ($user->hasRole(RoleName::Owner->value)) {
             return true;
         }
 
@@ -87,7 +86,7 @@ class PayrollRunPolicy
 
     public function exportBankFile(User $user, PayrollRun $payrollRun): bool
     {
-        if ($user->hasRole(RoleName::SuperAdmin->value)) {
+        if ($user->hasRole(RoleName::Owner->value)) {
             return true;
         }
 

@@ -47,14 +47,21 @@ class RolePermissionSeeder extends Seeder
             Permission::findOrCreate($permission, 'web');
         }
 
-        $superAdmin = Role::findOrCreate(RoleName::SuperAdmin->value, 'web');
-        $superAdmin->syncPermissions($permissions);
-
         $owner = Role::findOrCreate(RoleName::Owner->value, 'web');
-        $owner->syncPermissions([
-            'entities.view',
-            'employees.view',
-        ]);
+        $owner->syncPermissions($permissions);
+
+        $legacySuperAdmin = Role::query()
+            ->where('name', 'Super Admin')
+            ->where('guard_name', 'web')
+            ->first();
+
+        if ($legacySuperAdmin) {
+            foreach ($legacySuperAdmin->users()->get() as $user) {
+                $user->assignRole($owner->name);
+            }
+
+            $legacySuperAdmin->delete();
+        }
 
         $hrAdmin = Role::findOrCreate(RoleName::HrAdmin->value, 'web');
         $hrAdmin->syncPermissions([

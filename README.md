@@ -11,8 +11,8 @@ A multi-entity, enterprise-grade Human Resource Information System custom engine
 
 ## Architecture & Technology Stack
 
-- **Backend Framework:** Laravel 13 + PHP 8.3+
-- **Administrative & Self-Service UI:** Filament v5 with Livewire 3
+- **Backend Framework:** Laravel 13 + PHP 8.4.1+ (PHP 8.5 tested)
+- **Administrative & Self-Service UI:** Filament v5 with Livewire v4
 - **Design System:** KM100 "Operate Mode" — High-contrast Industrial Orange (`#F2851D`/`#C2510A`) with Graphite & Charcoal Neutrals (`#3B3B3D`/`#18181B`) and tabular data layouts
 - **Database:** MySQL 8.4 (with multi-tenant entity scoping via global query scopes and traits)
 - **Document Generation:** Barryvdh DomPDF (`barryvdh/laravel-dompdf`) for printable 201 files and confidential payslips
@@ -25,9 +25,9 @@ A multi-entity, enterprise-grade Human Resource Information System custom engine
 
 ### Phase 1: Multi-Company Foundation & RBAC
 - Multi-company entity isolation powered by `BelongsToEntity` trait and `EntityScope`.
-- Global topbar entity switcher allowing Super Admins to seamlessly toggle between the 5 operating entities.
+- Global topbar entity switcher allowing Owners to seamlessly toggle between the operating entities.
 - Core organization models: `Entity`, `Department`, `Position`, `User`, and `Role`.
-- Role-Based Access Control: Super Admin, HR Admin, HR Staff, Department Manager, and Employee.
+- Role-Based Access Control: Owner (full group access), HR Admin (entity-scoped), Employee (self-service portal), and Attendance Kiosk (front-desk QR scanner only).
 
 ### Phase 2: Core HR (Employee 201 File Management)
 - Complete Philippine 201 employee records with auto-generated sequential IDs (`{ENTITY}-2026-XXXX`).
@@ -37,7 +37,7 @@ A multi-entity, enterprise-grade Human Resource Information System custom engine
 
 ### Phase 3: Time, Attendance & Philippine Leave Management
 - Customizable work schedules with grace periods (minutes) and flexible break configurations.
-- QR ID Attendance Scanner (Coming Soon) with employee QR badge generation and offline CSV backup import.
+- QR ID Attendance Scanner at `/admin/attendance` with employee QR badge generation, camera scanning via self-hosted `jsQR` (no CDN dependency), HTTPS requirement for camera access, and offline CSV backup import.
 - `AttendanceService`: automatic calculation of tardiness (minutes), undertime, regular hours, and overtime.
 - `LeaveBalanceService`: enforces Philippine statutory leave credits (5 days Service Incentive Leave / Vacation Leave, 5 days Sick Leave, Maternity, Paternity, and Solo Parent Leave).
 - Philippine nationwide holiday calendar engine and interactive visual leave calendar widget.
@@ -92,25 +92,24 @@ A multi-entity, enterprise-grade Human Resource Information System custom engine
 ## Quick Start & Installation
 
 ### Prerequisites
-- PHP 8.3+ (e.g. Laragon or PHP binary)
+- PHP 8.4.1+ with `dom`, `exif`, `fileinfo`, `gd`, `intl`, `mbstring`, `openssl`, `pdo_mysql`, and `zip`
 - Composer
 - MySQL 8.4+
+- Node.js and npm
 
 ### Installation Commands
 ```powershell
-# 1. Start MySQL daemon (if using local Laragon MySQL)
-& "C:\laragon\bin\mysql\mysql-8.4.3-winx64\bin\mysqld.exe" --defaults-file="C:\laragon\bin\mysql\mysql-8.4.3-winx64\my.ini"
-
-# 2. Add PHP to session PATH
-$env:PATH = "C:\laragon\bin\php\php-8.3.30-Win32-vs16-x64;" + $env:PATH
-
-# 3. Install dependencies & initialize database
 composer install
-php artisan migrate:fresh --seed
-
-# 4. Start Laravel server
+npm install
+Copy-Item .env.example .env
+php artisan key:generate
+php artisan migrate --seed
+php artisan storage:link
+npm run build
 php artisan serve
 ```
+
+The default seeder is for local/demo use and creates sample accounts and records. For production, use the production seeding workflow described below.
 
 ---
 
@@ -123,17 +122,34 @@ Sign in through the appropriate panel login page. Automatic demo login is disabl
 - **Reports Center:** [http://127.0.0.1:8000/admin/reports-center](http://127.0.0.1:8000/admin/reports-center)
 - **Audit Trail Logs:** [http://127.0.0.1:8000/admin/activity-logs](http://127.0.0.1:8000/admin/activity-logs)
 
-### Seeded User Credentials
-The database seeder creates the following demo accounts with the standard password `Password123!`. Change these credentials before using seeded accounts outside a local demo environment.
+### Seeded Demo Credentials
+The local/demo `DatabaseSeeder` creates sample accounts with the standard password `Password123!`. Change these credentials before using seeded accounts outside a local demo environment. Production seeding never creates demo accounts; create the first production Owner with `php artisan hris:create-super-admin`.
 
 | Role | Scope | Email | Default Password |
 | :--- | :--- | :--- | :--- |
-| **Super Admin** | Group Wide (All 5 Entities) | `superadmin@km100group.ph` | `Password123!` |
-| **HR Admin** | KM100 Skills and Training Center | `hr.km100@km100group.ph` | `Password123!` |
+| **Owner** | Group Wide (All Entities) | `owner@km100group.ph` | `Password123!` |
+| **Owner** | Group Wide (All Entities) | `superadmin@km100group.ph` | `Password123!` |
+| **Owner** | Group Wide (All Entities) | `aprilennevargas09@gmail.com` | `Password123!` |
+| **HR Admin** | STC | `hr.stc@km100group.ph` | `Password123!` |
 | **HR Admin** | Knoah Mari | `hr.knoah@km100group.ph` | `Password123!` |
 | **HR Admin** | Red Goose | `hr.redgoose@km100group.ph` | `Password123!` |
-| **HR Admin** | STC | `hr.stc@km100group.ph` | `Password123!` |
 | **HR Admin** | PETC | `hr.petc@km100group.ph` | `Password123!` |
+| **Employee** | Portal demo | `employee@km100group.ph` | `Password123!` |
+
+---
+
+## Production Deployment Checklist
+
+1. Provision PHP 8.4.1+ (8.5 tested) with `dom`, `exif`, `fileinfo`, `gd`, `intl`, `mbstring`, `openssl`, `pdo_mysql`, and `zip`; install MySQL 8.4+, Composer, Node.js, and a web server with HTTPS.
+2. Copy `.env.production.example` to `.env` and configure `APP_KEY`, `APP_URL`, database credentials, SMTP credentials, and `TRUSTED_PROXIES` for your hosting platform. Run `php artisan key:generate --force`.
+3. Install production assets with `composer install --no-dev --optimize-autoloader`, `npm ci`, and `npm run build`. Ensure the web server document root is `public/` and `storage/` / `bootstrap/cache/` are writable.
+4. Run `php artisan migrate --force`, `php artisan db:seed --class=ProductionSeeder --force`, and create the first Owner with `php artisan hris:create-super-admin`. Add companies and HR Admins through the admin panel; keep `HRIS_REGISTRATION_ENABLED=false` unless passkey self-registration is intended.
+5. Run `php artisan storage:link`, `php artisan config:cache`, `php artisan route:cache`, and `php artisan view:cache`. If you change configuration, rebuild the cache.
+6. Ensure the scheduler runs every minute: `* * * * * cd /path/to/hris && php artisan schedule:run >> /dev/null 2>&1` (Windows Task Scheduler on servers). This runs the daily `hris:backup` at 02:00 Asia/Manila.
+7. Backups use `mysqldump`; set `HRIS_MYSQLDUMP_PATH` if it is not in `PATH`. Verify restore procedures and copy backups off-server.
+8. Camera QR scanning requires HTTPS. Serve the app over HTTPS with `APP_ENV=production`, `APP_DEBUG=false`, `SESSION_ENCRYPT=true`, and `SESSION_SECURE_COOKIE=true`.
+
+`ProductionSeeder` creates only the RBAC roles/permissions and baseline Philippine statutory tables when those tables are empty. It does not create demo users, employees, attendance, payroll, or company records.
 
 ---
 
@@ -142,7 +158,6 @@ The database seeder creates the following demo accounts with the standard passwo
 The application includes feature and unit tests across all 7 phases. Run the current suite with:
 
 ```powershell
-$env:PATH = "C:\laragon\bin\php\php-8.3.30-Win32-vs16-x64;" + $env:PATH
 php artisan test
 ```
 

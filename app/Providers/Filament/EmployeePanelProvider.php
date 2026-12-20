@@ -48,7 +48,6 @@ class EmployeePanelProvider extends PanelProvider
                     ->icon('heroicon-o-shield-check')
                     ->url(fn (): string => url('/admin'))
                     ->visible(fn (): bool => auth()->user()?->hasAnyRole([
-                        RoleName::SuperAdmin->value,
                         RoleName::Owner->value,
                         RoleName::HrAdmin->value,
                     ])),

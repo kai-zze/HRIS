@@ -6,6 +6,7 @@ use App\Models\Employee;
 use App\Models\EmployeePerformanceRanking;
 use App\Models\EvaluationPeriod;
 use App\Models\PerformanceEvaluation;
+use App\Services\PerformanceLeaderboardService;
 use BackedEnum;
 use Filament\Pages\Page;
 use UnitEnum;
@@ -29,6 +30,8 @@ class MyPerformance extends Page
     public ?EmployeePerformanceRanking $ranking = null;
 
     public ?PerformanceEvaluation $evaluation = null;
+
+    public string $leaderboardScope = 'company';
 
     public function mount(): void
     {
@@ -60,5 +63,68 @@ class MyPerformance extends Page
                     ->first();
             }
         }
+
+        $this->leaderboardScope = array_key_first($this->availableLeaderboardScopes()) ?? 'company';
+    }
+
+    public function setLeaderboardScope(string $scope): void
+    {
+        if (array_key_exists($scope, $this->availableLeaderboardScopes())) {
+            $this->leaderboardScope = $scope;
+        }
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function getAvailableLeaderboardScopesProperty(): array
+    {
+        return $this->availableLeaderboardScopes();
+    }
+
+    /**
+     * @return array{
+     *     scope: string,
+     *     top_rows: list<array{rank: int, name: string, score: float, is_self: bool}>,
+     *     own_row: array{rank: int, name: string, score: float, is_self: bool}|null,
+     *     own_in_top: bool,
+     *     total_ranked: int,
+     *     gap_to_next: array{rank: int, points: float}|null,
+     *     is_top_rank: bool,
+     *     movement: array{direction: string, delta: int, previous_rank: int, previous_period: string|null}|null
+     * }
+     */
+    public function getLeaderboardProperty(): array
+    {
+        $availableScopes = $this->availableLeaderboardScopes();
+        $scope = array_key_exists($this->leaderboardScope, $availableScopes)
+            ? $this->leaderboardScope
+            : (array_key_first($availableScopes) ?? 'company');
+
+        return app(PerformanceLeaderboardService::class)->forRanking($this->ranking, $scope);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function availableLeaderboardScopes(): array
+    {
+        if (! $this->ranking) {
+            return [];
+        }
+
+        $scopes = [];
+
+        if ($this->ranking->department_id) {
+            $scopes['department'] = 'Department';
+        }
+
+        if ($this->ranking->position_id) {
+            $scopes['position'] = 'Position';
+        }
+
+        $scopes['company'] = 'Company';
+
+        return $scopes;
     }
 }

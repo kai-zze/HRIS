@@ -17,6 +17,7 @@ use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Foundation\Vite as ViteFactory;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Vite;
@@ -49,8 +50,8 @@ trait ConfiguresHrisPanel
             ->renderHook(
                 PanelsRenderHook::HEAD_START,
                 fn (): string => '<meta name="color-scheme" content="light dark">'
-                    . "<script>(function(){try{var t=localStorage.getItem('theme');var m=document.querySelector('meta[name=\"color-scheme\"]');if(m&&(t==='light'||t==='dark')){m.content=t;}}catch(e){}})();</script>"
-                    . Vite::fonts(['inter', 'chivo-mono'])->toHtml(),
+                    ."<script>(function(){try{var t=localStorage.getItem('theme');var m=document.querySelector('meta[name=\"color-scheme\"]');if(m&&(t==='light'||t==='dark')){m.content=t;}}catch(e){}})();</script>"
+                    .Vite::fonts(['inter', 'chivo-mono'])->toHtml(),
             )
             ->renderHook(
                 PanelsRenderHook::HEAD_END,
@@ -77,7 +78,7 @@ trait ConfiguresHrisPanel
                         .dark {
                             --km-brand-soft: color-mix(in oklab, {$brandIdentity} 16%, var(--km-surface));
                         }
-                    </style>";
+                    </style>".app(ViteFactory::class)('resources/js/app.js');
                 },
             )
             ->renderHook(

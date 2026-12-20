@@ -7,6 +7,7 @@ use App\Enums\EmploymentStatus;
 use App\Enums\Gender;
 use App\Enums\RoleName;
 use App\Models\Concerns\BelongsToEntity;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -158,7 +159,7 @@ class Employee extends Model implements HasMedia
      * preferring any advance/date-effective assignment before falling back
      * to the employee's base schedule or the entity default.
      */
-    public function resolveScheduleForDate(\Carbon\CarbonInterface $date): ?WorkSchedule
+    public function resolveScheduleForDate(CarbonInterface $date): ?WorkSchedule
     {
         $dateString = $date->toDateString();
 

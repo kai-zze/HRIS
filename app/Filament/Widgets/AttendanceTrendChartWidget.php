@@ -11,9 +11,9 @@ use Illuminate\Support\Facades\Cache;
 
 class AttendanceTrendChartWidget extends ChartWidget
 {
-    protected static ?bool $isLazyLoaded = false;
+    protected static ?bool $isLazyLoaded = true;
 
-    protected static bool $isLazy = false;
+    protected static bool $isLazy = true;
 
     protected ?string $heading = 'Attendance & Tardiness Trend (Last 7 Days)';
 

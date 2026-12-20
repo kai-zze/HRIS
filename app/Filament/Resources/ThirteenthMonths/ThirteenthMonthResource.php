@@ -14,6 +14,7 @@ use UnitEnum;
 class ThirteenthMonthResource extends Resource
 {
     use RestrictsToHrAndSuperAdmin;
+
     protected static ?string $model = ThirteenthMonthRecord::class;
 
     protected static string|array $routeMiddleware = [];

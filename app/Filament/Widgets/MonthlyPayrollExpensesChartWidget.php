@@ -14,9 +14,9 @@ use Illuminate\Support\Facades\Cache;
 
 class MonthlyPayrollExpensesChartWidget extends ChartWidget
 {
-    protected static ?bool $isLazyLoaded = false;
+    protected static ?bool $isLazyLoaded = true;
 
-    protected static bool $isLazy = false;
+    protected static bool $isLazy = true;
 
     protected ?string $heading = 'Monthly Payroll & Labor Cost Summary';
 
@@ -31,7 +31,6 @@ class MonthlyPayrollExpensesChartWidget extends ChartWidget
         $user = Auth::user();
 
         return $user instanceof User && $user->hasAnyRole([
-            RoleName::SuperAdmin->value,
             RoleName::Owner->value,
             RoleName::HrAdmin->value,
         ]);

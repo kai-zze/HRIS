@@ -95,49 +95,181 @@ class BackupHris extends Command
             return false;
         }
 
+        $database = (string) ($config['database'] ?? '');
+        if ($database === '') {
+            $this->error('MySQL database name is not configured.');
+
+            return false;
+        }
+
         $mysqldump = $this->findMysqldump();
         if (! $mysqldump) {
-            $this->error('mysqldump binary was not found in PATH or C:\\laragon\\bin\\mysql.');
+            $this->error('mysqldump binary was not found. Set HRIS_MYSQLDUMP_PATH or add it to PATH.');
 
             return false;
         }
 
-        $host = escapeshellarg((string) ($config['host'] ?? '127.0.0.1'));
+        $defaultsFile = tempnam(sys_get_temp_dir(), 'hris-mysql-');
+        $stderrFile = tempnam(sys_get_temp_dir(), 'hris-mysql-err-');
+
+        if ($defaultsFile === false || $stderrFile === false) {
+            if (is_string($defaultsFile)) {
+                @unlink($defaultsFile);
+            }
+            if (is_string($stderrFile)) {
+                @unlink($stderrFile);
+            }
+
+            $this->error('Could not create temporary files for the MySQL backup.');
+
+            return false;
+        }
+
+        try {
+            if (file_put_contents($defaultsFile, $this->buildMysqlDefaultsFile($config)) === false) {
+                $this->error('Could not write temporary MySQL credentials file.');
+
+                return false;
+            }
+
+            @chmod($defaultsFile, 0600);
+
+            $command = [
+                $mysqldump,
+                '--defaults-extra-file='.str_replace('\\', '/', $defaultsFile),
+                '--single-transaction',
+                '--quick',
+                '--routines',
+                '--triggers',
+                '--no-tablespaces',
+                '--default-character-set=utf8mb4',
+                $database,
+            ];
+
+            $descriptors = [
+                0 => ['pipe', 'r'],
+                1 => ['file', $destination, 'wb'],
+                2 => ['file', $stderrFile, 'wb'],
+            ];
+
+            $process = @proc_open(
+                $command,
+                $descriptors,
+                $pipes,
+                base_path(),
+                null,
+                ['bypass_shell' => true],
+            );
+
+            if (! is_resource($process)) {
+                $this->error('Could not start mysqldump.');
+
+                return false;
+            }
+
+            if (isset($pipes[0]) && is_resource($pipes[0])) {
+                fclose($pipes[0]);
+            }
+
+            $exitCode = proc_close($process);
+            $stderr = trim((string) @file_get_contents($stderrFile));
+
+            if ($exitCode !== 0 || ! is_file($destination) || filesize($destination) === 0) {
+                $details = $stderr !== '' ? $stderr : "exit code {$exitCode}";
+                $this->error("mysqldump failed: {$details}");
+
+                return false;
+            }
+
+            if ($stderr !== '') {
+                $this->warn("mysqldump reported warnings: {$stderr}");
+            }
+
+            return true;
+        } finally {
+            @unlink($defaultsFile);
+            @unlink($stderrFile);
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $config
+     */
+    private function buildMysqlDefaultsFile(array $config): string
+    {
+        $lines = ['[client]'];
+
+        $host = (string) ($config['host'] ?? '127.0.0.1');
+        if ($host !== '') {
+            $lines[] = 'host='.$this->escapeMysqlOptionValue($host);
+        }
+
         $port = (int) ($config['port'] ?? 3306);
-        $user = escapeshellarg((string) ($config['username'] ?? 'root'));
-        $database = escapeshellarg((string) ($config['database'] ?? 'hris'));
-        $password = (string) ($config['password'] ?? '');
-
-        $passArg = $password !== '' ? ' --password='.escapeshellarg($password) : '';
-        $destArg = escapeshellarg($destination);
-
-        $cmd = escapeshellarg($mysqldump)
-            ." --single-transaction --routines --triggers --host={$host} --port={$port} --user={$user}{$passArg} {$database} > {$destArg} 2>&1";
-
-        exec($cmd, $output, $exitCode);
-
-        if ($exitCode !== 0 || ! is_file($destination) || filesize($destination) === 0) {
-            $this->error('mysqldump failed: '.implode(PHP_EOL, $output));
-
-            return false;
+        if ($port > 0) {
+            $lines[] = "port={$port}";
         }
 
-        return true;
+        $socket = (string) ($config['unix_socket'] ?? '');
+        if ($socket !== '') {
+            $lines[] = 'socket='.$this->escapeMysqlOptionValue($socket);
+        }
+
+        $username = (string) ($config['username'] ?? '');
+        if ($username !== '') {
+            $lines[] = 'user='.$this->escapeMysqlOptionValue($username);
+        }
+
+        $lines[] = 'password='.$this->escapeMysqlOptionValue((string) ($config['password'] ?? ''));
+
+        return implode(PHP_EOL, $lines).PHP_EOL;
+    }
+
+    private function escapeMysqlOptionValue(string $value): string
+    {
+        $escaped = str_replace(
+            ['\\', '"', "\n", "\r", "\t"],
+            ['\\\\', '\\"', '\\n', '\\r', '\\t'],
+            $value,
+        );
+
+        return '"'.$escaped.'"';
     }
 
     private function findMysqldump(): ?string
     {
-        $candidates = glob('C:\\laragon\\bin\\mysql\\*\\bin\\mysqldump.exe') ?: [];
-        foreach ($candidates as $path) {
-            if (is_file($path)) {
+        $configured = config('hris.mysqldump_path');
+        if (is_string($configured) && $configured !== '' && is_file($configured)) {
+            return $configured;
+        }
+
+        if (PHP_OS_FAMILY === 'Windows') {
+            foreach (glob('C:\\laragon\\bin\\mysql\\*\\bin\\mysqldump.exe') ?: [] as $path) {
+                if (is_file($path)) {
+                    return $path;
+                }
+            }
+        }
+
+        $command = PHP_OS_FAMILY === 'Windows'
+            ? 'where mysqldump 2>NUL'
+            : 'command -v mysqldump 2>/dev/null';
+
+        $output = [];
+        $exitCode = 0;
+        exec($command, $output, $exitCode);
+
+        if ($exitCode !== 0) {
+            return null;
+        }
+
+        foreach ($output as $line) {
+            $path = trim($line);
+            if ($path !== '' && is_file($path)) {
                 return $path;
             }
         }
 
-        $where = strtoupper(substr(PHP_OS, 0, 3)) === 'WIN' ? 'where mysqldump 2>NUL' : 'which mysqldump 2>/dev/null';
-        $found = trim((string) shell_exec($where));
-
-        return $found !== '' ? strtok($found, "\r\n") : null;
+        return null;
     }
 
     private function addDirectoryToZip(ZipArchive $zip, string $directory, string $prefix): void
@@ -146,6 +278,12 @@ class BackupHris extends Command
             return;
         }
 
+        $basePath = realpath($directory);
+        if ($basePath === false) {
+            return;
+        }
+
+        $basePath = rtrim(str_replace('\\', '/', $basePath), '/').'/';
         $iterator = new RecursiveIteratorIterator(
             new RecursiveDirectoryIterator($directory, RecursiveDirectoryIterator::SKIP_DOTS),
         );
@@ -160,8 +298,13 @@ class BackupHris extends Command
                 continue;
             }
 
-            $relative = ltrim(str_replace($directory, '', $realPath), DIRECTORY_SEPARATOR);
-            $zip->addFile($realPath, $prefix.'/'.str_replace('\\', '/', $relative));
+            $normalizedPath = str_replace('\\', '/', $realPath);
+            if (! str_starts_with($normalizedPath, $basePath)) {
+                continue;
+            }
+
+            $relative = substr($normalizedPath, strlen($basePath));
+            $zip->addFile($realPath, $prefix.'/'.$relative);
         }
     }
 

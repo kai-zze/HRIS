@@ -10,6 +10,7 @@ use App\Filament\Pages\EditProfile;
 use App\Filament\Pages\Register;
 use App\Models\User;
 use App\Providers\Filament\Concerns\ConfiguresHrisPanel;
+use Filament\Actions\Action;
 use Filament\Navigation\MenuItem;
 use Filament\Navigation\NavigationGroup;
 use Filament\Panel;
@@ -28,7 +29,7 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login(AdminLogin::class)
-            ->registration(Register::class)
+            ->registration(config('hris.registration_enabled') ? Register::class : null)
             ->passwordReset(HrisRequestPasswordReset::class)
             ->profile(EditProfile::class, isSimple: false)
             ->navigation(fn (): bool => ! (auth()->user()?->hasRole(RoleName::AttendanceKiosk->value) ?? false))
@@ -59,18 +60,19 @@ class AdminPanelProvider extends PanelProvider
                     ->collapsed(),
             ])
             ->userMenuItems([
+                'profile' => fn (Action $action): Action => $action->hidden(),
                 MenuItem::make()
                     ->label(function (): string {
                         $user = auth()->user();
                         if (! $user instanceof User) {
-                            return 'Account';
+                            return 'My Profile';
                         }
                         $role = $user->getRoleNames()->first() ?? 'User';
                         $entity = $user->entity?->short_name;
 
-                        return $entity ? "Role: {$role} ({$entity})" : "Role: {$role}";
+                        return $entity ? "My Profile ({$role} · {$entity})" : "My Profile ({$role})";
                     })
-                    ->icon('heroicon-o-identification')
+                    ->icon('heroicon-o-user-circle')
                     ->url(fn (): string => url('/admin/profile')),
                 MenuItem::make()
                     ->label('Employee Portal')

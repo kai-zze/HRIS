@@ -9,18 +9,19 @@
                     />
                 </div>
 
-                <span class="mb-3 inline-flex items-center gap-1.5 rounded-full bg-zinc-100 px-3 py-1 text-xs font-semibold text-zinc-700 ring-1 ring-inset ring-zinc-300/40 dark:bg-zinc-800 dark:text-zinc-400 dark:ring-zinc-600/20">
-                    <span class="h-1.5 w-1.5 rounded-full bg-zinc-500"></span>
-                    Coming Soon &bull; QR ID Integration in Progress
+                <span class="mb-3 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600/20 dark:bg-emerald-950/40 dark:text-emerald-300 dark:ring-emerald-400/20">
+                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                    Live QR ID Attendance
                 </span>
 
                 <h2 class="text-xl font-bold tracking-tight text-gray-900 sm:text-2xl dark:text-white">
-                    QR ID Attendance Module
+                    Attendance &amp; QR Scan Terminal
                 </h2>
 
                 <p class="mt-2 max-w-xl text-sm leading-relaxed text-gray-600 dark:text-gray-400">
-                    Daily Time Records (DTR) and live attendance logging are temporarily unavailable while our team completes the new <strong class="font-semibold text-gray-900 dark:text-white">ID QR Scanner</strong> integration.
-                    Once finalized, employee punches will sync here automatically.
+                    Employee time-in and time-out punches are recorded in real time through the
+                    <strong class="font-semibold text-gray-900 dark:text-white">Attendance &amp; QR Scan</strong>
+                    terminal. Open the terminal to scan employee QR IDs, monitor today's attendance, or import offline punch backups.
                 </p>
             </div>
 
@@ -69,7 +70,6 @@
                     <x-filament::button
                         tag="a"
                         href="{{ \App\Filament\Pages\Attendance::getUrl() }}"
-                        color="gray"
                         icon="heroicon-o-qr-code"
                     >
                         Open QR Scanner
@@ -77,7 +77,8 @@
                 </div>
             @else
                 <div class="mt-8 border-t border-gray-100 pt-5 text-center text-xs text-gray-500 dark:border-white/10 dark:text-gray-400">
-                    You can still preview your personal <strong class="font-medium text-gray-700 dark:text-gray-300">My Attendance QR ID</strong> badge using the button in the top-right corner.
+                    You can view your personal QR ID badge anytime from
+                    <strong class="font-medium text-gray-700 dark:text-gray-300">My Digital ID</strong>.
                 </div>
             @endif
         </div>
