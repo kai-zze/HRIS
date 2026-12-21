@@ -21,7 +21,10 @@ class PositionPolicy
 
     public function view(User $user, Position $position): bool
     {
-        return $user->canAccessEntity($position->entity_id);
+        return $user->hasAnyRole([
+            RoleName::Owner->value,
+            RoleName::HrAdmin->value,
+        ]) && $user->canAccessEntity($position->entity_id);
     }
 
     public function create(User $user): bool

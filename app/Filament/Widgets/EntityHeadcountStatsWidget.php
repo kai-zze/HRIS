@@ -39,7 +39,7 @@ class EntityHeadcountStatsWidget extends StatsOverviewWidget
         $cacheKey = 'hris.widget.headcount_stats.'.($activeEntityId ?? 'all');
 
         /** @var array{entities: int, departments: int, positions: int, total: int, regular: int, pending_leaves: int, pending_overtime: int, scope: string} $metrics */
-        $metrics = Cache::remember($cacheKey, 60, function () use ($context, $activeEntityId, $isSingleEntity): array {
+        $metrics = Cache::remember($cacheKey, 120, function () use ($context, $activeEntityId, $isSingleEntity): array {
             $activeEntity = $context->activeEntity();
 
             $entityQuery = Entity::query()->where('is_active', true);

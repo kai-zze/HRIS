@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\EmploymentStatus;
 use App\Models\Employee;
 use App\Models\LeaveCredit;
 use App\Models\LeaveRequest;
@@ -12,8 +13,10 @@ class LeaveBalanceService
 {
     /**
      * Allocate default credits to an employee for a specific year.
+     *
+     * @return int Number of credit rows created. Existing rows are kept.
      */
-    public function allocateYearlyCredits(Employee $employee, int $year): void
+    public function allocateYearlyCredits(Employee $employee, int $year): int
     {
         $leaveTypes = LeaveType::withoutEntityScope()
             ->where('is_active', true)
@@ -21,8 +24,10 @@ class LeaveBalanceService
                 $q->whereNull('entity_id')->orWhere('entity_id', $employee->entity_id);
             })->get();
 
+        $created = 0;
+
         foreach ($leaveTypes as $type) {
-            LeaveCredit::firstOrCreate(
+            $credit = LeaveCredit::firstOrCreate(
                 [
                     'employee_id' => $employee->id,
                     'leave_type_id' => $type->id,
@@ -35,7 +40,38 @@ class LeaveBalanceService
                     'remaining_days' => $type->default_credit_days,
                 ]
             );
+
+            if ($credit->wasRecentlyCreated) {
+                $created++;
+            }
         }
+
+        return $created;
+    }
+
+    /**
+     * Allocate default credits for all active employees in a year.
+     *
+     * @return int Number of credit rows created. Existing rows are kept.
+     */
+    public function allocateYearlyCreditsForYear(int $year, ?int $entityId = null): int
+    {
+        $query = Employee::withoutEntityScope()->whereNotIn('employment_status', [
+            EmploymentStatus::Resigned->value,
+            EmploymentStatus::Terminated->value,
+        ]);
+
+        if ($entityId !== null) {
+            $query->where('entity_id', $entityId);
+        }
+
+        $created = 0;
+
+        foreach ($query->get() as $employee) {
+            $created += $this->allocateYearlyCredits($employee, $year);
+        }
+
+        return $created;
     }
 
     /**

@@ -88,17 +88,29 @@ class PayrollComputationService
      */
     public function computeEmployeePayrollItem(PayrollRun $run, Employee $employee): PayrollItem
     {
-        $employee->loadMissing(['salaryStructure', 'salaryAllowances', 'salaryDeductions', 'loans']);
+        return DB::transaction(function () use ($run, $employee): PayrollItem {
+            $lockedRun = PayrollRun::withoutGlobalScopes()
+                ->whereKey($run->id)
+                ->lockForUpdate()
+                ->firstOrFail();
 
-        $dtrs = DailyTimeRecord::withoutGlobalScopes()
-            ->with('leaveRequest.leaveType')
-            ->where('employee_id', $employee->id)
-            ->whereBetween('record_date', [$run->cutoff_start, $run->cutoff_end])
-            ->get();
+            $employee->loadMissing(['salaryStructure', 'salaryAllowances', 'salaryDeductions', 'loans']);
 
-        $amortizeLoans = $this->shouldAmortizeLoans($run);
+            $dtrs = DailyTimeRecord::withoutGlobalScopes()
+                ->with('leaveRequest.leaveType')
+                ->where('employee_id', $employee->id)
+                ->whereBetween('record_date', [$lockedRun->cutoff_start, $lockedRun->cutoff_end])
+                ->get();
 
-        return $this->computeFromContext($run, $employee, $dtrs, $amortizeLoans);
+            $amortizeLoans = $this->shouldAmortizeLoans($lockedRun);
+            $item = $this->computeFromContext($lockedRun, $employee, $dtrs, $amortizeLoans);
+
+            if ($amortizeLoans) {
+                $lockedRun->update(['loans_amortized' => true]);
+            }
+
+            return $item;
+        });
     }
 
     private function shouldAmortizeLoans(PayrollRun $run): bool
@@ -112,21 +124,31 @@ class PayrollComputationService
         Collection $dtrs,
         bool $amortizeLoans,
     ): PayrollItem {
-        $structure = $employee->salaryStructure ?? SalaryStructure::firstOrCreate(
-            ['employee_id' => $employee->id],
-            [
-                'basic_salary' => $employee->basic_salary ?: 25000.00,
-                'pay_frequency' => 'semi-monthly',
-                'payment_method' => 'bank_transfer',
-                'bank_name' => $employee->bank_name ?: 'BDO',
-                'bank_account_number' => $employee->bank_account_number ?: '001234567890',
-                'is_minimum_wage_earner' => (($employee->basic_salary ?: 25000.00) <= 15000.00),
-                'daily_rate' => round((($employee->basic_salary ?: 25000.00) * 12) / $this->workDaysPerYear(), 2),
-                'hourly_rate' => round(((($employee->basic_salary ?: 25000.00) * 12) / $this->workDaysPerYear()) / 8, 2),
-                'effective_date' => now()->startOfYear()->toDateString(),
-                'is_active' => true,
-            ]
-        );
+        $structure = $employee->salaryStructure;
+
+        if (! $structure) {
+            $basicSalary = (float) ($employee->basic_salary ?? 0);
+
+            if ($basicSalary <= 0) {
+                throw new \DomainException("Employee #{$employee->employee_number} has no active salary structure or positive basic salary.");
+            }
+
+            $structure = SalaryStructure::firstOrCreate(
+                ['employee_id' => $employee->id],
+                [
+                    'basic_salary' => $basicSalary,
+                    'pay_frequency' => 'semi-monthly',
+                    'payment_method' => $employee->bank_account_number ? 'bank_transfer' : 'cash',
+                    'bank_name' => $employee->bank_name,
+                    'bank_account_number' => $employee->bank_account_number,
+                    'is_minimum_wage_earner' => ($basicSalary <= 15000.00),
+                    'daily_rate' => round(($basicSalary * 12) / $this->workDaysPerYear(), 2),
+                    'hourly_rate' => round((($basicSalary * 12) / $this->workDaysPerYear()) / 8, 2),
+                    'effective_date' => now()->startOfYear()->toDateString(),
+                    'is_active' => true,
+                ]
+            );
+        }
 
         $basicSalary = (float) $structure->basic_salary;
         $dailyRate = (float) ($structure->daily_rate ?: round(($basicSalary * 12) / $this->workDaysPerYear(), 2));

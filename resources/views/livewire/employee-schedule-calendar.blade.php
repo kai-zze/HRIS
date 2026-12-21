@@ -26,7 +26,7 @@
                         </label>
                         <select
                             id="base-schedule-select"
-                            wire:model="baseScheduleId"
+                            wire:model.live="baseScheduleId"
                             class="block w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20 sm:w-72 dark:border-white/15 dark:bg-gray-800 dark:text-white"
                         >
                             <option value="">Select work schedule...</option>
@@ -35,6 +35,7 @@
                                     {{ $schedule->name }} ({{ \Carbon\Carbon::parse($schedule->time_in)->format('g:i A') }} – {{ \Carbon\Carbon::parse($schedule->time_out)->format('g:i A') }})
                                 </option>
                             @endforeach
+                            <option value="custom">+ Custom Work Schedule...</option>
                         </select>
                         @error('baseScheduleId')
                             <p class="mt-1 text-xs text-red-600 dark:text-red-400">{{ $message }}</p>
@@ -46,6 +47,116 @@
                 </form>
             @endif
         </div>
+
+        @if ($this->canManage && $baseScheduleId === 'custom')
+            <div class="mt-4 grid grid-cols-1 gap-3 rounded-lg border border-slate-200 bg-slate-50/80 p-3 sm:grid-cols-2 lg:grid-cols-6 dark:border-white/10 dark:bg-gray-800/60">
+                <div class="lg:col-span-2">
+                    <label for="base-custom-template-select" class="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                        Shift Template
+                    </label>
+                    <select
+                        id="base-custom-template-select"
+                        wire:model.live="baseCustomTemplate"
+                        class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20 dark:border-white/15 dark:bg-gray-900 dark:text-white"
+                    >
+                        @foreach ($this->shiftTemplateOptions as $key => $label)
+                            <option value="{{ $key }}">{{ $label }}</option>
+                        @endforeach
+                        <option value="custom">Custom Schedule</option>
+                    </select>
+                </div>
+
+                <div class="lg:col-span-2">
+                    <label for="base-custom-schedule-name" class="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                        Custom Schedule Name <span class="text-red-500">*</span>
+                    </label>
+                    <input
+                        id="base-custom-schedule-name"
+                        type="text"
+                        wire:model="baseCustomName"
+                        placeholder="e.g. Opening, Mid Shift, Custom"
+                        class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20 dark:border-white/15 dark:bg-gray-900 dark:text-white"
+                    >
+                    @error('baseCustomName')
+                        <p class="mt-1 text-xs text-red-600 dark:text-red-400">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div>
+                    <label for="base-custom-time-in" class="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                        Time In <span class="text-red-500">*</span>
+                    </label>
+                    <input
+                        id="base-custom-time-in"
+                        type="time"
+                        wire:model="baseCustomTimeIn"
+                        class="block w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20 dark:border-white/15 dark:bg-gray-900 dark:text-white"
+                    >
+                </div>
+
+                <div>
+                    <label for="base-custom-time-out" class="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                        Time Out <span class="text-red-500">*</span>
+                    </label>
+                    <input
+                        id="base-custom-time-out"
+                        type="time"
+                        wire:model="baseCustomTimeOut"
+                        class="block w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20 dark:border-white/15 dark:bg-gray-900 dark:text-white"
+                    >
+                </div>
+
+                <div>
+                    <label for="base-custom-break" class="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                        Break (mins)
+                    </label>
+                    <input
+                        id="base-custom-break"
+                        type="number"
+                        min="0"
+                        max="240"
+                        wire:model="baseCustomBreakMinutes"
+                        class="block w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20 dark:border-white/15 dark:bg-gray-900 dark:text-white"
+                    >
+                </div>
+
+                <div>
+                    <label for="base-custom-grace" class="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                        Grace (mins)
+                    </label>
+                    <input
+                        id="base-custom-grace"
+                        type="number"
+                        min="0"
+                        max="120"
+                        wire:model="baseCustomGraceMinutes"
+                        class="block w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20 dark:border-white/15 dark:bg-gray-900 dark:text-white"
+                    >
+                </div>
+
+                <div class="sm:col-span-2 lg:col-span-4">
+                    <span class="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                        Working Days
+                    </span>
+                    <div class="flex flex-wrap gap-3">
+                        @foreach (['mon' => 'Mon', 'tue' => 'Tue', 'wed' => 'Wed', 'thu' => 'Thu', 'fri' => 'Fri', 'sat' => 'Sat', 'sun' => 'Sun'] as $dayKey => $dayLabel)
+                            <label class="inline-flex items-center gap-1 text-xs text-slate-700 dark:text-slate-300">
+                                <input
+                                    type="checkbox"
+                                    value="{{ $dayKey }}"
+                                    wire:model="baseCustomWorkingDays"
+                                    class="rounded border-slate-300 text-primary-600 focus:ring-primary-500"
+                                >
+                                <span>{{ $dayLabel }}</span>
+                            </label>
+                        @endforeach
+                    </div>
+                    @error('baseCustomWorkingDays')
+                        <p class="mt-1 text-xs text-red-600 dark:text-red-400">{{ $message }}</p>
+                    @enderror
+                </div>
+            </div>
+        @endif
     </div>
 
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
@@ -102,7 +213,23 @@
                 <div class="py-1.5">Sat</div>
             </div>
 
-            <div class="mt-1 grid grid-cols-7 gap-1.5">
+            <div class="relative mt-1 grid grid-cols-7 gap-1.5">
+                <div
+                    wire:loading.grid
+                    wire:target="previousMonth,nextMonth,goToToday"
+                    aria-hidden="true"
+                    class="absolute inset-0 z-10 grid grid-cols-7 gap-1.5 rounded-lg bg-white/85 backdrop-blur-[1px] dark:bg-gray-900/85"
+                >
+                    @for ($s = 0; $s < 35; $s++)
+                        <div class="flex min-h-16 flex-col justify-between rounded-lg border border-slate-200/80 bg-white p-2 sm:min-h-20 dark:border-white/10 dark:bg-gray-900">
+                            <div class="km-skel h-5 w-5 rounded-full"></div>
+                            <div class="space-y-1.5">
+                                <div class="km-skel h-2.5 w-3/4 rounded"></div>
+                                <div class="km-skel h-2 w-1/2 rounded"></div>
+                            </div>
+                        </div>
+                    @endfor
+                </div>
                 @foreach ($this->calendarDays as $cell)
                     <button
                         type="button"
@@ -145,7 +272,7 @@
                                     </p>
                                 @endif
                             @else
-                                <p class="text-[11px] font-medium text-slate-400 dark:text-slate-500">
+                                <p class="text-[11px] font-medium text-slate-600 dark:text-slate-400">
                                     Rest Day
                                 </p>
                             @endif
@@ -235,7 +362,7 @@
                                         id="custom-time-in"
                                         type="time"
                                         wire:model="customTimeIn"
-                                        class="block w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 focus:border-primary-500 focus:outline-none dark:border-white/15 dark:bg-gray-900 dark:text-white"
+                                        class="block w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20 dark:border-white/15 dark:bg-gray-900 dark:text-white"
                                         required
                                     >
                                 </div>
@@ -247,7 +374,7 @@
                                         id="custom-time-out"
                                         type="time"
                                         wire:model="customTimeOut"
-                                        class="block w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 focus:border-primary-500 focus:outline-none dark:border-white/15 dark:bg-gray-900 dark:text-white"
+                                        class="block w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20 dark:border-white/15 dark:bg-gray-900 dark:text-white"
                                         required
                                     >
                                 </div>
@@ -264,7 +391,7 @@
                                         min="0"
                                         max="240"
                                         wire:model="customBreakMinutes"
-                                        class="block w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 focus:border-primary-500 focus:outline-none dark:border-white/15 dark:bg-gray-900 dark:text-white"
+                                        class="block w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20 dark:border-white/15 dark:bg-gray-900 dark:text-white"
                                     >
                                 </div>
                                 <div>
@@ -277,7 +404,7 @@
                                         min="0"
                                         max="120"
                                         wire:model="customGraceMinutes"
-                                        class="block w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 focus:border-primary-500 focus:outline-none dark:border-white/15 dark:bg-gray-900 dark:text-white"
+                                        class="block w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20 dark:border-white/15 dark:bg-gray-900 dark:text-white"
                                     >
                                 </div>
                             </div>

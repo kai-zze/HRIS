@@ -276,4 +276,34 @@ class EmployeeScheduleVisibilityTest extends TestCase
         $this->assertSame('12:00:00', $custom->time_out);
         $this->assertSame($custom->id, $this->employee->fresh()->resolveScheduleForDate(Carbon::parse('2026-12-24'))?->id);
     }
+
+    public function test_hr_can_create_and_assign_custom_base_work_schedule_from_calendar(): void
+    {
+        $this->actingAs($this->superAdmin);
+
+        Livewire::test(EmployeeScheduleCalendar::class, ['employee' => $this->employee])
+            ->set('baseScheduleId', 'custom')
+            ->set('baseCustomTemplate', 'closing')
+            ->set('baseCustomName', 'Custom Base Closing')
+            ->set('baseCustomTimeIn', '14:00')
+            ->set('baseCustomTimeOut', '23:00')
+            ->set('baseCustomBreakMinutes', 60)
+            ->set('baseCustomGraceMinutes', 15)
+            ->set('baseCustomWorkingDays', ['mon', 'tue', 'wed', 'thu', 'fri', 'sat'])
+            ->call('saveBaseSchedule')
+            ->assertNotified('Base Work Schedule Updated');
+
+        $customBase = WorkSchedule::withoutGlobalScopes()
+            ->where('entity_id', $this->employee->entity_id)
+            ->where('name', 'Custom Base Closing')
+            ->first();
+
+        $this->assertNotNull($customBase);
+        $this->assertSame('14:00:00', $customBase->time_in);
+        $this->assertSame('23:00:00', $customBase->time_out);
+
+        $freshEmployee = $this->employee->fresh();
+        $this->assertSame($customBase->id, $freshEmployee->work_schedule_id);
+        $this->assertSame('Custom Base Closing (2:00 PM - 11:00 PM)', $freshEmployee->work_schedule);
+    }
 }

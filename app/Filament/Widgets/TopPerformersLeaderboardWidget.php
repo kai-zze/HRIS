@@ -3,6 +3,7 @@
 namespace App\Filament\Widgets;
 
 use App\Filament\Resources\Employees\EmployeeResource;
+use App\Filament\Widgets\Concerns\HasSkeletonPlaceholder;
 use App\Models\EmployeePerformanceRanking;
 use App\Models\Entity;
 use App\Models\EvaluationPeriod;
@@ -14,9 +15,24 @@ use Illuminate\Support\Facades\Cache;
 
 class TopPerformersLeaderboardWidget extends BaseWidget
 {
-    protected static ?bool $isLazyLoaded = true;
+    use HasSkeletonPlaceholder;
 
-    protected static bool $isLazy = true;
+    protected static ?bool $isLazyLoaded = false;
+
+    protected static bool $isLazy = false;
+
+    protected ?string $placeholderHeight = '24rem';
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function skeletonData(): array
+    {
+        return [
+            'rows' => 5,
+            'showRank' => true,
+        ];
+    }
 
     protected static ?int $sort = 7;
 
@@ -37,30 +53,37 @@ class TopPerformersLeaderboardWidget extends BaseWidget
                 ? [$entityId]
                 : Entity::query()->where('is_active', true)->orderBy('id')->pluck('id')->all();
 
-            $rows = [];
-
-            foreach ($entityIds as $targetEntityId) {
-                $latestPeriodId = EvaluationPeriod::withoutGlobalScopes()
-                    ->where('entity_id', $targetEntityId)
-                    ->latest('start_date')
-                    ->value('id');
-
-                $entityTop = EmployeePerformanceRanking::withoutGlobalScopes()
-                    ->where('entity_id', $targetEntityId)
-                    ->when($latestPeriodId, fn ($q) => $q->where('evaluation_period_id', $latestPeriodId))
-                    ->whereHas('employee', fn ($q) => $q->where('employee_number', 'not like', 'BOT-%'))
-                    ->orderByDesc('final_score')
-                    ->orderByDesc('evaluation_score')
-                    ->orderByDesc('attendance_score')
-                    ->orderBy('rank_overall')
-                    ->limit(3)
-                    ->get(['id', 'entity_id'])
-                    ->toArray();
-
-                array_push($rows, ...$entityTop);
+            if ($entityIds === []) {
+                return [];
             }
 
-            return $rows;
+            $latestPeriodIds = EvaluationPeriod::withoutGlobalScopes()
+                ->whereIn('entity_id', $entityIds)
+                ->orderByDesc('start_date')
+                ->get(['id', 'entity_id'])
+                ->unique('entity_id')
+                ->pluck('id', 'entity_id')
+                ->all();
+
+            $candidates = EmployeePerformanceRanking::withoutGlobalScopes()
+                ->whereIn('entity_id', $entityIds)
+                ->when($latestPeriodIds !== [], fn ($q) => $q->whereIn('evaluation_period_id', array_values($latestPeriodIds)))
+                ->whereHas('employee', fn ($q) => $q->where('employee_number', 'not like', 'BOT-%'))
+                ->orderByDesc('final_score')
+                ->orderByDesc('evaluation_score')
+                ->orderByDesc('attendance_score')
+                ->orderBy('rank_overall')
+                ->get(['id', 'entity_id']);
+
+            return $candidates
+                ->groupBy('entity_id')
+                ->flatMap(fn ($group) => $group->take(3))
+                ->map(fn (EmployeePerformanceRanking $row): array => [
+                    'id' => $row->id,
+                    'entity_id' => $row->entity_id,
+                ])
+                ->values()
+                ->all();
         });
 
         $displayRanks = [];
@@ -86,18 +109,18 @@ class TopPerformersLeaderboardWidget extends BaseWidget
                 ? 'Top 3 ranked employees per operating company based on the 5-factor weighted index.'
                 : 'Top 3 ranked employees within your company based on the 5-factor weighted index.')
             ->query(function () use ($orderedIds) {
-                $query = EmployeePerformanceRanking::withoutGlobalScopes()
-                    ->whereKey($orderedIds)
-                    ->with(['employee', 'entity', 'department']);
-
-                if ($orderedIds !== []) {
-                    $cases = collect($orderedIds)
-                        ->map(fn (int $id, int $pos): string => "WHEN {$id} THEN {$pos}")
-                        ->implode(' ');
-                    $query->orderByRaw("CASE id {$cases} ELSE 999 END");
+                if ($orderedIds === []) {
+                    return EmployeePerformanceRanking::withoutGlobalScopes()->whereRaw('1 = 0');
                 }
 
-                return $query;
+                $cases = collect($orderedIds)
+                    ->map(fn (int $id, int $pos): string => "WHEN {$id} THEN {$pos}")
+                    ->implode(' ');
+
+                return EmployeePerformanceRanking::withoutGlobalScopes()
+                    ->whereKey($orderedIds)
+                    ->with(['employee', 'entity', 'department'])
+                    ->orderByRaw("CASE id {$cases} ELSE 999 END");
             })
             ->extraAttributes(['class' => 'km-leaderboard-scroll'])
             ->paginated(false)

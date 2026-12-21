@@ -23,7 +23,22 @@ class EmployeeScheduleCalendar extends Component
 
     public int $month;
 
-    public ?int $baseScheduleId = null;
+    public int|string|null $baseScheduleId = null;
+
+    public string $baseCustomTemplate = 'custom';
+
+    public string $baseCustomName = '';
+
+    public string $baseCustomTimeIn = '08:00';
+
+    public string $baseCustomTimeOut = '17:00';
+
+    public int $baseCustomBreakMinutes = 60;
+
+    public int $baseCustomGraceMinutes = 15;
+
+    /** @var list<string> */
+    public array $baseCustomWorkingDays = ['mon', 'tue', 'wed', 'thu', 'fri'];
 
     public int|string|null $advanceScheduleId = null;
 
@@ -90,7 +105,17 @@ class EmployeeScheduleCalendar extends Component
         return WorkScheduleResource::shiftTemplateOptions();
     }
 
+    public function updatedBaseCustomTemplate(?string $value): void
+    {
+        $this->applyTemplatePreset($value, 'baseCustom');
+    }
+
     public function updatedCustomTemplate(?string $value): void
+    {
+        $this->applyTemplatePreset($value, 'custom');
+    }
+
+    protected function applyTemplatePreset(?string $value, string $prefix): void
     {
         $presets = WorkScheduleResource::shiftTemplates();
 
@@ -99,12 +124,12 @@ class EmployeeScheduleCalendar extends Component
         }
 
         $preset = $presets[$value];
-        $this->customName = $preset['name'];
-        $this->customTimeIn = substr($preset['time_in'], 0, 5);
-        $this->customTimeOut = substr($preset['time_out'], 0, 5);
-        $this->customBreakMinutes = $preset['break_minutes'];
-        $this->customGraceMinutes = $preset['grace_period_minutes'];
-        $this->customWorkingDays = $preset['working_days'];
+        $this->{$prefix.'Name'} = $preset['name'];
+        $this->{$prefix.'TimeIn'} = substr($preset['time_in'], 0, 5);
+        $this->{$prefix.'TimeOut'} = substr($preset['time_out'], 0, 5);
+        $this->{$prefix.'BreakMinutes'} = $preset['break_minutes'];
+        $this->{$prefix.'GraceMinutes'} = $preset['grace_period_minutes'];
+        $this->{$prefix.'WorkingDays'} = $preset['working_days'];
     }
 
     /**
@@ -221,11 +246,20 @@ class EmployeeScheduleCalendar extends Component
             return;
         }
 
-        $this->validate([
-            'baseScheduleId' => ['required', 'integer', 'exists:work_schedules,id'],
-        ]);
+        if ($this->baseScheduleId === 'custom') {
+            $validated = $this->validate($this->customScheduleRules('baseCustom'));
+            $schedule = $this->createCustomWorkSchedule($validated, 'baseCustom');
+            $this->baseScheduleId = $schedule->id;
+            $this->baseCustomName = '';
+            $this->baseCustomTemplate = 'custom';
+            unset($this->availableSchedules);
+        } else {
+            $this->validate([
+                'baseScheduleId' => ['required', 'integer', 'exists:work_schedules,id'],
+            ]);
 
-        $schedule = WorkSchedule::withoutGlobalScopes()->findOrFail($this->baseScheduleId);
+            $schedule = WorkSchedule::withoutGlobalScopes()->findOrFail($this->baseScheduleId);
+        }
 
         $this->employee->update([
             'work_schedule_id' => $schedule->id,
@@ -262,12 +296,7 @@ class EmployeeScheduleCalendar extends Component
         ];
 
         if ($isCustom) {
-            $rules['customName'] = ['required', 'string', 'max:120'];
-            $rules['customTimeIn'] = ['required', 'date_format:H:i'];
-            $rules['customTimeOut'] = ['required', 'date_format:H:i'];
-            $rules['customBreakMinutes'] = ['required', 'integer', 'min:0', 'max:240'];
-            $rules['customGraceMinutes'] = ['required', 'integer', 'min:0', 'max:120'];
-            $rules['customWorkingDays'] = ['required', 'array', 'min:1'];
+            $rules = array_merge($rules, $this->customScheduleRules('custom'));
         } else {
             $rules['advanceScheduleId'] = ['required', 'integer', 'exists:work_schedules,id'];
         }
@@ -275,18 +304,7 @@ class EmployeeScheduleCalendar extends Component
         $validated = $this->validate($rules);
 
         if ($isCustom) {
-            $schedule = WorkSchedule::create([
-                'entity_id' => $this->employee->entity_id,
-                'name' => trim($validated['customName']),
-                'time_in' => $validated['customTimeIn'].':00',
-                'time_out' => $validated['customTimeOut'].':00',
-                'break_minutes' => (int) $validated['customBreakMinutes'],
-                'grace_period_minutes' => (int) $validated['customGraceMinutes'],
-                'working_days' => array_values($validated['customWorkingDays']),
-                'is_default' => false,
-                'is_active' => true,
-            ]);
-
+            $schedule = $this->createCustomWorkSchedule($validated, 'custom');
             $scheduleId = $schedule->id;
             $this->advanceScheduleId = $scheduleId;
             $this->customName = '';
@@ -312,6 +330,39 @@ class EmployeeScheduleCalendar extends Component
             ->body('The scheduled shift has been added to the employee calendar.')
             ->success()
             ->send();
+    }
+
+    /**
+     * @return array<string, list<string>>
+     */
+    protected function customScheduleRules(string $prefix): array
+    {
+        return [
+            $prefix.'Name' => ['required', 'string', 'max:120'],
+            $prefix.'TimeIn' => ['required', 'date_format:H:i'],
+            $prefix.'TimeOut' => ['required', 'date_format:H:i'],
+            $prefix.'BreakMinutes' => ['required', 'integer', 'min:0', 'max:240'],
+            $prefix.'GraceMinutes' => ['required', 'integer', 'min:0', 'max:120'],
+            $prefix.'WorkingDays' => ['required', 'array', 'min:1'],
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $validated
+     */
+    protected function createCustomWorkSchedule(array $validated, string $prefix): WorkSchedule
+    {
+        return WorkSchedule::create([
+            'entity_id' => $this->employee->entity_id,
+            'name' => trim((string) $validated[$prefix.'Name']),
+            'time_in' => $validated[$prefix.'TimeIn'].':00',
+            'time_out' => $validated[$prefix.'TimeOut'].':00',
+            'break_minutes' => (int) $validated[$prefix.'BreakMinutes'],
+            'grace_period_minutes' => (int) $validated[$prefix.'GraceMinutes'],
+            'working_days' => array_values($validated[$prefix.'WorkingDays']),
+            'is_default' => false,
+            'is_active' => true,
+        ]);
     }
 
     public function deleteAssignment(int $assignmentId): void

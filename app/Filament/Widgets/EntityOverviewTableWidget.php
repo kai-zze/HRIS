@@ -2,6 +2,7 @@
 
 namespace App\Filament\Widgets;
 
+use App\Filament\Widgets\Concerns\HasSkeletonPlaceholder;
 use App\Models\Entity;
 use App\Services\EntityContextService;
 use Filament\Tables\Columns\IconColumn;
@@ -13,9 +14,21 @@ use Illuminate\Support\Facades\Cache;
 
 class EntityOverviewTableWidget extends TableWidget
 {
-    protected static ?bool $isLazyLoaded = true;
+    use HasSkeletonPlaceholder;
 
-    protected static bool $isLazy = true;
+    protected static ?bool $isLazyLoaded = false;
+
+    protected static bool $isLazy = false;
+
+    protected ?string $placeholderHeight = '20rem';
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function skeletonData(): array
+    {
+        return ['rows' => 4];
+    }
 
     protected static ?int $sort = 2;
 
@@ -40,12 +53,18 @@ class EntityOverviewTableWidget extends TableWidget
         return $table
             ->heading('Headcount & Structure by KM100 Entity')
             ->description('Live headcount and 201 employee distribution across all corporate group companies.')
-            ->query(fn (): Builder => Entity::query()->whereKey($cachedIds)->withCount([
-                'departments' => fn (Builder $q) => $q->where('is_active', true),
-                'positions' => fn (Builder $q) => $q->where('is_active', true),
-                'employees',
-                'users as total_accounts' => fn (Builder $q) => $q->where('is_active', true),
-            ])->orderBy('id'))
+            ->query(function () use ($cachedIds): Builder {
+                if ($cachedIds === []) {
+                    return Entity::query()->whereRaw('1 = 0');
+                }
+
+                return Entity::query()->whereKey($cachedIds)->withCount([
+                    'departments' => fn (Builder $q) => $q->where('is_active', true),
+                    'positions' => fn (Builder $q) => $q->where('is_active', true),
+                    'employees',
+                    'users as total_accounts' => fn (Builder $q) => $q->where('is_active', true),
+                ])->orderBy('id');
+            })
             ->paginated(false)
             ->columns([
                 TextColumn::make('code')

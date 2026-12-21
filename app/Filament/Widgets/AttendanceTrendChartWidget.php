@@ -3,6 +3,7 @@
 namespace App\Filament\Widgets;
 
 use App\Enums\EntityCode;
+use App\Filament\Widgets\Concerns\HasSkeletonPlaceholder;
 use App\Models\DailyTimeRecord;
 use App\Services\EntityContextService;
 use Carbon\Carbon;
@@ -11,11 +12,28 @@ use Illuminate\Support\Facades\Cache;
 
 class AttendanceTrendChartWidget extends ChartWidget
 {
-    protected static ?bool $isLazyLoaded = true;
+    use HasSkeletonPlaceholder;
 
-    protected static bool $isLazy = true;
+    protected static ?bool $isLazyLoaded = false;
+
+    protected static bool $isLazy = false;
+
+    protected ?string $placeholderHeight = '24rem';
 
     protected ?string $heading = 'Attendance & Tardiness Trend (Last 7 Days)';
+
+    protected function skeletonView(): string
+    {
+        return 'filament.skeletons.chart';
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function skeletonData(): array
+    {
+        return ['variant' => 'line'];
+    }
 
     protected static ?int $sort = 6;
 

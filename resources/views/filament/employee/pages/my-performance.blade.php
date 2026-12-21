@@ -41,7 +41,7 @@
                 <div class="mt-6 grid grid-cols-1 gap-3 border-t border-zinc-100 pt-6 sm:grid-cols-2 sm:gap-4 lg:grid-cols-5 dark:border-zinc-800">
                     <div class="rounded-lg bg-zinc-50/60 p-3.5 border border-zinc-100 dark:bg-zinc-800/30 dark:border-zinc-800">
                         <div class="flex items-center justify-between text-xs">
-                            <span class="text-zinc-500 font-medium">Supervisor Eval (50%)</span>
+                            <span class="text-zinc-600 dark:text-zinc-400 font-medium">Supervisor Eval (50%)</span>
                             <span class="font-bold text-zinc-800 dark:text-zinc-200">{{ number_format($ranking->evaluation_score, 1) }}</span>
                         </div>
                         <div class="mt-2 h-1.5 w-full rounded-full bg-zinc-200 dark:bg-zinc-700 overflow-hidden">
@@ -51,7 +51,7 @@
 
                     <div class="rounded-lg bg-zinc-50/60 p-3.5 border border-zinc-100 dark:bg-zinc-800/30 dark:border-zinc-800">
                         <div class="flex items-center justify-between text-xs">
-                            <span class="text-zinc-500 font-medium">Attendance (20%)</span>
+                            <span class="text-zinc-600 dark:text-zinc-400 font-medium">Attendance (20%)</span>
                             <span class="font-bold text-zinc-800 dark:text-zinc-200">{{ number_format($ranking->attendance_score, 1) }}</span>
                         </div>
                         <div class="mt-2 h-1.5 w-full rounded-full bg-zinc-200 dark:bg-zinc-700 overflow-hidden">
@@ -61,7 +61,7 @@
 
                     <div class="rounded-lg bg-zinc-50/60 p-3.5 border border-zinc-100 dark:bg-zinc-800/30 dark:border-zinc-800">
                         <div class="flex items-center justify-between text-xs">
-                            <span class="text-zinc-500 font-medium">Training (15%)</span>
+                            <span class="text-zinc-600 dark:text-zinc-400 font-medium">Training (15%)</span>
                             <span class="font-bold text-zinc-800 dark:text-zinc-200">{{ number_format($ranking->training_score, 1) }}</span>
                         </div>
                         <div class="mt-2 h-1.5 w-full rounded-full bg-zinc-200 dark:bg-zinc-700 overflow-hidden">
@@ -71,7 +71,7 @@
 
                     <div class="rounded-lg bg-zinc-50/60 p-3.5 border border-zinc-100 dark:bg-zinc-800/30 dark:border-zinc-800">
                         <div class="flex items-center justify-between text-xs">
-                            <span class="text-zinc-500 font-medium">Discipline (10%)</span>
+                            <span class="text-zinc-600 dark:text-zinc-400 font-medium">Discipline (10%)</span>
                             <span class="font-bold text-zinc-800 dark:text-zinc-200">{{ number_format($ranking->discipline_score, 1) }}</span>
                         </div>
                         <div class="mt-2 h-1.5 w-full rounded-full bg-zinc-200 dark:bg-zinc-700 overflow-hidden">
@@ -81,7 +81,7 @@
 
                     <div class="rounded-lg bg-zinc-50/60 p-3.5 border border-zinc-100 dark:bg-zinc-800/30 dark:border-zinc-800">
                         <div class="flex items-center justify-between text-xs">
-                            <span class="text-zinc-500 font-medium">Commendations (5%)</span>
+                            <span class="text-zinc-600 dark:text-zinc-400 font-medium">Commendations (5%)</span>
                             <span class="font-bold text-zinc-800 dark:text-zinc-200">{{ number_format($ranking->commendation_score, 1) }}</span>
                         </div>
                         <div class="mt-2 h-1.5 w-full rounded-full bg-zinc-200 dark:bg-zinc-700 overflow-hidden">
@@ -127,7 +127,7 @@
                     </div>
 
                     @if (count($availableScopes) > 1)
-                        <div class="inline-flex w-fit rounded-lg bg-zinc-100 p-1 dark:bg-zinc-800" role="tablist" aria-label="Leaderboard scope">
+                        <div class="inline-flex max-w-full flex-wrap rounded-lg bg-zinc-100 p-1 dark:bg-zinc-800" role="tablist" aria-label="Leaderboard scope">
                             @foreach ($availableScopes as $scopeKey => $scopeOptionLabel)
                                 <button
                                     type="button"

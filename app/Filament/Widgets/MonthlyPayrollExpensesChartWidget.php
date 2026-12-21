@@ -4,6 +4,7 @@ namespace App\Filament\Widgets;
 
 use App\Enums\EntityCode;
 use App\Enums\RoleName;
+use App\Filament\Widgets\Concerns\HasSkeletonPlaceholder;
 use App\Models\PayrollRun;
 use App\Models\User;
 use App\Services\EntityContextService;
@@ -14,11 +15,28 @@ use Illuminate\Support\Facades\Cache;
 
 class MonthlyPayrollExpensesChartWidget extends ChartWidget
 {
-    protected static ?bool $isLazyLoaded = true;
+    use HasSkeletonPlaceholder;
 
-    protected static bool $isLazy = true;
+    protected static ?bool $isLazyLoaded = false;
+
+    protected static bool $isLazy = false;
+
+    protected ?string $placeholderHeight = '22rem';
 
     protected ?string $heading = 'Monthly Payroll & Labor Cost Summary';
+
+    protected function skeletonView(): string
+    {
+        return 'filament.skeletons.chart';
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function skeletonData(): array
+    {
+        return ['variant' => 'bar'];
+    }
 
     protected static ?int $sort = 5;
 

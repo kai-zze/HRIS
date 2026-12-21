@@ -70,40 +70,44 @@ abstract class HrisLogin extends BaseLogin
             return $response;
         } catch (ValidationException $e) {
             $data = $this->form->getState();
-            $user = User::query()->where('email', $data['email'] ?? '')->first();
+            $email = trim((string) ($data['email'] ?? ''));
+            $password = (string) ($data['password'] ?? '');
+            $remember = (bool) ($data['remember'] ?? false);
 
-            if (
-                $user instanceof User
-                && ! $user->is_active
-                && Hash::check((string) ($data['password'] ?? ''), (string) $user->password)
-            ) {
+            $user = $email === ''
+                ? null
+                : User::withTrashed()
+                    ->whereRaw('LOWER(email) = ?', [mb_strtolower($email)])
+                    ->first();
+
+            if (! $user instanceof User || ! Hash::check($password, (string) $user->password)) {
+                throw $e;
+            }
+
+            if ($user->trashed() || ! $user->is_active) {
                 throw ValidationException::withMessages([
                     'data.email' => 'Your account has been deactivated or locked. Please contact your system Owner.',
                 ]);
             }
 
-            if (
-                $user instanceof User
-                && $user->is_active
-                && Hash::check((string) ($data['password'] ?? ''), (string) $user->password)
-            ) {
-                if ($user->canAccessPanel(Filament::getPanel('admin'))) {
-                    Filament::auth()->login($user, (bool) ($data['remember'] ?? false));
-                    session()->regenerate();
-                    session()->forget('url.intended');
+            if ($user->canAccessPanel(Filament::getPanel('admin'))) {
+                Filament::auth()->login($user, $remember);
+                session()->regenerate();
+                session()->forget('url.intended');
 
-                    return $this->redirectToPanel('/admin');
-                }
-
-                if ($user->canAccessPanel(Filament::getPanel('portal'))) {
-                    Filament::auth()->login($user, (bool) ($data['remember'] ?? false));
-                    session()->regenerate();
-
-                    return $this->redirectToPanel('/portal');
-                }
+                return $this->redirectToPanel('/admin');
             }
 
-            throw $e;
+            if ($user->canAccessPanel(Filament::getPanel('portal'))) {
+                Filament::auth()->login($user, $remember);
+                session()->regenerate();
+
+                return $this->redirectToPanel('/portal');
+            }
+
+            throw ValidationException::withMessages([
+                'data.email' => 'Your account has no workspace access yet. Please contact your system Owner.',
+            ]);
         }
     }
 

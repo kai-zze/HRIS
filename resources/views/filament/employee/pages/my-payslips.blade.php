@@ -73,7 +73,7 @@
                                             x-on:click="if (downloading) return; downloading = true; $wire.downloadPayslip({{ $item->id }}).finally(() => { downloading = false; })"
                                             x-bind:disabled="downloading"
                                             x-bind:aria-busy="downloading"
-                                            class="km-touch-target inline-flex items-center justify-center gap-1.5 rounded-lg bg-zinc-100 px-3 py-1.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-200 active:scale-[0.98] disabled:opacity-60 disabled:cursor-wait transition border border-zinc-200 dark:bg-zinc-800 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-700"
+                                            class="km-touch-target km-focus-ring inline-flex items-center justify-center gap-1.5 rounded-lg bg-zinc-100 px-3 py-1.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-200 active:scale-[0.98] disabled:opacity-60 disabled:cursor-wait transition border border-zinc-200 dark:bg-zinc-800 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-700"
                                         >
                                             <span x-show="! downloading" class="inline-flex items-center gap-1.5">
                                                 <x-heroicon-o-document-arrow-down class="h-4 w-4" />
@@ -94,7 +94,7 @@
                 <div class="p-8 text-center text-zinc-500 sm:p-12 dark:text-zinc-400">
                     <x-heroicon-o-document-magnifying-glass class="h-10 w-10 mx-auto text-zinc-400 mb-3" />
                     <p class="text-sm font-medium">No approved payslips available yet for this account.</p>
-                    <p class="text-xs text-zinc-400 mt-1">Once HR finalizes and approves your entity's cutoff run, your statement will appear here.</p>
+                    <p class="text-xs text-zinc-600 dark:text-zinc-400 mt-1">Once HR finalizes and approves your entity's cutoff run, your statement will appear here.</p>
                 </div>
             @endif
         </div>

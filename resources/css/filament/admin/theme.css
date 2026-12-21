@@ -1837,6 +1837,76 @@ html {
     }
 }
 
+/* ---------- 10B. Skeleton Loaders & SPA Progress ---------- */
+:root {
+    --km-skel-base: #e2e8f0;
+    --km-skel-highlight: rgba(255, 255, 255, 0.72);
+}
+
+.dark {
+    --km-skel-base: #27272a;
+    --km-skel-highlight: rgba(255, 255, 255, 0.08);
+}
+
+@keyframes km-shimmer {
+    0% {
+        transform: translateX(-100%);
+    }
+    100% {
+        transform: translateX(100%);
+    }
+}
+
+.km-skel {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--km-skel-base);
+    isolation: isolate;
+}
+
+.km-skel::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(
+        90deg,
+        transparent 0%,
+        var(--km-skel-highlight) 50%,
+        transparent 100%
+    );
+    animation: km-shimmer 1.55s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .km-skel::after {
+        animation: none;
+        display: none;
+    }
+}
+
+.fi-loading-section {
+    overflow: hidden;
+}
+
+.fi-loading-section .fi-loading-placeholder-content {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: stretch;
+    justify-content: stretch;
+}
+
+#nprogress .bar {
+    background: var(--km-brand-aa) !important;
+    height: 2.5px !important;
+}
+
+#nprogress .peg {
+    box-shadow: 0 0 10px var(--km-brand-aa), 0 0 5px var(--km-brand-aa) !important;
+}
+
 /* ---------- 11. Print ---------- */
 @media print {
     html,

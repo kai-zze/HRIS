@@ -21,7 +21,10 @@ class DepartmentPolicy
 
     public function view(User $user, Department $department): bool
     {
-        return $user->canAccessEntity($department->entity_id);
+        return $user->hasAnyRole([
+            RoleName::Owner->value,
+            RoleName::HrAdmin->value,
+        ]) && $user->canAccessEntity($department->entity_id);
     }
 
     public function create(User $user): bool

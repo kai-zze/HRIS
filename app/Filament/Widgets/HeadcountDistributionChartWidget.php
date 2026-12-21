@@ -3,6 +3,7 @@
 namespace App\Filament\Widgets;
 
 use App\Enums\EntityCode;
+use App\Filament\Widgets\Concerns\HasSkeletonPlaceholder;
 use App\Models\Department;
 use App\Models\Employee;
 use App\Models\Entity;
@@ -13,6 +14,8 @@ use Illuminate\Support\Facades\Cache;
 
 class HeadcountDistributionChartWidget extends ChartWidget
 {
+    use HasSkeletonPlaceholder;
+
     private const DEPARTMENT_PALETTE = [
         '#2563EB',
         '#0D9488',
@@ -28,11 +31,26 @@ class HeadcountDistributionChartWidget extends ChartWidget
         '#475569',
     ];
 
-    protected static ?bool $isLazyLoaded = true;
+    protected static ?bool $isLazyLoaded = false;
 
-    protected static bool $isLazy = true;
+    protected static bool $isLazy = false;
+
+    protected ?string $placeholderHeight = '22rem';
 
     protected ?string $heading = 'Group Headcount by Operating Entity';
+
+    protected function skeletonView(): string
+    {
+        return 'filament.skeletons.chart';
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function skeletonData(): array
+    {
+        return ['variant' => 'doughnut'];
+    }
 
     protected static ?int $sort = 4;
 

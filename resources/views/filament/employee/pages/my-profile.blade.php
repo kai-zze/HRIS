@@ -79,28 +79,28 @@
 
             <div class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <div class="rounded-lg border border-zinc-100 bg-zinc-50/50 p-3.5 dark:border-zinc-800/60 dark:bg-zinc-800/30">
-                    <span class="text-xs font-medium text-zinc-500 uppercase tracking-wider">SSS Number</span>
+                    <span class="text-xs font-medium text-zinc-600 dark:text-zinc-400 uppercase tracking-wider">SSS Number</span>
                     <p class="mt-1 font-mono font-medium text-sm text-zinc-800 dark:text-zinc-200">
                         {{ $employee->sss_number ? '••••••••' . substr($employee->sss_number, -3) : 'Not Registered' }}
                     </p>
                 </div>
 
                 <div class="rounded-lg border border-zinc-100 bg-zinc-50/50 p-3.5 dark:border-zinc-800/60 dark:bg-zinc-800/30">
-                    <span class="text-xs font-medium text-zinc-500 uppercase tracking-wider">PhilHealth Number</span>
+                    <span class="text-xs font-medium text-zinc-600 dark:text-zinc-400 uppercase tracking-wider">PhilHealth Number</span>
                     <p class="mt-1 font-mono font-medium text-sm text-zinc-800 dark:text-zinc-200">
                         {{ $employee->philhealth_number ? '••••••••' . substr($employee->philhealth_number, -3) : 'Not Registered' }}
                     </p>
                 </div>
 
                 <div class="rounded-lg border border-zinc-100 bg-zinc-50/50 p-3.5 dark:border-zinc-800/60 dark:bg-zinc-800/30">
-                    <span class="text-xs font-medium text-zinc-500 uppercase tracking-wider">Pag-IBIG / HDMF</span>
+                    <span class="text-xs font-medium text-zinc-600 dark:text-zinc-400 uppercase tracking-wider">Pag-IBIG / HDMF</span>
                     <p class="mt-1 font-mono font-medium text-sm text-zinc-800 dark:text-zinc-200">
                         {{ $employee->pagibig_number ? '••••••••' . substr($employee->pagibig_number, -4) : 'Not Registered' }}
                     </p>
                 </div>
 
                 <div class="rounded-lg border border-zinc-100 bg-zinc-50/50 p-3.5 dark:border-zinc-800/60 dark:bg-zinc-800/30">
-                    <span class="text-xs font-medium text-zinc-500 uppercase tracking-wider">TIN (BIR)</span>
+                    <span class="text-xs font-medium text-zinc-600 dark:text-zinc-400 uppercase tracking-wider">TIN (BIR)</span>
                     <p class="mt-1 font-mono font-medium text-sm text-zinc-800 dark:text-zinc-200">
                         {{ $employee->tin ? '••••••••' . substr($employee->tin, -3) : 'Not Registered' }}
                     </p>
@@ -160,7 +160,7 @@
                                         data-km-doc-download="{{ route('employee.document.view', ['document' => $doc, 'download' => 1]) }}"
                                         data-km-doc-title="{{ $doc->title }}"
                                         data-km-doc-pdf="{{ $isPdf ? '1' : '0' }}"
-                                        class="km-touch-target inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50 dark:border-[var(--km-border)] dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+                                        class="km-touch-target km-focus-ring inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50 dark:border-[var(--km-border)] dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
                                     >
                                         <x-heroicon-o-eye class="h-3.5 w-3.5" />
                                         View
@@ -168,13 +168,13 @@
                                     <a
                                         href="{{ route('employee.document.view', ['document' => $doc, 'download' => 1]) }}"
                                         aria-label="Download {{ $doc->title }}"
-                                        class="km-touch-target inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50 dark:border-[var(--km-border)] dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+                                        class="km-touch-target km-focus-ring inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50 dark:border-[var(--km-border)] dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
                                     >
                                         <x-heroicon-o-arrow-down-tray class="h-3.5 w-3.5" />
                                         Download
                                     </a>
                                 @else
-                                    <span class="text-xs text-zinc-400 dark:text-zinc-500">No file attached</span>
+                                    <span class="text-xs text-zinc-600 dark:text-zinc-400">No file attached</span>
                                 @endif
                             </div>
                         </div>

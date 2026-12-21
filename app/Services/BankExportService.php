@@ -17,8 +17,8 @@ class BankExportService
     {
         $filename = sprintf(
             'BANK-PAYROLL-%s-%s.csv',
-            $run->entity->code ?? 'KM100',
-            $run->payout_date->format('Ymd')
+            $run->entity?->code ?? 'KM100',
+            $run->payout_date?->format('Ymd') ?? now()->format('Ymd')
         );
 
         $headers = [
@@ -44,23 +44,23 @@ class BankExportService
             ]);
 
             $run->items()
-                ->with(['employee.entity'])
+                ->with(['employee' => fn ($query) => $query->withTrashed()->with('entity')])
                 ->chunkById(500, function ($items) use ($handle, $run) {
                     foreach ($items as $item) {
+                        $employee = $item->employee;
+                        $fullName = $employee
+                            ? trim(sprintf('%s, %s %s', $employee->last_name, $employee->first_name, $employee->suffix ?? ''))
+                            : 'Deleted Employee';
+
                         fputcsv($handle, [
-                            $this->sanitizeCsvValue($item->employee->entity->code ?? ''),
-                            $this->sanitizeCsvValue($item->employee->employee_number),
-                            $this->sanitizeCsvValue(sprintf(
-                                '%s, %s %s',
-                                $item->employee->last_name,
-                                $item->employee->first_name,
-                                $item->employee->suffix ?? ''
-                            )),
+                            $this->sanitizeCsvValue($employee?->entity?->code ?? ''),
+                            $this->sanitizeCsvValue($employee?->employee_number ?? 'N/A'),
+                            $this->sanitizeCsvValue($fullName),
                             $this->sanitizeCsvValue($item->bank_name ?: 'BDO Unibank'),
                             $this->sanitizeCsvValue($item->bank_account_number ?: 'N/A'),
                             number_format((float) $item->net_pay, 2, '.', ''),
                             $this->sanitizeCsvValue($run->name),
-                            $run->payout_date->format('Y-m-d'),
+                            $run->payout_date?->format('Y-m-d') ?? '',
                         ]);
                     }
                 });

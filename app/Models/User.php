@@ -33,6 +33,10 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
 
     protected bool $employeeProfileChecked = false;
 
+    protected ?string $resolvedAvatarUrl = null;
+
+    protected bool $avatarUrlChecked = false;
+
     protected $fillable = [
         'entity_id',
         'name',
@@ -100,17 +104,23 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
 
     public function getFilamentAvatarUrl(): ?string
     {
+        if ($this->avatarUrlChecked) {
+            return $this->resolvedAvatarUrl;
+        }
+
+        $this->avatarUrlChecked = true;
+
         if (filled($this->avatar_path) && Storage::disk('public')->exists($this->avatar_path)) {
-            return asset('storage/'.$this->avatar_path);
+            return $this->resolvedAvatarUrl = asset('storage/'.$this->avatar_path);
         }
 
         $employee = $this->employeeProfile();
 
         if (! $employee) {
-            return null;
+            return $this->resolvedAvatarUrl = null;
         }
 
-        return app(EmployeeIdCardService::class)->photoUrl($employee);
+        return $this->resolvedAvatarUrl = app(EmployeeIdCardService::class)->photoUrl($employee);
     }
 
     public function canAccessPanel(Panel $panel): bool

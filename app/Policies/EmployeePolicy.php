@@ -54,11 +54,13 @@ class EmployeePolicy
             return $user->canAccessEntity($employee->entity_id);
         }
 
-        if ($user->hasRole(RoleName::Employee->value)) {
-            return $this->isSelf($user, $employee);
-        }
-
         return false;
+    }
+
+    public function updateSelfProfile(User $user, Employee $employee): bool
+    {
+        return $user->hasRole(RoleName::Employee->value)
+            && $this->isSelf($user, $employee);
     }
 
     public function delete(User $user, Employee $employee): bool
@@ -115,10 +117,6 @@ class EmployeePolicy
             return $user->canAccessEntity($employee->entity_id);
         }
 
-        if ($user->hasRole(RoleName::Employee->value)) {
-            return $this->isSelf($user, $employee);
-        }
-
         return false;
     }
 
@@ -130,10 +128,6 @@ class EmployeePolicy
 
         if ($user->hasRole(RoleName::HrAdmin->value)) {
             return $user->canAccessEntity($employee->entity_id);
-        }
-
-        if ($user->hasRole(RoleName::Employee->value)) {
-            return $this->isSelf($user, $employee);
         }
 
         return false;

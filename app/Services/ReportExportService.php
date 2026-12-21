@@ -115,7 +115,7 @@ class ReportExportService
         ];
 
         $query = DailyTimeRecord::withoutGlobalScopes()
-            ->with(['employee', 'employee.entity'])
+            ->with(['employee' => fn ($q) => $q->withTrashed()->with('entity')])
             ->whereBetween('record_date', [$startDate, $endDate])
             ->orderBy('id');
 
@@ -126,10 +126,11 @@ class ReportExportService
         $rows = [];
         $query->chunkById(500, function ($records) use (&$rows): void {
             foreach ($records as $dtr) {
+                $employee = $dtr->employee;
                 $rows[] = [
-                    $dtr->employee->entity->code ?? '',
-                    $dtr->employee->employee_number,
-                    sprintf('%s, %s', $dtr->employee->last_name, $dtr->employee->first_name),
+                    $employee?->entity?->code ?? '',
+                    $employee?->employee_number ?? 'N/A',
+                    $employee ? sprintf('%s, %s', $employee->last_name, $employee->first_name) : 'Deleted Employee',
                     $dtr->record_date->format('Y-m-d'),
                     $dtr->record_date->format('D'),
                     $dtr->time_in ?? '—',
@@ -205,18 +206,19 @@ class ReportExportService
         $rows = [];
         $query->chunkById(500, function ($items) use (&$rows): void {
             foreach ($items as $item) {
+                $employee = $item->employee;
                 $totalSss = $item->sss_ee + $item->sss_er + $item->sss_ec + $item->sss_wisp_ee + $item->sss_wisp_er;
                 $totalPh = $item->philhealth_ee + $item->philhealth_er;
                 $totalHdmf = $item->pagibig_ee + $item->pagibig_er;
 
                 $rows[] = [
-                    $item->employee->entity->code ?? '',
-                    $item->employee->employee_number,
-                    sprintf('%s, %s', $item->employee->last_name, $item->employee->first_name),
-                    $item->employee->masked_tin,
-                    $item->employee->masked_sss,
-                    $item->employee->masked_philhealth,
-                    $item->employee->masked_pagibig,
+                    $employee?->entity?->code ?? '',
+                    $employee?->employee_number ?? 'N/A',
+                    $employee ? sprintf('%s, %s', $employee->last_name, $employee->first_name) : 'Deleted Employee',
+                    $employee?->masked_tin ?? '—',
+                    $employee?->masked_sss ?? '—',
+                    $employee?->masked_philhealth ?? '—',
+                    $employee?->masked_pagibig ?? '—',
                     number_format((float) $item->basic_salary, 2, '.', ''),
                     number_format((float) $item->gross_pay, 2, '.', ''),
                     number_format((float) $item->sss_ee, 2, '.', ''),
@@ -270,7 +272,10 @@ class ReportExportService
             'Remaining Balance',
         ];
 
-        $query = LeaveCredit::with(['employee', 'employee.entity', 'employee.department', 'leaveType'])
+        $query = LeaveCredit::with([
+            'employee' => fn ($q) => $q->withTrashed()->with(['entity', 'department']),
+            'leaveType',
+        ])
             ->where('year', $year)
             ->orderBy('id');
 
@@ -281,11 +286,12 @@ class ReportExportService
         $rows = [];
         $query->chunkById(500, function ($credits) use (&$rows): void {
             foreach ($credits as $credit) {
+                $employee = $credit->employee;
                 $rows[] = [
-                    $credit->employee->entity->code ?? '',
-                    $credit->employee->employee_number,
-                    sprintf('%s, %s', $credit->employee->last_name, $credit->employee->first_name),
-                    $credit->employee->department->name ?? 'N/A',
+                    $employee?->entity?->code ?? '',
+                    $employee?->employee_number ?? 'N/A',
+                    $employee ? sprintf('%s, %s', $employee->last_name, $employee->first_name) : 'Deleted Employee',
+                    $employee?->department?->name ?? 'N/A',
                     $credit->leaveType->name ?? 'N/A',
                     $credit->year,
                     number_format((float) $credit->allocated_days, 1, '.', ''),

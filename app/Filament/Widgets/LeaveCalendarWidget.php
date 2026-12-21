@@ -2,6 +2,7 @@
 
 namespace App\Filament\Widgets;
 
+use App\Filament\Widgets\Concerns\HasSkeletonPlaceholder;
 use App\Models\LeaveRequest;
 use App\Services\EntityContextService;
 use Filament\Tables\Columns\TextColumn;
@@ -12,9 +13,21 @@ use Illuminate\Support\Facades\Cache;
 
 class LeaveCalendarWidget extends TableWidget
 {
-    protected static ?bool $isLazyLoaded = true;
+    use HasSkeletonPlaceholder;
 
-    protected static bool $isLazy = true;
+    protected static ?bool $isLazyLoaded = false;
+
+    protected static bool $isLazy = false;
+
+    protected ?string $placeholderHeight = '20rem';
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function skeletonData(): array
+    {
+        return ['rows' => 4];
+    }
 
     protected static ?int $sort = 8;
 
@@ -43,7 +56,16 @@ class LeaveCalendarWidget extends TableWidget
         return $table
             ->heading('Active & Upcoming Employee Leaves (Next 30 Days)')
             ->description('Live visibility into planned employee leaves to optimize daily team coverage across operations.')
-            ->query(fn (): Builder => LeaveRequest::query()->whereKey($cachedIds)->with(['employee.entity', 'employee.department', 'leaveType'])->orderBy('start_date', 'asc'))
+            ->query(function () use ($cachedIds): Builder {
+                if ($cachedIds === []) {
+                    return LeaveRequest::query()->whereRaw('1 = 0');
+                }
+
+                return LeaveRequest::query()
+                    ->whereKey($cachedIds)
+                    ->with(['employee.entity', 'employee.department', 'leaveType'])
+                    ->orderBy('start_date', 'asc');
+            })
             ->columns([
                 TextColumn::make('employee.full_name')->label('Employee')->weight('bold'),
                 TextColumn::make('employee.entity.short_name')->label('Entity'),

@@ -307,16 +307,16 @@
                                 placeholder="Scan QR badge or type Employee ID (e.g. STC-2026-0001)..."
                                 autocomplete="off"
                                 autofocus
-                                class="w-full min-w-0 rounded-xl border border-zinc-300 bg-zinc-50 pl-11 pr-16 {{ $kioskMode ? 'py-4 text-base' : 'py-3.5 text-sm' }} font-mono text-zinc-900 shadow-sm placeholder-zinc-500 focus:border-zinc-900 focus:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:placeholder-zinc-400 dark:focus:border-zinc-300 dark:focus-visible:outline-zinc-100"
+                                class="w-full min-w-0 rounded-xl border border-zinc-300 bg-zinc-50 pl-11 pr-4 sm:pr-16 {{ $kioskMode ? 'py-4 text-base' : 'py-3.5 text-sm' }} font-mono text-zinc-900 shadow-sm placeholder-zinc-500 focus:border-zinc-900 focus:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:placeholder-zinc-400 dark:focus:border-zinc-300 dark:focus-visible:outline-zinc-100"
                             />
                             <span class="pointer-events-none absolute inset-y-0 right-3 hidden items-center sm:flex">
-                                <kbd class="rounded-md border border-zinc-200 bg-white px-1.5 py-0.5 font-sans text-[10px] font-semibold text-zinc-400 shadow-sm dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400">Enter</kbd>
+                                <kbd class="rounded-md border border-zinc-200 bg-white px-1.5 py-0.5 font-sans text-[10px] font-semibold text-zinc-600 shadow-sm dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400">Enter</kbd>
                             </span>
                         </div>
 
                         <button
                             type="submit"
-                            class="km-touch-target inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-900 px-6 {{ $kioskMode ? 'py-4 text-base' : 'py-3.5 text-sm' }} font-semibold text-white shadow-sm transition hover:bg-zinc-800 active:scale-[0.99] dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+                            class="km-touch-target km-focus-ring inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-900 px-6 {{ $kioskMode ? 'py-4 text-base' : 'py-3.5 text-sm' }} font-semibold text-white shadow-sm transition hover:bg-zinc-800 active:scale-[0.99] dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
                         >
                             <x-heroicon-o-check-circle class="h-5 w-5" aria-hidden="true" />
                             Record Scan

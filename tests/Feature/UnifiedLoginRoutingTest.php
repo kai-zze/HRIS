@@ -79,4 +79,46 @@ class UnifiedLoginRoutingTest extends TestCase
 
         $this->assertAuthenticatedAs($employeeUser);
     }
+
+    public function test_login_accepts_email_with_different_letter_case(): void
+    {
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+
+        $user = User::factory()->create([
+            'email' => 'Mixed.Case@Example.com',
+            'password' => Hash::make('Secret123!'),
+            'is_active' => true,
+        ]);
+        $user->assignRole(RoleName::Employee->value);
+
+        Livewire::test(AdminLogin::class)
+            ->fillForm([
+                'email' => 'mixed.case@example.com',
+                'password' => 'Secret123!',
+            ])
+            ->call('authenticate')
+            ->assertRedirect('/portal');
+
+        $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_login_shows_clear_message_when_account_has_no_role(): void
+    {
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+
+        $user = User::factory()->create([
+            'password' => Hash::make('Secret123!'),
+            'is_active' => true,
+        ]);
+
+        Livewire::test(AdminLogin::class)
+            ->fillForm([
+                'email' => $user->email,
+                'password' => 'Secret123!',
+            ])
+            ->call('authenticate')
+            ->assertHasFormErrors(['email' => 'Your account has no workspace access yet. Please contact your system Owner.']);
+
+        $this->assertGuest();
+    }
 }

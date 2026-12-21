@@ -2,10 +2,10 @@
     <div class="rounded-xl border border-zinc-200 bg-white p-4 shadow-sm sm:p-5 dark:border-[var(--km-border)] dark:bg-[var(--km-surface)]">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-100 pb-3 dark:border-[var(--km-border)]">
             <div class="flex min-w-0 items-center gap-2">
-                <x-heroicon-o-megaphone class="h-5 w-5 shrink-0 text-zinc-600" />
+                <x-heroicon-o-megaphone class="h-5 w-5 shrink-0 text-zinc-600 dark:text-zinc-400" />
                 <h3 class="font-bold text-sm text-zinc-900 dark:text-white">Bulletins &amp; Notices</h3>
             </div>
-            <a href="{{ url('/portal/company-announcements') }}" wire:navigate class="km-touch-target -my-1 inline-flex items-center px-2 text-xs font-semibold text-zinc-700 hover:text-zinc-900 dark:text-zinc-400">
+            <a href="{{ url('/portal/company-announcements') }}" wire:navigate class="km-touch-target km-focus-ring -my-1 inline-flex items-center px-2 text-xs font-semibold text-zinc-700 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white">
                 View All &rarr;
             </a>
         </div>

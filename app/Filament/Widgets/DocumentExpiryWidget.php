@@ -2,6 +2,7 @@
 
 namespace App\Filament\Widgets;
 
+use App\Filament\Widgets\Concerns\HasSkeletonPlaceholder;
 use App\Models\EmployeeDocument;
 use App\Services\EntityContextService;
 use Filament\Tables\Columns\TextColumn;
@@ -12,9 +13,21 @@ use Illuminate\Support\Facades\Cache;
 
 class DocumentExpiryWidget extends TableWidget
 {
-    protected static ?bool $isLazyLoaded = true;
+    use HasSkeletonPlaceholder;
 
-    protected static bool $isLazy = true;
+    protected static ?bool $isLazyLoaded = false;
+
+    protected static bool $isLazy = false;
+
+    protected ?string $placeholderHeight = '20rem';
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function skeletonData(): array
+    {
+        return ['rows' => 4];
+    }
 
     protected static ?int $sort = 3;
 
@@ -42,7 +55,16 @@ class DocumentExpiryWidget extends TableWidget
         return $table
             ->heading('Expiring Employee Documents & Certifications (Next 60 Days)')
             ->description('Monitors upcoming expiration for contracts, NBI clearances, medical certificates, and TESDA credentials.')
-            ->query(fn (): Builder => EmployeeDocument::query()->whereKey($cachedIds)->with(['employee.entity', 'employee.department'])->orderBy('expiry_date', 'asc'))
+            ->query(function () use ($cachedIds): Builder {
+                if ($cachedIds === []) {
+                    return EmployeeDocument::query()->whereRaw('1 = 0');
+                }
+
+                return EmployeeDocument::query()
+                    ->whereKey($cachedIds)
+                    ->with(['employee.entity', 'employee.department'])
+                    ->orderBy('expiry_date', 'asc');
+            })
             ->columns([
                 TextColumn::make('employee.employee_number')
                     ->label('ID')
