@@ -45,7 +45,7 @@ class EntitySwitcher extends Component
         $user = Auth::user();
         $canSwitch = $context->canSwitchEntities($user);
         $lockedEntity = ! $canSwitch && $user?->entity_id
-            ? Entity::query()->find($user->entity_id, ['id', 'code', 'short_name', 'name', 'logo_path'])
+            ? $this->entities->firstWhere('id', (int) $user->entity_id)
             : null;
         $activeEntity = $canSwitch && $this->entityId !== ''
             ? $this->entities->firstWhere('id', (int) $this->entityId)

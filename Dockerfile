@@ -57,6 +57,8 @@ RUN { \
         echo "opcache.interned_strings_buffer=16"; \
         echo "opcache.max_accelerated_files=10000"; \
         echo "opcache.validate_timestamps=0"; \
+        echo "opcache.jit=tracing"; \
+        echo "opcache.jit_buffer_size=32M"; \
         echo "upload_max_filesize=25M"; \
         echo "post_max_size=25M"; \
         echo "memory_limit=256M"; \

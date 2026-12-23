@@ -58,25 +58,31 @@ class ReportExportService
             $query->where('entity_id', $entityId);
         }
 
+        $formatRow = static fn (Employee $emp): array => [
+            $emp->entity->code ?? '',
+            $emp->entity->name ?? '',
+            $emp->employee_number,
+            $emp->last_name,
+            $emp->first_name,
+            $emp->department->name ?? 'N/A',
+            $emp->position->title ?? 'N/A',
+            $emp->employment_status?->getLabel() ?? '',
+            $emp->sex?->value ?? '',
+            $emp->civil_status?->value ?? '',
+            $emp->date_hired?->format('Y-m-d') ?? '',
+            $emp->regularization_date?->format('Y-m-d') ?? '',
+            number_format((float) $emp->basic_salary, 2, '.', ''),
+            number_format((float) ($emp->salaryStructure?->daily_rate ?? round(($emp->basic_salary * 12) / 261, 2)), 2, '.', ''),
+        ];
+
+        if (strtolower($format) === 'csv') {
+            return $this->streamQueryCsv("{$baseName}.csv", $headers, $query, $formatRow);
+        }
+
         $rows = [];
-        $query->chunkById(500, function ($employees) use (&$rows): void {
+        $query->chunkById(500, function ($employees) use (&$rows, $formatRow): void {
             foreach ($employees as $emp) {
-                $rows[] = [
-                    $emp->entity->code ?? '',
-                    $emp->entity->name ?? '',
-                    $emp->employee_number,
-                    $emp->last_name,
-                    $emp->first_name,
-                    $emp->department->name ?? 'N/A',
-                    $emp->position->title ?? 'N/A',
-                    $emp->employment_status?->getLabel() ?? '',
-                    $emp->sex?->value ?? '',
-                    $emp->civil_status?->value ?? '',
-                    $emp->date_hired?->format('Y-m-d') ?? '',
-                    $emp->regularization_date?->format('Y-m-d') ?? '',
-                    number_format((float) $emp->basic_salary, 2, '.', ''),
-                    number_format((float) ($emp->salaryStructure?->daily_rate ?? round(($emp->basic_salary * 12) / 261, 2)), 2, '.', ''),
-                ];
+                $rows[] = $formatRow($emp);
             }
         });
 
@@ -199,7 +205,10 @@ class ReportExportService
             'Net Take-Home Pay',
         ];
 
-        $query = PayrollItem::with(['employee', 'employee.entity', 'payrollRun'])
+        $query = PayrollItem::with([
+            'employee' => fn ($q) => $q->withTrashed()->with('entity'),
+            'payrollRun',
+        ])
             ->whereHas('payrollRun', function ($q) use ($year, $month, $entityId): void {
                 $q->where('year', $year)
                     ->whereIn('status', ['approved', 'locked']);
@@ -212,39 +221,47 @@ class ReportExportService
             })
             ->orderBy('id');
 
-        $rows = [];
-        $query->chunkById(500, function ($items) use (&$rows): void {
-            foreach ($items as $item) {
-                $employee = $item->employee;
-                $totalSss = $item->sss_ee + $item->sss_er + $item->sss_ec + $item->sss_wisp_ee + $item->sss_wisp_er;
-                $totalPh = $item->philhealth_ee + $item->philhealth_er;
-                $totalHdmf = $item->pagibig_ee + $item->pagibig_er;
+        $formatRow = static function (PayrollItem $item): array {
+            $employee = $item->employee;
+            $totalSss = $item->sss_ee + $item->sss_er + $item->sss_ec + $item->sss_wisp_ee + $item->sss_wisp_er;
+            $totalPh = $item->philhealth_ee + $item->philhealth_er;
+            $totalHdmf = $item->pagibig_ee + $item->pagibig_er;
 
-                $rows[] = [
-                    $employee?->entity?->code ?? '',
-                    $employee?->employee_number ?? 'N/A',
-                    $employee ? sprintf('%s, %s', $employee->last_name, $employee->first_name) : 'Deleted Employee',
-                    $employee?->masked_tin ?? '—',
-                    $employee?->masked_sss ?? '—',
-                    $employee?->masked_philhealth ?? '—',
-                    $employee?->masked_pagibig ?? '—',
-                    number_format((float) $item->basic_salary, 2, '.', ''),
-                    number_format((float) $item->gross_pay, 2, '.', ''),
-                    number_format((float) $item->sss_ee, 2, '.', ''),
-                    number_format((float) $item->sss_er, 2, '.', ''),
-                    number_format((float) $item->sss_ec, 2, '.', ''),
-                    number_format((float) $item->sss_wisp_ee, 2, '.', ''),
-                    number_format((float) $item->sss_wisp_er, 2, '.', ''),
-                    number_format((float) $totalSss, 2, '.', ''),
-                    number_format((float) $item->philhealth_ee, 2, '.', ''),
-                    number_format((float) $item->philhealth_er, 2, '.', ''),
-                    number_format((float) $totalPh, 2, '.', ''),
-                    number_format((float) $item->pagibig_ee, 2, '.', ''),
-                    number_format((float) $item->pagibig_er, 2, '.', ''),
-                    number_format((float) $totalHdmf, 2, '.', ''),
-                    number_format((float) $item->withholding_tax, 2, '.', ''),
-                    number_format((float) $item->net_pay, 2, '.', ''),
-                ];
+            return [
+                $employee?->entity?->code ?? '',
+                $employee?->employee_number ?? 'N/A',
+                $employee ? sprintf('%s, %s', $employee->last_name, $employee->first_name) : 'Deleted Employee',
+                $employee?->masked_tin ?? '—',
+                $employee?->masked_sss ?? '—',
+                $employee?->masked_philhealth ?? '—',
+                $employee?->masked_pagibig ?? '—',
+                number_format((float) $item->basic_salary, 2, '.', ''),
+                number_format((float) $item->gross_pay, 2, '.', ''),
+                number_format((float) $item->sss_ee, 2, '.', ''),
+                number_format((float) $item->sss_er, 2, '.', ''),
+                number_format((float) $item->sss_ec, 2, '.', ''),
+                number_format((float) $item->sss_wisp_ee, 2, '.', ''),
+                number_format((float) $item->sss_wisp_er, 2, '.', ''),
+                number_format((float) $totalSss, 2, '.', ''),
+                number_format((float) $item->philhealth_ee, 2, '.', ''),
+                number_format((float) $item->philhealth_er, 2, '.', ''),
+                number_format((float) $totalPh, 2, '.', ''),
+                number_format((float) $item->pagibig_ee, 2, '.', ''),
+                number_format((float) $item->pagibig_er, 2, '.', ''),
+                number_format((float) $totalHdmf, 2, '.', ''),
+                number_format((float) $item->withholding_tax, 2, '.', ''),
+                number_format((float) $item->net_pay, 2, '.', ''),
+            ];
+        };
+
+        if (strtolower($format) === 'csv') {
+            return $this->streamQueryCsv("{$baseName}.csv", $headers, $query, $formatRow);
+        }
+
+        $rows = [];
+        $query->chunkById(500, function ($items) use (&$rows, $formatRow): void {
+            foreach ($items as $item) {
+                $rows[] = $formatRow($item);
             }
         });
 
@@ -292,22 +309,31 @@ class ReportExportService
             $query->whereHas('employee', fn (Builder $q) => $q->where('entity_id', $entityId));
         }
 
+        $formatRow = static function (LeaveCredit $credit): array {
+            $employee = $credit->employee;
+
+            return [
+                $employee?->entity?->code ?? '',
+                $employee?->employee_number ?? 'N/A',
+                $employee ? sprintf('%s, %s', $employee->last_name, $employee->first_name) : 'Deleted Employee',
+                $employee?->department?->name ?? 'N/A',
+                $credit->leaveType->name ?? 'N/A',
+                $credit->year,
+                number_format((float) $credit->allocated_days, 1, '.', ''),
+                number_format((float) $credit->used_days, 1, '.', ''),
+                number_format((float) $credit->pending_days, 1, '.', ''),
+                number_format((float) $credit->remaining_days, 1, '.', ''),
+            ];
+        };
+
+        if (strtolower($format) === 'csv') {
+            return $this->streamQueryCsv("{$baseName}.csv", $headers, $query, $formatRow);
+        }
+
         $rows = [];
-        $query->chunkById(500, function ($credits) use (&$rows): void {
+        $query->chunkById(500, function ($credits) use (&$rows, $formatRow): void {
             foreach ($credits as $credit) {
-                $employee = $credit->employee;
-                $rows[] = [
-                    $employee?->entity?->code ?? '',
-                    $employee?->employee_number ?? 'N/A',
-                    $employee ? sprintf('%s, %s', $employee->last_name, $employee->first_name) : 'Deleted Employee',
-                    $employee?->department?->name ?? 'N/A',
-                    $credit->leaveType->name ?? 'N/A',
-                    $credit->year,
-                    number_format((float) $credit->allocated_days, 1, '.', ''),
-                    number_format((float) $credit->used_days, 1, '.', ''),
-                    number_format((float) $credit->pending_days, 1, '.', ''),
-                    number_format((float) $credit->remaining_days, 1, '.', ''),
-                ];
+                $rows[] = $formatRow($credit);
             }
         });
 

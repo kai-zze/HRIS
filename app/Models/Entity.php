@@ -131,7 +131,7 @@ class Entity extends Model implements HasMedia
     {
         $cacheKey = 'hris.entity_logo_url.'.$this->id;
 
-        return Cache::remember($cacheKey, 3600, function (): string {
+        return Cache::memo()->remember($cacheKey, 3600, function (): string {
             if (filled($this->logo_path)) {
                 $url = $this->resolveLogoFromPath($this->logo_path);
                 if ($url) {
@@ -151,7 +151,7 @@ class Entity extends Model implements HasMedia
     {
         $cacheKey = 'hris.entity_logo_path.'.$this->id;
 
-        return Cache::remember($cacheKey, 3600, function (): string {
+        return Cache::memo()->remember($cacheKey, 3600, function (): string {
             if (filled($this->logo_path)) {
                 $path = $this->resolveLogoPathFromPath($this->logo_path);
                 if ($path) {
@@ -275,11 +275,14 @@ class Entity extends Model implements HasMedia
     protected static function booted(): void
     {
         $flushCache = static function (): void {
+            Cache::memo()->forget('hris.active_entities_array');
             Cache::forget('hris.active_entities_array');
             Cache::forget('hris.widget.headcount_chart');
         };
 
         static::saved(function (self $entity) use ($flushCache): void {
+            Cache::memo()->forget('hris.entity_logo_url.'.$entity->id);
+            Cache::memo()->forget('hris.entity_logo_path.'.$entity->id);
             Cache::forget('hris.entity_logo_url.'.$entity->id);
             Cache::forget('hris.entity_logo_path.'.$entity->id);
             $flushCache();
@@ -297,7 +300,7 @@ class Entity extends Model implements HasMedia
     public static function cachedActiveRows(): array
     {
         /** @var array<int, array<string, mixed>> */
-        return Cache::remember(
+        return Cache::memo()->remember(
             'hris.active_entities_array',
             300,
             fn (): array => static::query()
