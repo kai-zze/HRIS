@@ -34,7 +34,7 @@ class LeaveCreditResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Time & Leave';
 
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 4;
 
     public static function getEloquentQuery(): Builder
     {

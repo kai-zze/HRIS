@@ -30,7 +30,7 @@ class DailyTimeRecordResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Time & Leave';
 
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 2;
 
     protected static ?string $navigationLabel = 'Daily Time Records (DTR)';
 
