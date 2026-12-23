@@ -44,7 +44,7 @@ class EmployeeForm
                     ->persistTabInQueryString()
                     ->tabs([
                         // Tab 1: Personal Info
-                        Tab::make('Personal Information')
+                        Tab::make('Personal')
                             ->icon('heroicon-o-user')
                             ->schema([
                                 Section::make('Identity & Demographics')
@@ -145,7 +145,7 @@ class EmployeeForm
                             ]),
 
                         // Tab 2: Employment Details
-                        Tab::make('Employment Info')
+                        Tab::make('Employment')
                             ->icon('heroicon-o-briefcase')
                             ->schema([
                                 Section::make('Assignment & Position')
@@ -291,7 +291,7 @@ class EmployeeForm
                             ]),
 
                         // Tab 3: Statutory IDs (Data Privacy Act Encrypted)
-                        Tab::make('Government IDs')
+                        Tab::make('Gov IDs')
                             ->icon('heroicon-o-lock-closed')
                             ->schema([
                                 Section::make('Statutory & Banking (Encrypted at Rest)')
@@ -323,8 +323,8 @@ class EmployeeForm
                                     ]),
                             ]),
 
-                        // Tab 4: Emergency Contacts & Dependents
-                        Tab::make('Contacts & Dependents')
+                        // Tab 4: Emergency Contacts, Dependents & Background
+                        Tab::make('Contacts & Background')
                             ->icon('heroicon-o-user-group')
                             ->schema([
                                 Section::make('Emergency Contacts')
@@ -356,12 +356,6 @@ class EmployeeForm
                                                 Toggle::make('is_tax_dependent')->label('Qualified Tax Dependent')->default(true),
                                             ]),
                                     ]),
-                            ]),
-
-                        // Tab 5: Education & Work History
-                        Tab::make('Background')
-                            ->icon('heroicon-o-academic-cap')
-                            ->schema([
                                 Section::make('Education Background')
                                     ->schema([
                                         Repeater::make('educationRecords')
@@ -399,8 +393,8 @@ class EmployeeForm
                                     ]),
                             ]),
 
-                        // Tab 6: 201 Documents
-                        Tab::make('201 Documents')
+                        // Tab 5: 201 Documents
+                        Tab::make('201 Files')
                             ->icon('heroicon-o-document-duplicate')
                             ->schema([
                                 Section::make('Employee Uploaded Documents')
@@ -441,9 +435,10 @@ class EmployeeForm
                                     ]),
                             ]),
 
-                        // Tab 7: Movements (Transfers & Promotions)
-                        Tab::make('Movements & History')
+                        // Tab 6: Movements & Offboarding (Edit only)
+                        Tab::make('Movements & Exit')
                             ->icon('heroicon-o-arrows-right-left')
+                            ->visibleOn('edit')
                             ->schema([
                                 Section::make('Inter-Company Transfers & Position History')
                                     ->description('Tracks movement across the 4 group companies, salary adjustments, and promotions.')
@@ -477,12 +472,6 @@ class EmployeeForm
                                                 Textarea::make('remarks')->columnSpanFull()->rows(2),
                                             ]),
                                     ]),
-                            ]),
-
-                        // Tab 8: Offboarding
-                        Tab::make('Offboarding')
-                            ->icon('heroicon-o-arrow-right-start-on-rectangle')
-                            ->schema([
                                 Section::make('Clearance & Separation Checklist')
                                     ->columns(2)
                                     ->schema([
@@ -511,8 +500,8 @@ class EmployeeForm
                                     ]),
                             ]),
 
-                        // Tab 9: Portal Access
-                        Tab::make('Portal Access')
+                        // Tab 7: Portal Access
+                        Tab::make('Portal')
                             ->icon('heroicon-o-key')
                             ->schema([
                                 Section::make('Employee Portal Access')
