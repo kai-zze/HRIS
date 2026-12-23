@@ -144,12 +144,6 @@ class EmployeeIdIssuanceResource extends Resource
                     ->visible(fn (EmployeeIdIssuance $record): bool => $record->isActive())
                     ->url(fn (EmployeeIdIssuance $record): string => route('employee.id-card.pdf', $record))
                     ->openUrlInNewTab(),
-                Action::make('verify')
-                    ->label('Verify')
-                    ->icon('heroicon-o-qr-code')
-                    ->color('gray')
-                    ->url(fn (EmployeeIdIssuance $record): string => route('public.id.verify', ['token' => $record->verification_token]))
-                    ->openUrlInNewTab(),
                 Action::make('revoke')
                     ->label('Revoke')
                     ->icon('heroicon-o-x-circle')
