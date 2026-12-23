@@ -87,6 +87,33 @@ class EmployeeForm
                                                         : 'Monday - Friday (8:00 AM - 5:00 PM)');
                                                 }
                                             }),
+                                        DatePicker::make('birthdate')->required()->native(false),
+                                        TextInput::make('first_name')->required()->maxLength(100),
+                                        TextInput::make('middle_name')->maxLength(100),
+                                        TextInput::make('last_name')->required()->maxLength(100),
+                                        TextInput::make('suffix')->maxLength(20)->placeholder('Jr., III'),
+                                        Select::make('sex')
+                                            ->options(Gender::class)
+                                            ->required(),
+                                        Select::make('civil_status')
+                                            ->options(CivilStatus::class)
+                                            ->required(),
+                                        TextInput::make('contact_number')->tel()->maxLength(50),
+                                        TextInput::make('email')
+                                            ->email()
+                                            ->columnSpan(['default' => 1, 'lg' => 2])
+                                            ->required(fn (Get $get): bool => (bool) $get('create_portal_account'))
+                                            ->unique(Employee::class, 'email', ignoreRecord: true)
+                                            ->rule(fn (Get $get): \Closure => static function (string $attribute, mixed $value, \Closure $fail) use ($get): void {
+                                                if (! $get('create_portal_account') || blank($value)) {
+                                                    return;
+                                                }
+
+                                                if (User::query()->where('email', $value)->exists()) {
+                                                    $fail('A user account with this email already exists.');
+                                                }
+                                            })
+                                            ->maxLength(150),
                                         FileUpload::make('photo_path')
                                             ->label('201 Photo')
                                             ->disk('public')
@@ -105,39 +132,14 @@ class EmployeeForm
                                             ->visibility('public')
                                             ->image()
                                             ->downloadable()
+                                            ->columnSpan(['default' => 1, 'lg' => 2])
                                             ->extraAttributes(['class' => 'km-doc-upload'])
                                             ->acceptedFileTypes(['image/png', 'image/jpeg', 'image/webp'])
                                             ->maxSize(5120)
                                             ->rule(self::minDimensionsRule(200, 60, 'Signature'))
                                             ->directory('employee-signatures')
                                             ->helperText('Transparent PNG or clean photo on white paper (min 200×60 px).'),
-                                        TextInput::make('first_name')->required()->maxLength(100),
-                                        TextInput::make('middle_name')->maxLength(100),
-                                        TextInput::make('last_name')->required()->maxLength(100),
-                                        TextInput::make('suffix')->maxLength(20)->placeholder('Jr., III'),
-                                        DatePicker::make('birthdate')->required()->native(false),
-                                        Select::make('sex')
-                                            ->options(Gender::class)
-                                            ->required(),
-                                        Select::make('civil_status')
-                                            ->options(CivilStatus::class)
-                                            ->required(),
-                                        TextInput::make('contact_number')->tel()->maxLength(50),
-                                        TextInput::make('email')
-                                            ->email()
-                                            ->required(fn (Get $get): bool => (bool) $get('create_portal_account'))
-                                            ->unique(Employee::class, 'email', ignoreRecord: true)
-                                            ->rule(fn (Get $get): \Closure => static function (string $attribute, mixed $value, \Closure $fail) use ($get): void {
-                                                if (! $get('create_portal_account') || blank($value)) {
-                                                    return;
-                                                }
-
-                                                if (User::query()->where('email', $value)->exists()) {
-                                                    $fail('A user account with this email already exists.');
-                                                }
-                                            })
-                                            ->maxLength(150),
-                                        Textarea::make('residential_address')->rows(2)->columnSpan(2),
+                                        Textarea::make('residential_address')->rows(2)->columnSpanFull(),
                                         Textarea::make('permanent_address')->rows(2)->columnSpanFull(),
                                     ]),
                             ]),
