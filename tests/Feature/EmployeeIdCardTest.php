@@ -257,4 +257,18 @@ class EmployeeIdCardTest extends TestCase
         $this->assertStringContainsString('signatures/hr-signer.png', (string) $service->hrSignatureUrl($issuance));
         $this->assertArrayHasKey('hrSignature', $service->pdfData($issuance));
     }
+
+    public function test_hr_can_view_issued_ids_resource_and_employee_is_forbidden(): void
+    {
+        $issuance = app(EmployeeIdCardService::class)->ensureIssuance($this->employee, $this->hr);
+
+        $this->actingAs($this->hr)
+            ->get('/admin/issued-ids')
+            ->assertOk()
+            ->assertSeeText($issuance->serial_number);
+
+        $this->actingAs($this->employeeUser)
+            ->get('/admin/issued-ids')
+            ->assertForbidden();
+    }
 }

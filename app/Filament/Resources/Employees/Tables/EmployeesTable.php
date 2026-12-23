@@ -146,8 +146,9 @@ class EmployeesTable
             ->recordActions([
                 ViewAction::make(),
                 EditAction::make(),
+                IssueEmployeeIdCardAction::make()
+                    ->label('ID Card'),
                 ActionGroup::make([
-                    IssueEmployeeIdCardAction::make(),
                     EmployeeQrBadgeAction::make(),
                     CreatePortalAccountAction::make(),
                     Action::make('print201')
