@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\RoleName;
 use App\Exports\GenericReportExport;
 use App\Models\DailyTimeRecord;
 use App\Models\Employee;
@@ -306,7 +307,7 @@ class ReportExportService
             ->orderBy('id');
 
         if ($entityId) {
-            $query->whereHas('employee', fn (Builder $q) => $q->where('entity_id', $entityId));
+            $query->whereHas('employee', fn (Builder $q) => $q->withoutEntityScope()->withTrashed()->where('entity_id', $entityId));
         }
 
         $formatRow = static function (LeaveCredit $credit): array {
@@ -403,23 +404,29 @@ class ReportExportService
     {
         $user = Auth::user();
 
-        if ($user instanceof User && ! $user->hasGroupWideAccess()) {
+        if (! $user instanceof User) {
+            if (! app()->runningInConsole() && ! app()->runningUnitTests()) {
+                abort(401);
+            }
+
+            return $requestedEntityId;
+        }
+
+        abort_unless($user->hasAnyRole([RoleName::Owner->value, RoleName::HrAdmin->value]), 403);
+
+        if (! $user->hasGroupWideAccess()) {
             $entityId = (int) ($user->entity_id ?? 0);
 
             return $entityId > 0 ? $entityId : -1;
         }
 
-        if ($user instanceof User && $user->hasGroupWideAccess()) {
-            if ($requestedEntityId && $requestedEntityId > 0) {
-                return $requestedEntityId;
-            }
-
-            $activeEntityId = $this->entityContext->activeEntityId();
-
-            return ($activeEntityId && $activeEntityId > 0) ? $activeEntityId : null;
+        if ($requestedEntityId && $requestedEntityId > 0) {
+            return $requestedEntityId;
         }
 
-        return $requestedEntityId;
+        $activeEntityId = $this->entityContext->activeEntityId();
+
+        return ($activeEntityId && $activeEntityId > 0) ? $activeEntityId : null;
     }
 
     private function streamQueryCsv(string $filename, array $headers, Builder $query, callable $rowMapper): StreamedResponse

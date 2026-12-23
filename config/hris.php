@@ -34,4 +34,16 @@ return [
     'standard_daily_hours' => (float) env('HRIS_STANDARD_DAILY_HOURS', 8),
     'thirteenth_month_tax_exempt_cap' => (float) env('HRIS_13TH_MONTH_TAX_EXEMPT_CAP', 90000),
     'mysqldump_path' => env('HRIS_MYSQLDUMP_PATH'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Production Bootstrap Accounts
+    |--------------------------------------------------------------------------
+    */
+    'initial_owner_name' => env('INITIAL_OWNER_NAME', 'Super Admin'),
+    'initial_owner_email' => env('INITIAL_OWNER_EMAIL'),
+    'initial_owner_password' => env('INITIAL_OWNER_PASSWORD'),
+    'initial_hr_name' => env('INITIAL_HR_NAME', 'Human Resource'),
+    'initial_hr_email' => env('INITIAL_HR_EMAIL'),
+    'initial_hr_password' => env('INITIAL_HR_PASSWORD'),
 ];

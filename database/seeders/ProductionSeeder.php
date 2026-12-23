@@ -102,13 +102,13 @@ class ProductionSeeder extends Seeder
             return;
         }
 
-        $ownerEmail = trim((string) env('INITIAL_OWNER_EMAIL', ''));
-        $ownerPassword = (string) env('INITIAL_OWNER_PASSWORD', '');
+        $ownerEmail = trim((string) config('hris.initial_owner_email', ''));
+        $ownerPassword = (string) config('hris.initial_owner_password', '');
 
         if ($ownerEmail !== '' && $ownerPassword !== '') {
             $owner = User::query()->create([
                 'entity_id' => null,
-                'name' => trim((string) env('INITIAL_OWNER_NAME', 'Super Admin')) ?: 'Super Admin',
+                'name' => trim((string) config('hris.initial_owner_name', 'Super Admin')) ?: 'Super Admin',
                 'email' => $ownerEmail,
                 'password' => Hash::make($ownerPassword),
                 'is_active' => true,
@@ -117,13 +117,13 @@ class ProductionSeeder extends Seeder
             $owner->syncRoles([RoleName::Owner->value]);
         }
 
-        $hrEmail = trim((string) env('INITIAL_HR_EMAIL', ''));
-        $hrPassword = (string) env('INITIAL_HR_PASSWORD', '');
+        $hrEmail = trim((string) config('hris.initial_hr_email', ''));
+        $hrPassword = (string) config('hris.initial_hr_password', '');
 
         if ($hrEmail !== '' && $hrPassword !== '') {
             $hr = User::query()->create([
                 'entity_id' => null,
-                'name' => trim((string) env('INITIAL_HR_NAME', 'Human Resource')) ?: 'Human Resource',
+                'name' => trim((string) config('hris.initial_hr_name', 'Human Resource')) ?: 'Human Resource',
                 'email' => $hrEmail,
                 'password' => Hash::make($hrPassword),
                 'is_active' => true,

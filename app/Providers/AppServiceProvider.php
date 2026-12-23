@@ -25,6 +25,7 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Pages\CreateRecord;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Filesystem\Filesystem;
+use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL;
@@ -73,6 +74,10 @@ class AppServiceProvider extends ServiceProvider
     {
         if ($this->app->isProduction()) {
             URL::forceScheme('https');
+        }
+
+        if (filled($proxies = config('trustedproxy.proxies'))) {
+            TrustProxies::at($proxies);
         }
 
         Gate::policy(Entity::class, EntityPolicy::class);

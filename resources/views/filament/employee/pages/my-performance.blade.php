@@ -254,7 +254,7 @@
                         @endforeach
 
                         @if ($leaderboard['own_row'] && ! $leaderboard['own_in_top'])
-                            <div class="flex items-center gap-2 border-t border-zinc-200 bg-zinc-50 px-4 py-1.5 text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:border-zinc-800 dark:bg-zinc-800/50 dark:text-zinc-500">
+                            <div class="flex items-center gap-2 border-t border-zinc-200 bg-zinc-50 px-4 py-1.5 text-[10px] font-bold uppercase tracking-wider text-zinc-600 dark:border-zinc-800 dark:bg-zinc-800/50 dark:text-zinc-400">
                                 <span>Your standing</span>
                                 <span class="h-px flex-1 bg-zinc-200 dark:bg-zinc-700"></span>
                             </div>

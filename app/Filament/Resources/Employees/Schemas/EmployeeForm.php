@@ -7,6 +7,7 @@ use App\Enums\DocumentType;
 use App\Enums\EmploymentStatus;
 use App\Enums\Gender;
 use App\Enums\MovementType;
+use App\Enums\RoleName;
 use App\Filament\Resources\WorkSchedules\WorkScheduleResource;
 use App\Models\Department;
 use App\Models\Employee;
@@ -87,7 +88,10 @@ class EmployeeForm
                                                         : 'Monday - Friday (8:00 AM - 5:00 PM)');
                                                 }
                                             }),
-                                        DatePicker::make('birthdate')->required()->native(false),
+                                        DatePicker::make('birthdate')
+                                            ->required()
+                                            ->maxDate(today()->subDay())
+                                            ->native(false),
                                         TextInput::make('first_name')->required()->maxLength(100),
                                         TextInput::make('middle_name')->maxLength(100),
                                         TextInput::make('last_name')->required()->maxLength(100),
@@ -284,6 +288,7 @@ class EmployeeForm
                                         TextInput::make('basic_salary')
                                             ->label('Basic Monthly Salary (PHP)')
                                             ->numeric()
+                                            ->minValue(0)
                                             ->prefix('₱')
                                             ->default(0)
                                             ->required(),
@@ -387,7 +392,9 @@ class EmployeeForm
                                                 TextInput::make('company_name')->required(),
                                                 TextInput::make('position_title')->required(),
                                                 DatePicker::make('start_date')->required()->native(false),
-                                                DatePicker::make('end_date')->native(false),
+                                                DatePicker::make('end_date')
+                                                    ->afterOrEqual('start_date')
+                                                    ->native(false),
                                                 TextInput::make('reason_for_leaving')->columnSpan(2),
                                             ]),
                                     ]),
@@ -455,19 +462,50 @@ class EmployeeForm
                                                 DatePicker::make('effective_date')->required()->native(false),
                                                 Select::make('to_entity_id')
                                                     ->label('Transfer Destination Entity')
-                                                    ->options(fn () => Entity::query()->pluck('short_name', 'id'))
+                                                    ->options(function () {
+                                                        $user = Auth::user();
+                                                        if ($user instanceof User && ! $user->hasGroupWideAccess()) {
+                                                            return Entity::query()
+                                                                ->whereKey($user->entity_id ?? -1)
+                                                                ->pluck('short_name', 'id');
+                                                        }
+
+                                                        return Entity::cachedOptions();
+                                                    })
+                                                    ->live()
+                                                    ->afterStateUpdated(function (Set $set): void {
+                                                        $set('to_department_id', null);
+                                                        $set('to_position_id', null);
+                                                    })
                                                     ->searchable(),
                                                 Select::make('to_department_id')
                                                     ->label('Target Department')
-                                                    ->options(fn () => Department::withoutEntityScope()->pluck('name', 'id'))
+                                                    ->options(function (Get $get, ?Employee $record) {
+                                                        $entityId = $get('to_entity_id') ?? $record?->entity_id ?? Auth::user()?->entity_id;
+
+                                                        return Department::withoutEntityScope()
+                                                            ->when($entityId, fn ($q) => $q->where('entity_id', (int) $entityId))
+                                                            ->pluck('name', 'id');
+                                                    })
+                                                    ->live()
+                                                    ->afterStateUpdated(fn (Set $set) => $set('to_position_id', null))
                                                     ->searchable(),
                                                 Select::make('to_position_id')
                                                     ->label('New Position')
-                                                    ->options(fn () => Position::withoutEntityScope()->pluck('title', 'id'))
+                                                    ->options(function (Get $get, ?Employee $record) {
+                                                        $entityId = $get('to_entity_id') ?? $record?->entity_id ?? Auth::user()?->entity_id;
+                                                        $deptId = $get('to_department_id');
+
+                                                        return Position::withoutEntityScope()
+                                                            ->when($entityId, fn ($q) => $q->where('entity_id', (int) $entityId))
+                                                            ->when($deptId, fn ($q) => $q->where('department_id', (int) $deptId))
+                                                            ->pluck('title', 'id');
+                                                    })
                                                     ->searchable(),
                                                 TextInput::make('new_salary')
                                                     ->label('Adjusted Salary (PHP)')
                                                     ->numeric()
+                                                    ->minValue(0)
                                                     ->prefix('₱'),
                                                 Textarea::make('remarks')->columnSpanFull()->rows(2),
                                             ]),
@@ -510,7 +548,24 @@ class EmployeeForm
                                     ->schema([
                                         Select::make('user_id')
                                             ->label('Linked User Account')
-                                            ->relationship('user', 'email')
+                                            ->relationship(
+                                                name: 'user',
+                                                titleAttribute: 'email',
+                                                modifyQueryUsing: function ($query) {
+                                                    $auth = Auth::user();
+                                                    if (! $auth instanceof User) {
+                                                        return $query->whereRaw('1 = 0');
+                                                    }
+                                                    if (! $auth->isSuperAdmin()) {
+                                                        $query->whereDoesntHave('roles', fn ($q) => $q->where('name', RoleName::Owner->value));
+                                                    }
+                                                    if (! $auth->hasGroupWideAccess()) {
+                                                        $query->where('entity_id', $auth->entity_id ?? -1);
+                                                    }
+
+                                                    return $query;
+                                                },
+                                            )
                                             ->getOptionLabelFromRecordUsing(fn (User $record): string => "{$record->name} ({$record->email})")
                                             ->searchable(['name', 'email'])
                                             ->preload()
@@ -526,6 +581,8 @@ class EmployeeForm
                                             ->live(),
                                         TextInput::make('portal_password')
                                             ->label('Temporary Password')
+                                            ->password()
+                                            ->revealable()
                                             ->default('Password123!')
                                             ->minLength(8)
                                             ->required(fn (Get $get): bool => (bool) $get('create_portal_account'))

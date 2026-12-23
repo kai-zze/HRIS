@@ -40,6 +40,14 @@ class Entity extends Model implements HasMedia
         'is_active',
     ];
 
+    protected $hidden = [
+        'passkey',
+        'tin',
+        'sss_employer_number',
+        'philhealth_employer_number',
+        'pagibig_employer_number',
+    ];
+
     protected function casts(): array
     {
         return [

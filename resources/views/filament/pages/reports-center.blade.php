@@ -72,7 +72,7 @@
                                 id="reports-attendance-start"
                                 type="date"
                                 wire:model="attendanceStartDate"
-                                class="w-full rounded-lg border border-zinc-300 px-2.5 py-1.5 text-xs dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                class="w-full rounded-lg border border-zinc-300 px-2.5 py-1.5 text-xs focus:border-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-500/20 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
                             />
                         </div>
                         <div>
@@ -81,7 +81,7 @@
                                 id="reports-attendance-end"
                                 type="date"
                                 wire:model="attendanceEndDate"
-                                class="w-full rounded-lg border border-zinc-300 px-2.5 py-1.5 text-xs dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                class="w-full rounded-lg border border-zinc-300 px-2.5 py-1.5 text-xs focus:border-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-500/20 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
                             />
                         </div>
                     </div>
@@ -109,7 +109,7 @@
                                 id="reports-statutory-year"
                                 type="number"
                                 wire:model="statutoryYear"
-                                class="w-full rounded-lg border border-zinc-300 px-2.5 py-1.5 text-xs dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                class="w-full rounded-lg border border-zinc-300 px-2.5 py-1.5 text-xs focus:border-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-500/20 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
                             />
                         </div>
                         <div>
@@ -117,7 +117,7 @@
                             <select
                                 id="reports-statutory-month"
                                 wire:model="statutoryMonth"
-                                class="w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 text-xs text-zinc-800 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                class="w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 text-xs text-zinc-800 focus:border-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-500/20 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
                             >
                                 @foreach(range(1, 12) as $m)
                                     <option value="{{ $m }}">{{ date('F', mktime(0, 0, 0, $m, 1)) }}</option>
@@ -147,7 +147,7 @@
                         <select
                             id="reports-leave-year"
                             wire:model="leaveYear"
-                            class="w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 text-xs text-zinc-800 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                            class="w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 text-xs text-zinc-800 focus:border-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-500/20 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
                         >
                             @for($y = (int) date('Y'); $y >= (int) date('Y') - 3; $y--)
                                 <option value="{{ $y }}">{{ $y }}</option>

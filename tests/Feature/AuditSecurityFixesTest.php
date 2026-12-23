@@ -13,9 +13,11 @@ use App\Models\SalaryStructure;
 use App\Models\User;
 use App\Services\BankExportService;
 use App\Services\PayrollComputationService;
+use App\Services\ReportExportService;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Support\Facades\Gate;
 use Spatie\Permission\Models\Role;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 use Tests\TestCase;
 
 class AuditSecurityFixesTest extends TestCase
@@ -228,5 +230,34 @@ class AuditSecurityFixesTest extends TestCase
 
         $this->assertStringContainsString('EMP-DEL-001', $csv);
         $this->assertStringContainsString('Deleted', $csv);
+    }
+
+    public function test_entity_hides_passkey_and_statutory_numbers_on_serialization(): void
+    {
+        $entity = Entity::factory()->create([
+            'passkey' => 'SECRET-PASSKEY',
+            'tin' => '000-111-222-333',
+            'sss_employer_number' => '03-9999999-1',
+        ]);
+
+        $serialized = $entity->toArray();
+
+        $this->assertArrayNotHasKey('passkey', $serialized);
+        $this->assertArrayNotHasKey('tin', $serialized);
+        $this->assertArrayNotHasKey('sss_employer_number', $serialized);
+        $this->assertArrayNotHasKey('philhealth_employer_number', $serialized);
+        $this->assertArrayNotHasKey('pagibig_employer_number', $serialized);
+    }
+
+    public function test_report_export_service_forbids_employee_role(): void
+    {
+        $employeeUser = User::factory()->create(['entity_id' => $this->entity->id]);
+        $employeeUser->assignRole(RoleName::Employee->value);
+
+        $this->actingAs($employeeUser);
+
+        $this->expectException(HttpException::class);
+
+        app(ReportExportService::class)->exportHeadcountReport();
     }
 }

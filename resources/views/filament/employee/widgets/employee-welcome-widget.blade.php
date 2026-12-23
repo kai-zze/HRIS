@@ -63,7 +63,7 @@
 
             {{-- 4-Card Personal Summary --}}
             <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
-                <a href="{{ url('/portal/my-daily-time-records') }}" wire:navigate class="rounded-xl border border-zinc-200 bg-white p-4 transition hover:border-zinc-300 dark:border-[var(--km-border)] dark:bg-[var(--km-surface)] dark:hover:border-[var(--km-border-strong)]">
+                <a href="{{ url('/portal/my-daily-time-records') }}" wire:navigate class="km-focus-ring rounded-xl border border-zinc-200 bg-white p-4 transition hover:border-zinc-300 dark:border-[var(--km-border)] dark:bg-[var(--km-surface)] dark:hover:border-[var(--km-border-strong)]">
                     <p class="text-xs font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Today&apos;s Attendance</p>
                     <p class="mt-1.5 font-mono text-lg font-bold tabular-nums text-zinc-900 dark:text-white">
                         @if ($summary['today_in'] && $summary['today_out'])
@@ -77,7 +77,7 @@
                     <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">{{ now()->format('M d, Y') }}</p>
                 </a>
 
-                <a href="{{ url('/portal/my-digital-id') }}" wire:navigate class="rounded-xl border border-zinc-200 bg-white p-4 transition hover:border-zinc-300 dark:border-[var(--km-border)] dark:bg-[var(--km-surface)] dark:hover:border-[var(--km-border-strong)]">
+                <a href="{{ url('/portal/my-digital-id') }}" wire:navigate class="km-focus-ring rounded-xl border border-zinc-200 bg-white p-4 transition hover:border-zinc-300 dark:border-[var(--km-border)] dark:bg-[var(--km-surface)] dark:hover:border-[var(--km-border-strong)]">
                     <p class="text-xs font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400">My Digital ID</p>
                     <p class="mt-1.5 font-mono text-lg font-bold text-zinc-900 dark:text-white">
                         {{ $this->employee->employee_number }}
@@ -85,7 +85,7 @@
                     <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">View digital badge &amp; print CR80 card &rarr;</p>
                 </a>
 
-                <a href="{{ url('/portal/my-leave-requests') }}" wire:navigate class="rounded-xl border border-zinc-200 bg-white p-4 transition hover:border-zinc-300 dark:border-[var(--km-border)] dark:bg-[var(--km-surface)] dark:hover:border-[var(--km-border-strong)]">
+                <a href="{{ url('/portal/my-leave-requests') }}" wire:navigate class="km-focus-ring rounded-xl border border-zinc-200 bg-white p-4 transition hover:border-zinc-300 dark:border-[var(--km-border)] dark:bg-[var(--km-surface)] dark:hover:border-[var(--km-border-strong)]">
                     <p class="text-xs font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Leave Credits ({{ now()->year }})</p>
                     <p class="mt-1.5 text-lg font-bold tabular-nums text-zinc-900 dark:text-white">
                         {{ number_format($summary['leave_balance'], 1) }} days
@@ -99,7 +99,7 @@
                     </p>
                 </a>
 
-                <a href="{{ url('/portal/my-payslips') }}" wire:navigate class="rounded-xl border border-zinc-200 bg-white p-4 transition hover:border-zinc-300 dark:border-[var(--km-border)] dark:bg-[var(--km-surface)] dark:hover:border-[var(--km-border-strong)]">
+                <a href="{{ url('/portal/my-payslips') }}" wire:navigate class="km-focus-ring rounded-xl border border-zinc-200 bg-white p-4 transition hover:border-zinc-300 dark:border-[var(--km-border)] dark:bg-[var(--km-surface)] dark:hover:border-[var(--km-border-strong)]">
                     <p class="text-xs font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Latest Payslip</p>
                     <p class="mt-1.5 font-mono text-lg font-bold tabular-nums text-zinc-900 dark:text-white">
                         @if ($summary['latest_net'] !== null)

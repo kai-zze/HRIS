@@ -12,7 +12,7 @@
                         id="settings-company-name"
                         type="text"
                         wire:model="companyName"
-                        class="w-full rounded-lg border border-zinc-300 px-3 py-2 text-xs dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                        class="w-full rounded-lg border border-zinc-300 px-3 py-2 text-xs focus:border-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-500/20 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
                     />
                 </div>
                 <div>
@@ -41,7 +41,7 @@
                         id="settings-work-days"
                         type="number"
                         wire:model="workDaysPerYear"
-                        class="w-full rounded-lg border border-zinc-300 px-3 py-2 text-xs dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                        class="w-full rounded-lg border border-zinc-300 px-3 py-2 text-xs focus:border-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-500/20 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
                     />
                     <span class="text-[11px] text-zinc-600 dark:text-zinc-400">Used for Daily Rate calculation: (Basic Salary × 12) ÷ 261</span>
                 </div>

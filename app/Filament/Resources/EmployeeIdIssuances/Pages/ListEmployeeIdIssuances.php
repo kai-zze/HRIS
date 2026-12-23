@@ -61,6 +61,7 @@ class ListEmployeeIdIssuances extends ListRecords
                     DatePicker::make('expires_at')
                         ->label('Valid Until (Optional)')
                         ->placeholder('No expiration')
+                        ->minDate(today())
                         ->native(false),
                     Textarea::make('notes')
                         ->label('Internal Notes')

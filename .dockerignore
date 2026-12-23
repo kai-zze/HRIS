@@ -17,5 +17,5 @@ storage/framework/views/*
 tests
 .phpunit.result.cache
 *.pptx
-*.png
+/*.png
 codebase.txt
