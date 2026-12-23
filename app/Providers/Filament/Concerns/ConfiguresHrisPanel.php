@@ -29,6 +29,8 @@ trait ConfiguresHrisPanel
     {
         return $panel
             ->spa(hasPrefetching: true)
+            ->resourceCreatePageRedirect('index')
+            ->resourceEditPageRedirect('index')
             ->unsavedChangesAlerts()
             ->brandName('')
             ->brandLogo(fn () => view('filament.admin.components.brand-logo'))
