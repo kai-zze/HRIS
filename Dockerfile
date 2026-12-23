@@ -16,6 +16,7 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm install --no-audit --no-fund
 COPY vite.config.js ./
+COPY scripts ./scripts
 COPY resources ./resources
 COPY public ./public
 COPY app ./app
