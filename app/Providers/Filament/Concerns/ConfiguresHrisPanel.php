@@ -6,6 +6,7 @@ use App\Enums\EntityCode;
 use App\Http\Middleware\Authenticate;
 use App\Http\Middleware\AutoLoginSuperAdmin;
 use App\Services\EntityContextService;
+use Filament\Enums\ThemeMode;
 use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -36,6 +37,8 @@ trait ConfiguresHrisPanel
             ->brandLogo(fn () => view('filament.admin.components.brand-logo'))
             ->brandLogoHeight('5.25rem')
             ->favicon('/favicon.svg')
+            ->darkMode(true)
+            ->defaultThemeMode(ThemeMode::Light)
             ->viteTheme('resources/css/filament/admin/theme.css')
             ->sidebarCollapsibleOnDesktop()
             ->maxContentWidth(Width::Full)
@@ -51,7 +54,7 @@ trait ConfiguresHrisPanel
             ])
             ->renderHook(
                 PanelsRenderHook::HEAD_START,
-                fn (): string => '<meta name="color-scheme" content="light dark">'
+                fn (): string => '<meta name="color-scheme" content="light">'
                     .'<link rel="icon" type="image/svg+xml" href="/favicon.svg">'
                     ."<script>(function(){try{var t=localStorage.getItem('theme');var m=document.querySelector('meta[name=\"color-scheme\"]');if(m&&(t==='light'||t==='dark')){m.content=t;}}catch(e){}})();</script>"
                     .Vite::fonts(['inter', 'chivo-mono'])->toHtml(),
