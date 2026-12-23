@@ -33,7 +33,7 @@ trait ConfiguresHrisPanel
             ->brandName('')
             ->brandLogo(fn () => view('filament.admin.components.brand-logo'))
             ->brandLogoHeight('5.25rem')
-            ->favicon(asset('favicon.svg'))
+            ->favicon('/favicon.svg')
             ->viteTheme('resources/css/filament/admin/theme.css')
             ->sidebarCollapsibleOnDesktop()
             ->maxContentWidth(Width::Full)
@@ -50,6 +50,7 @@ trait ConfiguresHrisPanel
             ->renderHook(
                 PanelsRenderHook::HEAD_START,
                 fn (): string => '<meta name="color-scheme" content="light dark">'
+                    .'<link rel="icon" type="image/svg+xml" href="/favicon.svg">'
                     ."<script>(function(){try{var t=localStorage.getItem('theme');var m=document.querySelector('meta[name=\"color-scheme\"]');if(m&&(t==='light'||t==='dark')){m.content=t;}}catch(e){}})();</script>"
                     .Vite::fonts(['inter', 'chivo-mono'])->toHtml(),
             )
