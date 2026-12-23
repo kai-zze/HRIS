@@ -18,11 +18,7 @@ if [ ! -L /var/www/html/public/storage ]; then
 fi
 
 php artisan migrate --force --no-interaction
-
-USER_COUNT="$(php -r "require 'vendor/autoload.php'; \$app = require 'bootstrap/app.php'; \$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap(); echo \App\Models\User::query()->count();" 2>/dev/null || echo "0")"
-if [ "${USER_COUNT}" = "0" ]; then
-    php artisan db:seed --force --no-interaction
-fi
+php artisan db:seed --force --no-interaction
 
 php artisan optimize --no-interaction
 php artisan filament:optimize --no-interaction || true
