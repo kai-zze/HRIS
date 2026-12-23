@@ -123,25 +123,34 @@ class ReportExportService
             $query->where('entity_id', $entityId);
         }
 
+        $formatRow = static function (DailyTimeRecord $dtr): array {
+            $employee = $dtr->employee;
+
+            return [
+                $employee?->entity?->code ?? '',
+                $employee?->employee_number ?? 'N/A',
+                $employee ? sprintf('%s, %s', $employee->last_name, $employee->first_name) : 'Deleted Employee',
+                $dtr->record_date->format('Y-m-d'),
+                $dtr->record_date->format('D'),
+                $dtr->time_in ?? '—',
+                $dtr->time_out ?? '—',
+                strtoupper((string) ($dtr->status?->value ?? $dtr->status)),
+                $dtr->late_minutes,
+                $dtr->undertime_minutes,
+                number_format((float) $dtr->regular_hours, 2, '.', ''),
+                number_format((float) $dtr->overtime_hours, 2, '.', ''),
+                number_format((float) $dtr->night_diff_hours, 2, '.', ''),
+            ];
+        };
+
+        if (strtolower($format) === 'csv') {
+            return $this->streamQueryCsv("{$baseName}.csv", $headers, $query, $formatRow);
+        }
+
         $rows = [];
-        $query->chunkById(500, function ($records) use (&$rows): void {
+        $query->chunkById(500, function ($records) use (&$rows, $formatRow): void {
             foreach ($records as $dtr) {
-                $employee = $dtr->employee;
-                $rows[] = [
-                    $employee?->entity?->code ?? '',
-                    $employee?->employee_number ?? 'N/A',
-                    $employee ? sprintf('%s, %s', $employee->last_name, $employee->first_name) : 'Deleted Employee',
-                    $dtr->record_date->format('Y-m-d'),
-                    $dtr->record_date->format('D'),
-                    $dtr->time_in ?? '—',
-                    $dtr->time_out ?? '—',
-                    strtoupper((string) ($dtr->status?->value ?? $dtr->status)),
-                    $dtr->late_minutes,
-                    $dtr->undertime_minutes,
-                    number_format((float) $dtr->regular_hours, 2, '.', ''),
-                    number_format((float) $dtr->overtime_hours, 2, '.', ''),
-                    number_format((float) $dtr->night_diff_hours, 2, '.', ''),
-                ];
+                $rows[] = $formatRow($dtr);
             }
         });
 
@@ -387,15 +396,29 @@ class ReportExportService
         return $requestedEntityId;
     }
 
+    private function streamQueryCsv(string $filename, array $headers, Builder $query, callable $rowMapper): StreamedResponse
+    {
+        return $this->streamCsv($filename, function ($handle) use ($headers, $query, $rowMapper): void {
+            $this->writeRow($handle, $headers);
+            $query->chunkById(500, function ($records) use ($handle, $rowMapper): void {
+                foreach ($records as $record) {
+                    $this->writeRow($handle, $rowMapper($record));
+                }
+            });
+        });
+    }
+
     private function streamCsv(string $filename, callable $writer): StreamedResponse
     {
+        $safeFilename = preg_replace('/[^A-Za-z0-9._-]/', '-', $filename) ?: 'report.csv';
+
         return response()->stream(function () use ($writer): void {
             $handle = fopen('php://output', 'w');
             $writer($handle);
             fclose($handle);
         }, 200, [
             'Content-Type' => 'text/csv',
-            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+            'Content-Disposition' => "attachment; filename=\"{$safeFilename}\"",
         ]);
     }
 

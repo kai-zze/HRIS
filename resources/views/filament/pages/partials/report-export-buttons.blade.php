@@ -11,8 +11,8 @@
         @php
             $target = "{$method}('{$format}')";
             $classes = $meta['primary']
-                ? 'km-brand-btn km-touch-target inline-flex items-center justify-center gap-1.5 rounded-lg hover:opacity-90 active:scale-[0.98] disabled:opacity-60 disabled:cursor-wait text-white px-3 py-2 text-xs font-semibold transition shadow-sm'
-                : 'km-touch-target inline-flex items-center justify-center gap-1.5 rounded-lg border border-zinc-300 bg-white hover:bg-zinc-50 active:scale-[0.98] disabled:opacity-60 disabled:cursor-wait text-zinc-800 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 px-3 py-2 text-xs font-semibold transition';
+                ? 'km-brand-btn km-touch-target km-focus-ring inline-flex items-center justify-center gap-1.5 rounded-lg hover:opacity-90 active:scale-[0.98] disabled:opacity-60 disabled:cursor-wait text-white px-3 py-2 text-xs font-semibold transition shadow-sm'
+                : 'km-touch-target km-focus-ring inline-flex items-center justify-center gap-1.5 rounded-lg border border-zinc-300 bg-white hover:bg-zinc-50 active:scale-[0.98] disabled:opacity-60 disabled:cursor-wait text-zinc-800 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 px-3 py-2 text-xs font-semibold transition';
         @endphp
         <button
             type="button"

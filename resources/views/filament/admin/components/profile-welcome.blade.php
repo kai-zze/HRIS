@@ -31,7 +31,7 @@
             @csrf
             <button
                 type="submit"
-                class="km-touch-target inline-flex w-full items-center justify-center gap-2 rounded-lg border border-zinc-300 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50 sm:w-auto dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+                class="km-touch-target km-focus-ring inline-flex w-full items-center justify-center gap-2 rounded-lg border border-zinc-300 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50 sm:w-auto dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
             >
                 <x-heroicon-o-arrow-left-end-on-rectangle class="h-4 w-4" />
                 <span>Sign out</span>

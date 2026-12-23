@@ -186,7 +186,7 @@
                         type="button"
                         wire:click="toggleSound"
                         aria-pressed="{{ $soundEnabled ? 'true' : 'false' }}"
-                        class="km-touch-target inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition {{ $soundEnabled ? 'border-orange-400/30 bg-orange-400/10 text-orange-200 hover:bg-orange-400/15' : 'border-white/10 bg-white/5 text-zinc-300 hover:bg-white/10' }}"
+                        class="km-touch-target km-focus-ring inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition {{ $soundEnabled ? 'border-orange-400/30 bg-orange-400/10 text-orange-200 hover:bg-orange-400/15' : 'border-white/10 bg-white/5 text-zinc-300 hover:bg-white/10' }}"
                     >
                         <x-filament::icon
                             :icon="$soundEnabled ? 'heroicon-o-speaker-wave' : 'heroicon-o-speaker-x-mark'"
@@ -200,7 +200,7 @@
                             type="button"
                             wire:click="toggleKioskMode"
                             aria-pressed="{{ $kioskMode ? 'true' : 'false' }}"
-                            class="km-touch-target inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition {{ $kioskMode ? 'border-white/20 bg-white text-zinc-900 hover:bg-zinc-200' : 'border-white/10 bg-white/5 text-zinc-200 hover:bg-white/10' }}"
+                            class="km-touch-target km-focus-ring inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition {{ $kioskMode ? 'border-white/20 bg-white text-zinc-900 hover:bg-zinc-200' : 'border-white/10 bg-white/5 text-zinc-200 hover:bg-white/10' }}"
                         >
                             <x-filament::icon icon="heroicon-o-computer-desktop" class="h-4 w-4" />
                             <span>{{ $kioskMode ? 'Exit Kiosk' : 'Kiosk Mode' }}</span>
@@ -211,7 +211,7 @@
                         type="button"
                         @click="toggleFullscreen()"
                         :aria-pressed="isFullscreen"
-                        class="km-touch-target inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-xs font-semibold text-zinc-200 transition hover:bg-white/10"
+                        class="km-touch-target km-focus-ring inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-xs font-semibold text-zinc-200 transition hover:bg-white/10"
                     >
                         <x-filament::icon icon="heroicon-o-arrows-pointing-out" class="h-4 w-4" />
                         <span x-text="isFullscreen ? 'Exit Full Screen' : 'Full Screen'"></span>
@@ -430,7 +430,7 @@
                     <button
                         type="button"
                         @click="toggleCamera()"
-                        class="km-touch-target inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition"
+                        class="km-touch-target km-focus-ring inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition"
                         :class="cameraActive ? 'border-red-200 bg-red-50 text-red-700 hover:bg-red-100 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300 dark:hover:bg-red-950/60' : 'border-zinc-200 bg-zinc-50 text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700'"
                     >
                         <x-heroicon-o-camera class="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -488,7 +488,7 @@
                 <button
                     type="button"
                     @click="showLogInKiosk = !showLogInKiosk"
-                    class="km-touch-target px-2 text-xs font-semibold text-zinc-600 underline-offset-4 hover:underline dark:text-zinc-400"
+                    class="km-touch-target km-focus-ring px-2 text-xs font-semibold text-zinc-600 underline-offset-4 hover:underline dark:text-zinc-400"
                     x-text="showLogInKiosk ? 'Hide today\'s attendance log' : 'Show today\'s attendance log ({{ $todayScans->count() }})'"
                 ></button>
             </div>

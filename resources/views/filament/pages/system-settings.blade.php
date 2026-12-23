@@ -93,7 +93,7 @@
         <div class="flex justify-end">
             <button
                 wire:click="saveSettings"
-                class="km-touch-target inline-flex w-full items-center justify-center gap-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-700 dark:hover:bg-zinc-600 text-white px-5 py-2.5 text-xs font-bold transition shadow-sm sm:w-auto"
+                class="km-touch-target km-focus-ring inline-flex w-full items-center justify-center gap-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-700 dark:hover:bg-zinc-600 text-white px-5 py-2.5 text-xs font-bold transition shadow-sm sm:w-auto"
             >
                 <x-heroicon-o-check class="h-4 w-4" />
                 <span>Save Configuration</span>

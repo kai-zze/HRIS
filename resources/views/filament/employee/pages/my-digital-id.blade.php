@@ -20,7 +20,7 @@
                             href="{{ route('public.id.verify', ['token' => $issuance->verification_token]) }}"
                             target="_blank"
                             rel="noopener"
-                            class="km-touch-target inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
+                            class="km-touch-target km-focus-ring inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
                         >
                             <x-heroicon-o-arrow-top-right-on-square class="h-4 w-4" />
                             Open verification page
@@ -31,7 +31,7 @@
                             x-on:click="if (downloading) return; downloading = true; $wire.download().finally(() => { downloading = false; })"
                             x-bind:disabled="downloading"
                             x-bind:aria-busy="downloading"
-                            class="km-touch-target inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 px-3 py-2 text-xs font-semibold text-white transition hover:bg-zinc-700 active:scale-[0.98] disabled:cursor-wait disabled:opacity-60 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
+                            class="km-touch-target km-focus-ring inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 px-3 py-2 text-xs font-semibold text-white transition hover:bg-zinc-700 active:scale-[0.98] disabled:cursor-wait disabled:opacity-60 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
                         >
                             <span x-show="! downloading" class="inline-flex items-center gap-1.5">
                                 <x-heroicon-o-document-arrow-down class="h-4 w-4" />
@@ -103,7 +103,7 @@
                                 @endif
 
                                 <div style="min-width: 0; flex: 1;">
-                                    <div style="font-size: {{ $entityNameSize }}; font-weight: 800; line-height: 1.2; letter-spacing: -0.025em; white-space: nowrap; text-transform: uppercase; color: #18181b;">
+                                    <div style="font-size: {{ $entityNameSize }}; font-weight: 800; line-height: 1.2; letter-spacing: -0.025em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-transform: uppercase; color: #18181b;">
                                         {{ $entityName }}
                                     </div>
                                     @if ($employee->entity?->address)
@@ -181,7 +181,7 @@
                                     @endif
 
                                     <div style="min-width: 0; flex: 1;">
-                                        <div style="font-size: {{ $entityNameSize }}; font-weight: 800; line-height: 1.2; letter-spacing: -0.025em; white-space: nowrap; text-transform: uppercase; color: #18181b;">
+                                        <div style="font-size: {{ $entityNameSize }}; font-weight: 800; line-height: 1.2; letter-spacing: -0.025em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-transform: uppercase; color: #18181b;">
                                             {{ $entityName }}
                                         </div>
                                         @if ($employee->entity?->address)

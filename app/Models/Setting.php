@@ -42,6 +42,8 @@ class Setting extends Model
             ['value' => is_bool($value) ? ($value ? '1' : '0') : (string) $value, 'type' => $type]
         );
 
+        Cache::memo()->forget(static::CACHE_KEY);
+        Cache::memo()->forget(static::TYPED_CACHE_KEY);
         Cache::forget(static::CACHE_KEY);
         Cache::forget(static::TYPED_CACHE_KEY);
     }
@@ -63,7 +65,7 @@ class Setting extends Model
     private static function cachedEntries(): array
     {
         /** @var array<string, array{value: string|null, type: string}> */
-        return Cache::remember(
+        return Cache::memo()->remember(
             static::TYPED_CACHE_KEY,
             3600,
             fn (): array => static::query()

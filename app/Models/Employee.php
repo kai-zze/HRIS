@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -163,14 +164,23 @@ class Employee extends Model implements HasMedia
     {
         $dateString = $date->toDateString();
 
-        $assignment = $this->scheduleAssignments()
-            ->with('workSchedule')
-            ->whereDate('effective_from', '<=', $dateString)
-            ->where(function ($query) use ($dateString): void {
-                $query->whereNull('effective_until')
-                    ->orWhereDate('effective_until', '>=', $dateString);
-            })
-            ->first();
+        if ($this->relationLoaded('scheduleAssignments')) {
+            $assignment = $this->scheduleAssignments->first(function (EmployeeScheduleAssignment $item) use ($dateString): bool {
+                $from = $item->effective_from->toDateString();
+                $until = $item->effective_until?->toDateString();
+
+                return $from <= $dateString && ($until === null || $until >= $dateString);
+            });
+        } else {
+            $assignment = $this->scheduleAssignments()
+                ->with('workSchedule')
+                ->whereDate('effective_from', '<=', $dateString)
+                ->where(function ($query) use ($dateString): void {
+                    $query->whereNull('effective_until')
+                        ->orWhereDate('effective_until', '>=', $dateString);
+                })
+                ->first();
+        }
 
         if ($assignment?->workSchedule) {
             return $assignment->workSchedule;
@@ -180,13 +190,17 @@ class Employee extends Model implements HasMedia
             return $this->workSchedule;
         }
 
-        return WorkSchedule::withoutGlobalScopes()
-            ->where('entity_id', $this->entity_id)
-            ->where('is_default', true)
-            ->first()
-            ?? WorkSchedule::withoutGlobalScopes()
+        return Cache::memo()->remember(
+            "hris.entity_default_schedule.{$this->entity_id}",
+            300,
+            fn (): ?WorkSchedule => WorkSchedule::withoutGlobalScopes()
                 ->where('entity_id', $this->entity_id)
-                ->first();
+                ->where('is_default', true)
+                ->first()
+                ?? WorkSchedule::withoutGlobalScopes()
+                    ->where('entity_id', $this->entity_id)
+                    ->first()
+        );
     }
 
     public function salaryStructure(): HasOne

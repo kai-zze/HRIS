@@ -15,19 +15,19 @@
                 <button
                     type="button"
                     id="km-doc-lightbox-zoom"
-                    class="km-touch-target"
+                    class="km-touch-target km-focus-ring"
                     style="display: none; align-items: center; gap: 0.375rem; min-height: 2.25rem; padding: 0 0.625rem; border-radius: 0.5rem; border: 1px solid var(--km-border); background: var(--km-sidebar); color: var(--km-ink-strong); font-size: 0.75rem; font-weight: 600; cursor: pointer;"
                 >Zoom 1.5×</button>
                 <a
                     id="km-doc-lightbox-download"
                     href="#"
-                    class="km-touch-target"
+                    class="km-touch-target km-focus-ring"
                     style="display: none; align-items: center; gap: 0.375rem; min-height: 2.25rem; padding: 0 0.625rem; border-radius: 0.5rem; border: 1px solid var(--km-border); background: var(--km-sidebar); color: var(--km-ink-strong); font-size: 0.75rem; font-weight: 600; text-decoration: none; cursor: pointer;"
                 >Download</a>
                 <button
                     type="button"
                     id="km-doc-lightbox-close"
-                    class="km-touch-target"
+                    class="km-touch-target km-focus-ring"
                     aria-label="Close preview"
                     style="display: inline-flex; align-items: center; justify-content: center; min-width: 2.25rem; min-height: 2.25rem; border-radius: 0.5rem; border: 1px solid var(--km-border); background: var(--km-sidebar); color: var(--km-ink); font-size: 1.125rem; line-height: 1; cursor: pointer;"
                 >&times;</button>
@@ -54,6 +54,7 @@
                     href="#"
                     target="_blank"
                     rel="noopener"
+                    class="km-focus-ring"
                     style="display: inline-flex; align-items: center; min-height: 2.25rem; padding: 0 0.75rem; border-radius: 0.5rem; border: 1px solid var(--km-border); background: var(--km-sidebar); color: var(--km-ink-strong); font-size: 0.75rem; font-weight: 600; text-decoration: none;"
                 >Open in new tab</a>
             </div>

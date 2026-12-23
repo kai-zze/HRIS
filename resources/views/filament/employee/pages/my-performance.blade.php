@@ -135,7 +135,7 @@
                                     aria-selected="{{ $leaderboard['scope'] === $scopeKey ? 'true' : 'false' }}"
                                     wire:click="setLeaderboardScope('{{ $scopeKey }}')"
                                     @class([
-                                        'rounded-md px-3 py-1.5 text-xs font-semibold transition',
+                                        'km-focus-ring rounded-md px-3 py-1.5 text-xs font-semibold transition',
                                         'bg-white text-zinc-900 shadow-sm dark:bg-zinc-700 dark:text-white' => $leaderboard['scope'] === $scopeKey,
                                         'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white' => $leaderboard['scope'] !== $scopeKey,
                                     ])

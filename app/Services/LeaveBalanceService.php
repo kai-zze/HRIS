@@ -56,20 +56,76 @@ class LeaveBalanceService
      */
     public function allocateYearlyCreditsForYear(int $year, ?int $entityId = null): int
     {
-        $query = Employee::withoutEntityScope()->whereNotIn('employment_status', [
-            EmploymentStatus::Resigned->value,
-            EmploymentStatus::Terminated->value,
-        ]);
+        $leaveTypes = LeaveType::withoutEntityScope()
+            ->where('is_active', true)
+            ->when($entityId !== null, fn ($q) => $q->where(function ($sub) use ($entityId): void {
+                $sub->whereNull('entity_id')->orWhere('entity_id', $entityId);
+            }))
+            ->get(['id', 'entity_id', 'default_credit_days']);
+
+        if ($leaveTypes->isEmpty()) {
+            return 0;
+        }
+
+        $query = Employee::withoutEntityScope()
+            ->whereNotIn('employment_status', [
+                EmploymentStatus::Resigned->value,
+                EmploymentStatus::Terminated->value,
+            ])
+            ->select(['id', 'entity_id']);
 
         if ($entityId !== null) {
             $query->where('entity_id', $entityId);
         }
 
         $created = 0;
+        $now = now();
 
-        foreach ($query->get() as $employee) {
-            $created += $this->allocateYearlyCredits($employee, $year);
-        }
+        $query->chunkById(200, function ($employees) use ($leaveTypes, $year, $now, &$created): void {
+            $employeeIds = $employees->pluck('id')->all();
+
+            $existingPairs = LeaveCredit::query()
+                ->whereIn('employee_id', $employeeIds)
+                ->where('year', $year)
+                ->get(['employee_id', 'leave_type_id'])
+                ->mapWithKeys(fn (LeaveCredit $credit): array => [
+                    "{$credit->employee_id}:{$credit->leave_type_id}" => true,
+                ])
+                ->all();
+
+            $rowsToInsert = [];
+
+            foreach ($employees as $employee) {
+                foreach ($leaveTypes as $type) {
+                    if ($type->entity_id !== null && (int) $type->entity_id !== (int) $employee->entity_id) {
+                        continue;
+                    }
+
+                    $pairKey = "{$employee->id}:{$type->id}";
+                    if (isset($existingPairs[$pairKey])) {
+                        continue;
+                    }
+
+                    $existingPairs[$pairKey] = true;
+                    $rowsToInsert[] = [
+                        'employee_id' => $employee->id,
+                        'leave_type_id' => $type->id,
+                        'year' => $year,
+                        'allocated_days' => $type->default_credit_days,
+                        'used_days' => 0,
+                        'pending_days' => 0,
+                        'remaining_days' => $type->default_credit_days,
+                        'created_at' => $now,
+                        'updated_at' => $now,
+                    ];
+                }
+            }
+
+            if ($rowsToInsert !== []) {
+                LeaveCredit::insert($rowsToInsert);
+                $created += count($rowsToInsert);
+            }
+        });
 
         return $created;
     }

@@ -180,21 +180,21 @@
                     <button
                         type="button"
                         wire:click="previousMonth"
-                        class="km-touch-target rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-white/15 dark:bg-gray-800 dark:text-slate-200 dark:hover:bg-gray-700"
+                        class="km-touch-target km-focus-ring rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-white/15 dark:bg-gray-800 dark:text-slate-200 dark:hover:bg-gray-700"
                     >
                         &larr; Prev
                     </button>
                     <button
                         type="button"
                         wire:click="goToToday"
-                        class="km-touch-target rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-white/15 dark:bg-gray-800 dark:text-slate-200 dark:hover:bg-gray-700"
+                        class="km-touch-target km-focus-ring rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-white/15 dark:bg-gray-800 dark:text-slate-200 dark:hover:bg-gray-700"
                     >
                         Today
                     </button>
                     <button
                         type="button"
                         wire:click="nextMonth"
-                        class="km-touch-target rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-white/15 dark:bg-gray-800 dark:text-slate-200 dark:hover:bg-gray-700"
+                        class="km-touch-target km-focus-ring rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-white/15 dark:bg-gray-800 dark:text-slate-200 dark:hover:bg-gray-700"
                     >
                         Next &rarr;
                     </button>
@@ -235,7 +235,7 @@
                         type="button"
                         @if ($this->canManage) wire:click="selectDate('{{ $cell['date'] }}')" @endif
                         @class([
-                            'flex min-h-16 flex-col justify-between rounded-lg border p-1.5 text-left transition sm:min-h-20 sm:p-2',
+                            'km-focus-ring flex min-h-16 flex-col justify-between rounded-lg border p-1.5 text-left transition sm:min-h-20 sm:p-2',
                             'bg-white dark:bg-gray-900' => $cell['inMonth'],
                             'bg-slate-50/70 opacity-55 dark:bg-gray-950/50' => ! $cell['inMonth'],
                             'border-primary-500 ring-2 ring-primary-500/25' => $cell['isSelected'] && $this->canManage,
@@ -539,7 +539,7 @@
                                         <button
                                             type="button"
                                             wire:click="deleteAssignment({{ $assignment->id }})"
-                                            class="km-touch-target px-2 text-xs font-semibold text-red-600 hover:underline dark:text-red-400"
+                                            class="km-touch-target km-focus-ring px-2 text-xs font-semibold text-red-600 hover:underline dark:text-red-400"
                                         >
                                             Remove
                                         </button>
